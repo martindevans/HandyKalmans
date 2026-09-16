@@ -138,12 +138,7 @@ namespace Scenes.BasicKalmanMotion
         /// </param>
         public void Observe(float3 position, float3x3 R)
         {
-            // The five-stage update (innovation → innovation covariance → gain →
-            // state → covariance) is implemented in KalmanCore.update; the summary
-            // above describes what each stage does.
-
-            // Sanity: reject an observation that already carries NaN/inf - fusing it
-            // would poison the state and the covariance irrecoverably.
+            // Sanity check inputs
             if (!math.any(math.isfinite(position)) || !isfinite(R))
             {
                 Debug.LogWarning($"SensorPlatform: rejected position observation (non-finite input): position={position}, R={R}");
@@ -191,8 +186,7 @@ namespace Scenes.BasicKalmanMotion
         /// </param>
         public void Observe(float z, float1x6 H, float R)
         {
-            // Sanity: reject an observation that already carries NaN/inf - fusing it
-            // would poison the state and the covariance irrecoverably.
+            // Sanity check inputs
             if (!float.IsFinite(z) || !isfinite(H) || !float.IsFinite(R))
             {
                 Debug.LogWarning($"SensorPlatform: rejected scalar observation (non-finite input): z={z}, H={H}, R={R}");
@@ -224,7 +218,7 @@ namespace Scenes.BasicKalmanMotion
         /// <summary>
         /// Set the state kalman state, with sanity checking for inf/NaN
         /// </summary>
-        public void SetState(float6x1 state, float6x6 covariance)
+        private void SetState(float6x1 state, float6x6 covariance)
         {
             if (!isfinite(state) || !isfinite(covariance))
             {
