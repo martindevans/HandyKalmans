@@ -252,5 +252,212 @@ namespace Tests
         {
             Assert.AreEqual(float6x6.identity, MatrixFuncs.scale(float6x6.identity, 1f));
         }
+
+        [Test]
+        public void IsFiniteFloat6TrueWhenAllFinite()
+        {
+            Assert.IsTrue(MatrixFuncs.isfinite(new float6(1f, 2f, 3f, 4f, 5f, 6f)));
+        }
+
+        [Test]
+        public void IsFiniteFloat6FalseWhenNaN()
+        {
+            float6 v = new float6(1f, 2f, 3f, 4f, 5f, 6f);
+            v.x = float.NaN;
+            Assert.IsFalse(MatrixFuncs.isfinite(v));
+
+            v = new float6(1f, 2f, 3f, 4f, 5f, 6f);
+            v.v = float.NaN;
+            Assert.IsFalse(MatrixFuncs.isfinite(v));
+        }
+
+        [Test]
+        public void IsFiniteFloat6FalseWhenInfinite()
+        {
+            float6 v = new float6(1f, 2f, 3f, 4f, 5f, 6f);
+            v.v = float.PositiveInfinity;
+            Assert.IsFalse(MatrixFuncs.isfinite(v));
+
+            v = new float6(1f, 2f, 3f, 4f, 5f, 6f);
+            v.x = float.NegativeInfinity;
+            Assert.IsFalse(MatrixFuncs.isfinite(v));
+        }
+
+        [Test]
+        public void IsFiniteFloat3x3TrueWhenAllFinite()
+        {
+            float3x3 m = new float3x3(
+                new float3(1f, 2f, 3f),
+                new float3(4f, 5f, 6f),
+                new float3(7f, 8f, 9f)
+            );
+            Assert.IsTrue(MatrixFuncs.isfinite(m));
+        }
+
+        [Test]
+        public void IsFiniteFloat3x3FalseWhenNaN()
+        {
+            float3x3 m = new float3x3(
+                new float3(1f, 2f, 3f),
+                new float3(4f, 5f, 6f),
+                new float3(7f, 8f, 9f)
+            );
+            m.c0.x = float.NaN;
+            Assert.IsFalse(MatrixFuncs.isfinite(m));
+
+            m = new float3x3(
+                new float3(1f, 2f, 3f),
+                new float3(4f, 5f, 6f),
+                new float3(7f, 8f, 9f)
+            );
+            m.c2.z = float.NaN;
+            Assert.IsFalse(MatrixFuncs.isfinite(m));
+        }
+
+        [Test]
+        public void IsFiniteFloat3x3FalseWhenInfinite()
+        {
+            float3x3 m = new float3x3(
+                new float3(1f, 2f, 3f),
+                new float3(4f, 5f, 6f),
+                new float3(7f, 8f, 9f)
+            );
+            m.c2.z = float.PositiveInfinity;
+            Assert.IsFalse(MatrixFuncs.isfinite(m));
+
+            m = new float3x3(
+                new float3(1f, 2f, 3f),
+                new float3(4f, 5f, 6f),
+                new float3(7f, 8f, 9f)
+            );
+            m.c0.x = float.NegativeInfinity;
+            Assert.IsFalse(MatrixFuncs.isfinite(m));
+        }
+
+        [Test]
+        public void IsFiniteFloat1x6TrueWhenAllFinite()
+        {
+            Assert.IsTrue(MatrixFuncs.isfinite(new float1x6(1f, 2f, 3f, 4f, 5f, 6f)));
+        }
+
+        [Test]
+        public void IsFiniteFloat1x6FalseWhenNaN()
+        {
+            float1x6 m = new float1x6(1f, 2f, 3f, 4f, 5f, 6f);
+            m.r0.x = float.NaN;
+            Assert.IsFalse(MatrixFuncs.isfinite(m));
+
+            m = new float1x6(1f, 2f, 3f, 4f, 5f, 6f);
+            m.r0.v = float.NaN;
+            Assert.IsFalse(MatrixFuncs.isfinite(m));
+        }
+
+        [Test]
+        public void IsFiniteFloat1x6FalseWhenInfinite()
+        {
+            float1x6 m = new float1x6(1f, 2f, 3f, 4f, 5f, 6f);
+            m.r0.v = float.PositiveInfinity;
+            Assert.IsFalse(MatrixFuncs.isfinite(m));
+
+            m = new float1x6(1f, 2f, 3f, 4f, 5f, 6f);
+            m.r0.x = float.NegativeInfinity;
+            Assert.IsFalse(MatrixFuncs.isfinite(m));
+        }
+
+        [Test]
+        public void IsFiniteFloat6x1TrueWhenAllFinite()
+        {
+            Assert.IsTrue(MatrixFuncs.isfinite(new float6x1(1f, 2f, 3f, 4f, 5f, 6f)));
+        }
+
+        [Test]
+        public void IsFiniteFloat6x1FalseWhenNaN()
+        {
+            float6x1 m = new float6x1(1f, 2f, 3f, 4f, 5f, 6f);
+            m.c0.x = float.NaN;
+            Assert.IsFalse(MatrixFuncs.isfinite(m));
+
+            m = new float6x1(1f, 2f, 3f, 4f, 5f, 6f);
+            m.c0.v = float.NaN;
+            Assert.IsFalse(MatrixFuncs.isfinite(m));
+        }
+
+        [Test]
+        public void IsFiniteFloat6x1FalseWhenInfinite()
+        {
+            float6x1 m = new float6x1(1f, 2f, 3f, 4f, 5f, 6f);
+            m.c0.v = float.PositiveInfinity;
+            Assert.IsFalse(MatrixFuncs.isfinite(m));
+
+            m = new float6x1(1f, 2f, 3f, 4f, 5f, 6f);
+            m.c0.x = float.NegativeInfinity;
+            Assert.IsFalse(MatrixFuncs.isfinite(m));
+        }
+
+        [Test]
+        public void IsFiniteFloat6x6TrueWhenAllFinite()
+        {
+            float6x6 m = new float6x6(
+                1f, 2f, 3f, 4f, 5f, 6f,
+                7f, 8f, 9f, 10f, 11f, 12f,
+                13f, 14f, 15f, 16f, 17f, 18f,
+                19f, 20f, 21f, 22f, 23f, 24f,
+                25f, 26f, 27f, 28f, 29f, 30f,
+                31f, 32f, 33f, 34f, 35f, 36f
+            );
+            Assert.IsTrue(MatrixFuncs.isfinite(m));
+        }
+
+        [Test]
+        public void IsFiniteFloat6x6FalseWhenNaN()
+        {
+            float6x6 m = new float6x6(
+                1f, 2f, 3f, 4f, 5f, 6f,
+                7f, 8f, 9f, 10f, 11f, 12f,
+                13f, 14f, 15f, 16f, 17f, 18f,
+                19f, 20f, 21f, 22f, 23f, 24f,
+                25f, 26f, 27f, 28f, 29f, 30f,
+                31f, 32f, 33f, 34f, 35f, 36f
+            );
+            m.c0.x = float.NaN;
+            Assert.IsFalse(MatrixFuncs.isfinite(m));
+
+            m = new float6x6(
+                1f, 2f, 3f, 4f, 5f, 6f,
+                7f, 8f, 9f, 10f, 11f, 12f,
+                13f, 14f, 15f, 16f, 17f, 18f,
+                19f, 20f, 21f, 22f, 23f, 24f,
+                25f, 26f, 27f, 28f, 29f, 30f,
+                31f, 32f, 33f, 34f, 35f, 36f
+            );
+            m.c5.v = float.NaN;
+            Assert.IsFalse(MatrixFuncs.isfinite(m));
+        }
+
+        [Test]
+        public void IsFiniteFloat6x6FalseWhenInfinite()
+        {
+            float6x6 m = new float6x6(
+                1f, 2f, 3f, 4f, 5f, 6f,
+                7f, 8f, 9f, 10f, 11f, 12f,
+                13f, 14f, 15f, 16f, 17f, 18f,
+                19f, 20f, 21f, 22f, 23f, 24f,
+                25f, 26f, 27f, 28f, 29f, 30f,
+                31f, 32f, 33f, 34f, 35f, 36f
+            );
+            m.c5.v = float.PositiveInfinity;
+            Assert.IsFalse(MatrixFuncs.isfinite(m));
+
+            m = new float6x6(
+                1f, 2f, 3f, 4f, 5f, 6f,
+                7f, 8f, 9f, 10f, 11f, 12f,
+                13f, 14f, 15f, 16f, 17f, 18f,
+                19f, 20f, 21f, 22f, 23f, 24f,
+                25f, 26f, 27f, 28f, 29f, 30f,
+                31f, 32f, 33f, 34f, 35f, 36f
+            );
+            m.c0.x = float.NegativeInfinity;
+            Assert.IsFalse(MatrixFuncs.isfinite(m));
+        }
     }
 }

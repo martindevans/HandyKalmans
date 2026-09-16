@@ -15,6 +15,12 @@ namespace Tests
         }
 
         [Test]
+        public void ZeroIsAllZeros()
+        {
+            Assert.AreEqual(new float3(0f, 0f, 0f), float3x1.zero.c0);
+        }
+
+        [Test]
         public void FromCols()
         {
             float3x1 m = MatrixFuncs.from_cols(new float3(1f, 2f, 3f));

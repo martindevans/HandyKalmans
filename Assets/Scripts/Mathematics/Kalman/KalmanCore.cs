@@ -791,7 +791,9 @@ namespace Mathematics.Kalman
 
                 // Calculate the Jacobi rotation that zeros out a[p, q].
                 var tau = (aqq - app) / (2f * apq);
-                var t = sign(tau) / (abs(tau) + sqrt(1f + tau * tau));
+                // sign(0) is 0 in Unity.Mathematics, which would yield t = 0 and
+                // apply no rotation when app == aqq; the Jacobi convention is t = 1.
+                var t = (tau < 0f ? -1f : 1f) / (abs(tau) + sqrt(1f + tau * tau));
                 var c = 1f / sqrt(1f + t * t);
                 var s = t * c;
 
@@ -816,7 +818,11 @@ namespace Mathematics.Kalman
                 a[p][q] = 0f;
                 a[q][p] = 0f;
 
-                // Accumulate the eigenvectors.
+                // Accumulate the eigenvectors: V' = V J mixes columns p and q.
+                // NOTE: in Unity.Mathematics, vectors[j][k] is the element at row k of
+                // column j (i.e. V[k][j] in standard matrix notation). To mix columns
+                // p and q we therefore index with [p] / [q] on the outside, and k on
+                // the inside.
                 for (var k = 0; k < 3; k++)
                 {
                     var vkp = vectors[p][k];

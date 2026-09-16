@@ -37,6 +37,17 @@ namespace Tests
         }
 
         [Test]
+        public void ZeroIsAllZeros()
+        {
+            Assert.AreEqual(float3.zero, float3x6.zero.c0);
+            Assert.AreEqual(float3.zero, float3x6.zero.c1);
+            Assert.AreEqual(float3.zero, float3x6.zero.c2);
+            Assert.AreEqual(float3.zero, float3x6.zero.c3);
+            Assert.AreEqual(float3.zero, float3x6.zero.c4);
+            Assert.AreEqual(float3.zero, float3x6.zero.c5);
+        }
+
+        [Test]
         public void FromRows()
         {
             float3x6 m = MatrixFuncs.from_rows(

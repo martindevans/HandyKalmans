@@ -32,6 +32,17 @@ namespace Tests
         }
 
         [Test]
+        public void ZeroIsAllZeros()
+        {
+            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 0f), float6x6.zero.c0);
+            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 0f), float6x6.zero.c1);
+            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 0f), float6x6.zero.c2);
+            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 0f), float6x6.zero.c3);
+            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 0f), float6x6.zero.c4);
+            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 0f), float6x6.zero.c5);
+        }
+
+        [Test]
         public void OperatorPlus()
         {
             float6x6 a = MakeA();

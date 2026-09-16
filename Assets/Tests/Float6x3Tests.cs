@@ -36,6 +36,14 @@ namespace Tests
         }
 
         [Test]
+        public void ZeroIsAllZeros()
+        {
+            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 0f), float6x3.zero.c0);
+            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 0f), float6x3.zero.c1);
+            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 0f), float6x3.zero.c2);
+        }
+
+        [Test]
         public void FromRows()
         {
             float6x3 m = from_rows(

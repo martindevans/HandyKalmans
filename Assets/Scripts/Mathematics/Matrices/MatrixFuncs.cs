@@ -393,6 +393,18 @@ namespace Mathematics.Matrices
                 )
             );
         }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float3x1 matmul(float3x3 a, float3x1 b)
+        {
+            return new float3x1(mul(a, b.c0));
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float3x3 matmul(float3x3 a, float3x3 b)
+        {
+            return mul(a, b);
+        }
         #endregion
 
         #region transpose
@@ -609,6 +621,17 @@ namespace Mathematics.Matrices
         }
 
         #region from_cols/from_rows
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float3x3 from_cols(float3 c0, float3 c1, float3 c2)
+        {
+            return new float3x3
+            {
+                c0 = c0,
+                c1 = c1,
+                c2 = c2,
+            };
+        }
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float6x6 from_cols(float6 c0, float6 c1, float6 c2, float6 c3, float6 c4, float6 c5)
         {
