@@ -71,8 +71,10 @@
     <Compile Include="Assets\Scripts\Mathematics\Matrices\float4x6.cs" />
     <Compile Include="Assets\Scripts\Mathematics\Matrices\float6x4.cs" />
     <Compile Include="Assets\Scripts\Mathematics\Matrices\float1x3.cs" />
+    <Compile Include="Assets\Scripts\Mathematics\Kalman\KalmanState6D.cs" />
     <Compile Include="Assets\Scripts\Drawing\DrawEx.cs" />
     <Compile Include="Assets\Scripts\Mathematics\Matrices\float1x6.cs" />
+    <Compile Include="Assets\Scripts\AssemblyInfo.cs" />
     <Compile Include="Assets\Scripts\Mathematics\Matrices\float6x3.cs" />
     <Compile Include="Assets\Scripts\Mathematics\RandomEx.cs" />
     <Compile Include="Assets\Scripts\Mathematics\Matrices\float6x1.cs" />

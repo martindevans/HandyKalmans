@@ -1610,6 +1610,10 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="Editor.csproj">
+      <Project>{B8F9BAF2-4B09-50C1-2C07-0B1DF5E7BBF4}</Project>
+      <Name>Editor</Name>
+    </ProjectReference>
     <ProjectReference Include="ShapesSamples.csproj">
       <Project>{E81E7FCE-65D0-5C30-CF65-C16D0450E6EC}</Project>
       <Name>ShapesSamples</Name>

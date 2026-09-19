@@ -32,6 +32,17 @@ namespace Tests
         }
 
         [Test]
+        public void IdentityIsOnesOnDiagonal()
+        {
+            Assert.AreEqual(new float6(1f, 0f, 0f, 0f, 0f, 0f), float6x6.identity.c0);
+            Assert.AreEqual(new float6(0f, 1f, 0f, 0f, 0f, 0f), float6x6.identity.c1);
+            Assert.AreEqual(new float6(0f, 0f, 1f, 0f, 0f, 0f), float6x6.identity.c2);
+            Assert.AreEqual(new float6(0f, 0f, 0f, 1f, 0f, 0f), float6x6.identity.c3);
+            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 1f, 0f), float6x6.identity.c4);
+            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 1f), float6x6.identity.c5);
+        }
+
+        [Test]
         public void ZeroIsAllZeros()
         {
             Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 0f), float6x6.zero.c0);

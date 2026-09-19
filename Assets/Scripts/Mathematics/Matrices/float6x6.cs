@@ -116,6 +116,18 @@ namespace Mathematics.Matrices
             return MatrixFuncs.sub(a, b);
         }
 
+        public static float6x6 operator *(float6x6 a, float b)
+        {
+            return from_cols(
+                a.c0 * b,
+                a.c1 * b,
+                a.c2 * b,
+                a.c3 * b,
+                a.c4 * b,
+                a.c5 * b
+            );
+        }
+
         public override string ToString()
         {
             return $"float6x6({c0.x}f, {c1.x}f, {c2.x}f, {c3.x}f, {c4.x}f, {c5.x}f,  {c0.y}f, {c1.y}f, {c2.y}f, {c3.y}f, {c4.y}f, {c5.y}f,  {c0.z}f, {c1.z}f, {c2.z}f, {c3.z}f, {c4.z}f, {c5.z}f,  {c0.w}f, {c1.w}f, {c2.w}f, {c3.w}f, {c4.w}f, {c5.w}f,  {c0.u}f, {c1.u}f, {c2.u}f, {c3.u}f, {c4.u}f, {c5.u}f,  {c0.v}f, {c1.v}f, {c2.v}f, {c3.v}f, {c4.v}f, {c5.v}f)";

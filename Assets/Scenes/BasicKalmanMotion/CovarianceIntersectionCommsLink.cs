@@ -16,7 +16,7 @@ using Shapes;
                 if (!Source || !Destination)
                     return;
 
-                Destination.CovarianceIntersection(Source.State, Source.Covariance);
+                Destination.RemoteObservation(Source.State);
             }
 
             public override void DrawShapes(Camera cam)

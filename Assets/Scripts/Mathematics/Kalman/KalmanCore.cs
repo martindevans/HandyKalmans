@@ -1,8 +1,7 @@
-using System;
-using Unity.Mathematics;
 using Mathematics.Matrices;
 using Mathematics.Vectors;
-
+using System;
+using Unity.Mathematics;
 using static Mathematics.Matrices.MatrixFuncs;
 using static Unity.Mathematics.math;
 
@@ -92,7 +91,7 @@ namespace Mathematics.Kalman
         public static (float6x1 state, float6x6 covariance) init(in float3 r0, in float3 v0, in float3 sigma_p, in float3 sigma_v)
         {
             // State layout: position components 0-2, velocity components 3-5.
-            float6x1 state = from_rows(
+            var state = from_rows(
                 r0.x, r0.y, r0.z,
                 v0.x, v0.y, v0.z
             );
@@ -104,7 +103,7 @@ namespace Mathematics.Kalman
             //   variance = sigma² (sigma is a standard deviation, variance is its square)
             //   components 0-2 get the per-axis position variances (sigma_p²)
             //   components 3-5 get the per-axis velocity variances (sigma_v²)
-            float6x6 covariance = make_diag(
+            var covariance = make_diag(
                 sigma_p2.x,
                 sigma_p2.y,
                 sigma_p2.z,
@@ -169,13 +168,13 @@ namespace Mathematics.Kalman
         public static (float6x1 state, float6x6 covariance) predict(in float6x1 x, in float6x6 P, in float6x6 F, in float6x6 Q)
         {
             // Fᵀ is needed once for the covariance update.
-            float6x6 Ft = transpose(F);
+            var Ft = transpose(F);
 
             // x' = F · x
-            float6x1 state = matmul(F, x);
+            var state = matmul(F, x);
 
             // P' = F · P · Fᵀ + Q
-            float6x6 covariance = matmul(matmul(F, P), Ft) + Q;
+            var covariance = matmul(matmul(F, P), Ft) + Q;
 
             return (state, covariance);
         }
@@ -222,8 +221,8 @@ namespace Mathematics.Kalman
             // y = z - H·x
             // H·x extracts the position part (first 3 components) of the state,
             // so the subtraction compares observation against prediction.
-            float3x1 Hx = matmul(H, x);
-            float3x1 y = new float3x1(z) - Hx;
+            var Hx = matmul(H, x);
+            var y = new float3x1(z) - Hx;
 
             // ---- Innovation covariance ----
             // What this block does: works out how uncertain y is, so the filter
@@ -235,8 +234,8 @@ namespace Mathematics.Kalman
             // larger S means the observation carries less weight.
             // S = H·P·Hᵀ + R
             // H·P is computed once and reused in the covariance update below.
-            float3x6 HP = matmul(H, P);
-            float3x3 S = matmul(HP, HT) + R_cart;
+            var HP = matmul(H, P);
+            var S = matmul(HP, HT) + R_cart;
 
             // ---- Kalman gain ----
             // What this block does: computes the weighting K that decides how much of
@@ -247,14 +246,14 @@ namespace Mathematics.Kalman
             // Note that it also spreads the correction into the velocity components -
             // that is how the filter learns velocity from position-only observations.
             // K = P·Hᵀ · S⁻¹
-            float6x3 K = matmul(matmul(P, HT), inverse(S));
+            var K = matmul(matmul(P, HT), inverse(S));
 
             // ---- State update ----
             // What this block does: nudges the state toward the observation, by the
             // amount weighted by K. Small K means the state barely moves;
             // large K means it jumps most of the way to the observation.
             // x' = x + K·y
-            float6x1 state = x + matmul(K, y);
+            var state = x + matmul(K, y);
 
             // ---- Covariance update ----
             // What this block does: shrinks the uncertainty now that the observation
@@ -265,8 +264,8 @@ namespace Mathematics.Kalman
             // Numerically more stable than the shortcut P - K·(H·P): the result is
             // guaranteed to stay symmetric positive semi-definite even when the
             // observation noise is very anisotropic (e.g. a near-zero range variance).
-            float6x6 I_KH = float6x6.identity - matmul(K, H);
-            float6x6 covariance = matmul(matmul(I_KH, P), transpose(I_KH)) + matmul(matmul(K, R_cart), transpose(K));
+            var I_KH = float6x6.identity - matmul(K, H);
+            var covariance = matmul(matmul(I_KH, P), transpose(I_KH)) + matmul(matmul(K, R_cart), transpose(K));
 
             return (state, covariance);
         }
@@ -288,22 +287,22 @@ namespace Mathematics.Kalman
         public static (float6x1 state, float6x6 covariance) update(in float6x1 x, in float6x6 P, in float3x6 H, in float3x1 z, in float3x3 R)
         {
             // y = z - H·x
-            float3x1 Hx = matmul(H, x);
-            float3x1 y = z - Hx;
+            var Hx = matmul(H, x);
+            var y = z - Hx;
 
             // S = H·P·Hᵀ + R
-            float3x6 HP = matmul(H, P);
-            float3x3 S = matmul(HP, transpose(H)) + R;
+            var HP = matmul(H, P);
+            var S = matmul(HP, transpose(H)) + R;
 
             // K = P·Hᵀ · S⁻¹
-            float6x3 K = matmul(matmul(P, transpose(H)), inverse(S));
+            var K = matmul(matmul(P, transpose(H)), inverse(S));
 
             // x' = x + K·y
-            float6x1 state = x + matmul(K, y);
+            var state = x + matmul(K, y);
 
             // P' = (I - K·H)·P·(I - K·H)ᵀ + K·R·Kᵀ  (Joseph form, numerically stable)
-            float6x6 I_KH = float6x6.identity - matmul(K, H);
-            float6x6 covariance = matmul(matmul(I_KH, P), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
+            var I_KH = float6x6.identity - matmul(K, H);
+            var covariance = matmul(matmul(I_KH, P), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
 
             return (state, covariance);
         }
@@ -326,21 +325,21 @@ namespace Mathematics.Kalman
         public static (float6x1 state, float6x6 covariance) update(in float6x1 x, in float6x6 P, in float1x6 H, float z, float R)
         {
             // y = z - H·x (scalar innovation)
-            float y = z - matmul(H, x);
+            var y = z - matmul(H, x);
 
             // S = H·P·Hᵀ + R (scalar innovation covariance)
-            float1x6 HP = matmul(H, P);
-            float S = matmul(HP, transpose(H)) + R;
+            var HP = matmul(H, P);
+            var S = matmul(HP, transpose(H)) + R;
 
             // K = P·Hᵀ / S (S is a scalar, so S⁻¹ = 1/S)
-            float6x1 K = float6x1.from_cols(matmul(P, transpose(H)).c0 * (1f / S));
+            var K = float6x1.from_cols(matmul(P, transpose(H)).c0 * (1f / S));
 
             // x' = x + K·y
-            float6x1 state = x + from_cols(K.c0 * y);
+            var state = x + from_cols(K.c0 * y);
 
             // P' = (I - K·H)·P·(I - K·H)ᵀ + K·R·Kᵀ  (Joseph form, numerically stable)
-            float6x6 I_KH = float6x6.identity - matmul(K, H);
-            float6x6 covariance = matmul(matmul(I_KH, P), transpose(I_KH)) + scale(matmul(K, transpose(K)), R);
+            var I_KH = float6x6.identity - matmul(K, H);
+            var covariance = matmul(matmul(I_KH, P), transpose(I_KH)) + scale(matmul(K, transpose(K)), R);
 
             return (state, covariance);
         }
@@ -367,22 +366,22 @@ namespace Mathematics.Kalman
         public static (float6x1 state, float6x6 covariance) update(in float6x1 x, in float6x6 P, in float4x6 H, in float4x1 z, in float4x4 R)
         {
             // y = z - H·x
-            float4x1 Hx = matmul(H, x);
-            float4x1 y = z - Hx;
+            var Hx = matmul(H, x);
+            var y = z - Hx;
 
             // S = H·P·Hᵀ + R
-            float4x6 HP = matmul(H, P);
-            float4x4 S = matmul(HP, transpose(H)) + R;
+            var HP = matmul(H, P);
+            var S = matmul(HP, transpose(H)) + R;
 
             // K = P·Hᵀ · S⁻¹
-            float6x4 K = matmul(matmul(P, transpose(H)), inverse(S));
+            var K = matmul(matmul(P, transpose(H)), inverse(S));
 
             // x' = x + K·y
-            float6x1 state = x + matmul(K, y);
+            var state = x + matmul(K, y);
 
             // P' = (I - K·H)·P·(I - K·H)ᵀ + K·R·Kᵀ  (Joseph form, numerically stable)
-            float6x6 I_KH = float6x6.identity - matmul(K, H);
-            float6x6 covariance = matmul(matmul(I_KH, P), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
+            var I_KH = float6x6.identity - matmul(K, H);
+            var covariance = matmul(matmul(I_KH, P), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
 
             return (state, covariance);
         }
@@ -404,22 +403,22 @@ namespace Mathematics.Kalman
         public static (float6x1 state, float6x6 covariance) update(in float6x1 x, in float6x6 P, in float6x6 H, in float6x1 z, in float6x6 R)
         {
             // y = z - H·x
-            float6x1 Hx = matmul(H, x);
-            float6x1 y = z - Hx;
+            var Hx = matmul(H, x);
+            var y = z - Hx;
 
             // S = H·P·Hᵀ + R
-            float6x6 HP = matmul(H, P);
-            float6x6 S = matmul(HP, transpose(H)) + R;
+            var HP = matmul(H, P);
+            var S = matmul(HP, transpose(H)) + R;
 
             // K = P·Hᵀ · S⁻¹
-            float6x6 K = matmul(matmul(P, transpose(H)), inverse(S));
+            var K = matmul(matmul(P, transpose(H)), inverse(S));
 
             // x' = x + K·y
-            float6x1 state = x + matmul(K, y);
+            var state = x + matmul(K, y);
 
             // P' = (I - K·H)·P·(I - K·H)ᵀ + K·R·Kᵀ  (Joseph form, numerically stable)
-            float6x6 I_KH = float6x6.identity - matmul(K, H);
-            float6x6 covariance = matmul(matmul(I_KH, P), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
+            var I_KH = float6x6.identity - matmul(K, H);
+            var covariance = matmul(matmul(I_KH, P), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
 
             return (state, covariance);
         }
@@ -430,141 +429,142 @@ namespace Mathematics.Kalman
         /// Perform intersection with per-inverted matrices
         /// </summary>
         /// <param name="x0"></param>
-        /// <param name="J0"></param>
+        /// <param name="J0">Information matrix (inverted covariance)</param>
         /// <param name="x1"></param>
-        /// <param name="J1"></param>
+        /// <param name="J1">Information matrix (inverted covariance)</param>
         /// <param name="omega"></param>
         /// <returns></returns>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
-        private static (float6x1 state, float6x6 covariance) intersect_inverse(in float6x1 x0, in float6x6 J0, in float6x1 x1, in float6x6 J1, float omega)
+        public static (float6x1 state, float6x6 covariance, float6x6 invCovariance) intersect_info(in float6x1 x0, in float6x6 J0, in float6x1 x1, in float6x6 J1, float omega)
         {
             if (omega is < 0 or > 1)
                 throw new ArgumentOutOfRangeException(nameof(omega));
 
             // Fused information is the convex combination of the two information
             // matrices; inverting it yields the fused covariance.
-            float6x6 J = scale(J0, omega) + scale(J1, 1f - omega);
-            float6x6 covariance = inverse(J);
+            var J = scale(J0, omega) + scale(J1, 1f - omega);
+            var covariance = inverse(J);
 
             // Fused state: weight each estimate by its own information, sum the
             // weighted information vectors, then map back to the state domain
             // through P. float6x1 has no scalar operator, so the weight is applied
             // to the inner float6 - the same pattern the update methods use.
-            float6x1 info = from_cols(
+            var info = from_cols(
                 matmul(J0, x0).c0 * omega
               + matmul(J1, x1).c0 * (1f - omega)
             );
-            float6x1 state = matmul(covariance, info);
+            var state = matmul(covariance, info);
 
-            return (state, covariance);
+            return (state, covariance, J);
         }
 
         /// <summary>
-        ///   <para>Merges two state estimates with Covariance Intersection (CI).</para>
-        ///   <para>
-        ///     A plain Kalman fusion assumes the two estimates are independent and
-        ///     accounts for their shared history through a known cross-covariance.
-        ///     That assumption breaks when the estimates share information without a
-        ///     known cross-term (e.g. two filters on the same target, or a filter and
-        ///     one of its own earlier snapshots): fusing them directly double-counts
-        ///     the shared information, so the merged P comes out too small and the
-        ///     track is overconfident.
-        ///   </para>
-        ///   <para>
-        ///     Covariance intersection drops the independence assumption entirely by
-        ///     fusing in the information (inverse-covariance) domain with a weight ω:
-        ///     <code>
-        ///       J    = ω·P0⁻¹ + (1−ω)·P1⁻¹          fused information
-        ///       P    = J⁻¹                          fused covariance
-        ///       x    = P · (ω·P0⁻¹·x0 + (1−ω)·P1⁻¹·x1)
-        ///     </code>
-        ///     Because J is a convex combination of the local information matrices,
-        ///     P is guaranteed to stay at least as large as each input P (in the
-        ///     Loewner order) - the merge can only remove confidence, never add
-        ///     false confidence, even when the two estimates are fully correlated.
-        ///   </para>
-        ///   <para>
-        ///     ω = 0.5 is the symmetric choice and the safe default. A smaller ω
-        ///     leans on estimate 0, a larger ω on estimate 1. The exact optimum
-        ///     (the ω that minimises trace(P) over [0,1]) needs a 1-D search; for a
-        ///     cheap pick without a search use <c>choose_omega</c>, or just call the
-        ///     no-ω overload which applies it automatically.
-        ///   </para>
+        /// Exact trace-minimising Covariance Intersection weight.
+        ///
+        /// Minimises trace(P(ω)) where
+        ///   P(ω) = inverse(ω * J0 + (1 - ω) * J1)
+        /// and J0, J1 are the information matrices (inverted covariances).
+        ///
+        /// trace(P(ω)) is convex on [0, 1], so its minimum is either at an
+        /// endpoint or where its derivative is zero. The derivative is
+        ///   -trace(P(ω) * (J0 - J1) * P(ω))
+        /// so we look for the root of g(ω) = trace(P(ω) * D * P(ω)) with
+        /// D = J0 - J1. g is decreasing and monotone, so secant is safe.
         /// </summary>
-        /// <param name="x0">First state estimate [x, y, z, vx, vy, vz].</param>
-        /// <param name="P0">First estimate's 6x6 covariance.</param>
-        /// <param name="x1">Second state estimate [x, y, z, vx, vy, vz].</param>
-        /// <param name="P1">Second estimate's 6x6 covariance.</param>
-        /// <param name="omega">
-        ///   <para>
-        ///     Fusing weight in [0, 1]: the share given to estimate 0 in the
-        ///     information sum; estimate 1 gets (1 − ω). 0.5 = symmetric fusion.
-        ///   </para>
-        /// </param>
-        /// <returns>The merged (state, covariance).</returns>
-        public static (float6x1 state, float6x6 covariance) intersect(in float6x1 x0, in float6x6 P0, in float6x1 x1, in float6x6 P1, float omega)
+        public static float? choose_omega_info(float6x6 firstInformation, float6x6 secondInformation)
         {
-            // Information matrices: the inverse of each covariance. Fusing in this
-            // domain is precisely what lets CI ignore the cross-covariance.
-            float6x6 J0 = inverse(P0);
-            float6x6 J1 = inverse(P1);
+            // D = J0 - J1. Used to build J(ω) = J1 + ω * D.
+            var informationDifference = firstInformation - secondInformation;
 
-            return intersect_inverse(x0, J0, x1, J1, omega);
-        }
+            var signalAtZero = DerivativeSignal(0f);
+            var signalAtOne = DerivativeSignal(1f);
 
-        /// <summary>
-        ///   <para>Picks a Covariance Intersection weight from the two covariances.</para>
-        ///   <para>
-        ///     A cheap, closed-form alternative to a 1-D search for the optimal ω.
-        ///     Each estimate's information content is measured by the trace of its
-        ///     information matrix P⁻¹ (the sum of the per-axis precisions), and each
-        ///     is weighted in proportion to that content:
-        ///     <code>
-        ///       ω = trace(P0⁻¹) / (trace(P0⁻¹) + trace(P1⁻¹))
-        ///     </code>
-        ///     The more confident estimate (smaller P, larger P⁻¹ trace) takes the
-        ///     larger share. Equal covariances give ω = 0.5, the symmetric default.
-        ///     This is a heuristic, not the exact trace-minimising optimum, but it
-        ///     needs only the two inverses that intersect already performs - no search.
-        ///   </para>
-        /// </summary>
-        /// <param name="J0">Inverse of First estimate's 6x6 covariance.</param>
-        /// <param name="J1">Inverse of Second estimate's 6x6 covariance.</param>
-        /// <returns>
-        ///   <para>
-        ///     Fusing weight ω in [0, 1], favouring the more confident estimate.
-        ///     Falls back to 0.5 if the combined information is degenerate
-        ///     (non-finite or non-positive).
-        ///   </para>
-        /// </returns>
-        public static float choose_omega(in float6x6 J0, in float6x6 J1)
-        {
-            // Information content = sum of the per-axis precisions (diagonal of P⁻¹).
-            float i0 = J0.c0.x + J0.c1.y + J0.c2.z + J0.c3.w + J0.c4.u + J0.c5.v;
-            float i1 = J1.c0.x + J1.c1.y + J1.c2.z + J1.c3.w + J1.c4.u + J1.c5.v;
+            if (!isfinite(signalAtZero) || !isfinite(signalAtOne))
+                return null;
 
-            float sum = i0 + i1;
-            if (!isfinite(sum) || sum <= 0f)
+            // Identical information: any ω works. Keep the symmetric default.
+            if (signalAtZero == 0f && signalAtOne == 0f)
                 return 0.5f;
 
-            return i0 / sum;
-        }
+            // g is decreasing on [0, 1].
+            // If g(0) <= 0, trace(P(ω)) is increasing from the start -> minimum at 0.
+            if (signalAtZero <= 0f)
+                return 0f;
 
-        /// <summary>
-        ///   <para>intersect overload: automatically picks the weight via
-        ///   <c>choose_omega</c>.</para>
-        /// </summary>
-        /// <param name="x0">First state estimate [x, y, z, vx, vy, vz].</param>
-        /// <param name="P0">First estimate's 6x6 covariance.</param>
-        /// <param name="x1">Second state estimate [x, y, z, vx, vy, vz].</param>
-        /// <param name="P1">Second estimate's 6x6 covariance.</param>
-        /// <returns>The merged (state, covariance), with ω chosen by <c>choose_omega</c>.</returns>
-        public static (float6x1 state, float6x6 covariance) intersect(in float6x1 x0, in float6x6 P0, in float6x1 x1, in float6x6 P1)
-        {
-            float6x6 J0 = inverse(P0);
-            float6x6 J1 = inverse(P1);
+            // If g(1) >= 0, trace(P(ω)) is still decreasing at 1 -> minimum at 1.
+            if (signalAtOne >= 0f)
+                return 1f;
 
-            return intersect_inverse(x0, J0, x1, J1, choose_omega(J0, J1));
+            // Interior root: g(ω) == 0 for some ω in (0, 1). Secant method.
+            // g is monotone decreasing, so secant converges quickly and safely.
+            var omegaLeft = 0f;
+            var signalAtLeft = signalAtZero;
+            var omegaRight = 1f;
+            var signalAtRight = signalAtOne;
+
+            // 3 iterations is generally within 1% of the optimum
+            for (var i = 0; i < 4; i++)
+            {
+                var denominator = signalAtRight - signalAtLeft;
+                if (denominator == 0f)
+                    break;
+
+                // Linear interpolation to the estimated root.
+                var omegaGuess = omegaRight - signalAtRight * (omegaRight - omegaLeft) / denominator;
+
+                // Keep the bracket valid even if secant overshoots.
+                if (!(omegaGuess > omegaLeft && omegaGuess < omegaRight))
+                    omegaGuess = 0.5f * (omegaLeft + omegaRight);
+
+                var signalAtGuess = DerivativeSignal(omegaGuess);
+                if (!isfinite(signalAtGuess))
+                    return null;
+
+                // Have we converged on (almost) exactly the right answer?
+                // Compare against signalAtZero so the tolerance is
+                // relative to the slope scale, not an absolute magnitude.
+                if (abs(signalAtGuess) < 1e-4 * abs(signalAtZero))
+                {
+                    // We found the right answer!
+                    return omegaGuess;
+                }
+
+                if (signalAtGuess > 0f)
+                {
+                    omegaLeft = omegaGuess;
+                    signalAtLeft = signalAtGuess;
+                }
+                else
+                {
+                    omegaRight = omegaGuess;
+                    signalAtRight = signalAtGuess;
+                }
+            }
+
+            return 0.5f * (omegaLeft + omegaRight);
+
+            // g(ω) = trace( P(ω) * D * P(ω) ), with P(ω) = inverse( J1 + ω D ).
+            // The trace-min of trace(P(ω)) is where g(ω) == 0.
+            float DerivativeSignal(float omega)
+            {
+                var fusedInformation = secondInformation + informationDifference * omega;
+
+                if (!try_invert_symmetric_6x6(fusedInformation, out var fusedCovariance))
+                    return float.NaN;
+
+                var pdp = matmul(
+                    matmul(fusedCovariance, informationDifference),
+                    fusedCovariance
+                );
+
+                return trace(pdp);
+            }
+
+            static bool try_invert_symmetric_6x6(float6x6 input, out float6x6 output)
+            {
+                output = safe_inverse(in input, 1e-8f);
+                return isfinite(output);
+            }
         }
         #endregion
 
@@ -650,16 +650,16 @@ namespace Mathematics.Kalman
         public static float6x6 build_Q(in float3 rate_pos, in float3 rate_vel, float dt)
         {
             // Inputs are rates; the variances grow with the prediction step length.
-            float dt2 = dt * dt;
-            float q_pos_x = rate_pos.x * dt2 * dt2;
-            float q_pos_y = rate_pos.y * dt2 * dt2;
-            float q_pos_z = rate_pos.z * dt2 * dt2;
-            float q_vel_x = rate_vel.x * dt2;
-            float q_vel_y = rate_vel.y * dt2;
-            float q_vel_z = rate_vel.z * dt2;
+            var dt2 = dt * dt;
+            var q_pos_x = rate_pos.x * dt2 * dt2;
+            var q_pos_y = rate_pos.y * dt2 * dt2;
+            var q_pos_z = rate_pos.z * dt2 * dt2;
+            var q_vel_x = rate_vel.x * dt2;
+            var q_vel_y = rate_vel.y * dt2;
+            var q_vel_z = rate_vel.z * dt2;
 
             // q_cross would be rate_cross * dt³, but rate_cross is implicitly zero.
-            float q_cross = 0f;
+            var q_cross = 0f;
 
             // Rows of Q, matching the layout in the docs above.
             return from_rows(
@@ -719,6 +719,22 @@ namespace Mathematics.Kalman
             );
         }
         #endregion
+
+        internal static float6x6 safe_inverse(in float6x6 cov, float relEps)
+        {
+            var sym = symmetrize(cov);
+            var s = frobenius_norm(sym);
+
+            var jitter = relEps * s;
+            sym.c0 += new float6(jitter);
+            sym.c1 += new float6(jitter);
+            sym.c2 += new float6(jitter);
+            sym.c3 += new float6(jitter);
+            sym.c4 += new float6(jitter);
+            sym.c5 += new float6(jitter);
+
+            return inverse(sym);
+        }
 
         /// <summary>
         /// Jacobi eigen-decomposition of a symmetric 3x3 covariance matrix.

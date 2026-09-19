@@ -16,6 +16,13 @@ namespace Tests
         }
 
         [Test]
+        public void ScalarCtor()
+        {
+            float6 v = new float6(2f);
+            Assert.AreEqual(new float6(2f, 2f, 2f, 2f, 2f, 2f), v);
+        }
+
+        [Test]
         public void OperatorPlus()
         {
             float6 a = new float6(1f, 2f, 3f, 4f, 5f, 6f);
@@ -43,6 +50,14 @@ namespace Tests
         {
             float6 a = new float6(1f, 2f, 3f, 4f, 5f, 6f);
             Assert.AreEqual(new float6(2f, 4f, 6f, 8f, 10f, 12f), 2f * a);
+        }
+
+        [Test]
+        public void OperatorMul()
+        {
+            float6 a = new float6(1f, 2f, 3f, 4f, 5f, 6f);
+            float6 b = new float6(2f, 3f, 4f, 5f, 6f, 7f);
+            Assert.AreEqual(new float6(2f, 6f, 12f, 20f, 30f, 42f), a * b);
         }
 
         [Test]

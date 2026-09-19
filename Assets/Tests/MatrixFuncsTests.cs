@@ -254,6 +254,68 @@ namespace Tests
         }
 
         [Test]
+        public void TraceDiag6x6()
+        {
+            float6x6 m = MatrixFuncs.make_diag(1f, 2f, 3f, 4f, 5f, 6f);
+            Assert.AreEqual(21f, MatrixFuncs.trace(m));
+        }
+
+        [Test]
+        public void TraceIdentityIs6()
+        {
+            Assert.AreEqual(6f, MatrixFuncs.trace(float6x6.identity));
+        }
+
+        [Test]
+        public void TraceZeroIs0()
+        {
+            Assert.AreEqual(0f, MatrixFuncs.trace(float6x6.zero));
+        }
+
+        [Test]
+        public void TraceGeneral6x6()
+        {
+            float6x6 m = new float6x6(
+                1f,   2f, 3f,   4f,  5f,  6f,
+                7f,   8f, 9f,  10f, 11f, 12f,
+                13f, 14f, 15f, 16f, 17f, 18f,
+                19f, 20f, 21f, 22f, 23f, 24f,
+                25f, 26f, 27f, 28f, 29f, 30f,
+                31f, 32f, 33f, 34f, 35f, 36f
+            );
+            Assert.AreEqual(111f, MatrixFuncs.trace(m));
+        }
+
+        [Test]
+        public void TraceIgnoresOffDiagonal()
+        {
+            float6x6 offDiag = new float6x6(
+                0f, 7f, 7f, 7f, 7f, 7f,
+                7f, 0f, 7f, 7f, 7f, 7f,
+                7f, 7f, 0f, 7f, 7f, 7f,
+                7f, 7f, 7f, 0f, 7f, 7f,
+                7f, 7f, 7f, 7f, 0f, 7f,
+                7f, 7f, 7f, 7f, 7f, 0f
+            );
+            float6x6 m = MatrixFuncs.add(MatrixFuncs.make_diag(1f, 2f, 3f, 4f, 5f, 6f), offDiag);
+            Assert.AreEqual(21f, MatrixFuncs.trace(m));
+        }
+
+        [Test]
+        public void TraceInvariantUnderTranspose()
+        {
+            float6x6 m = new float6x6(
+                1f, 2f, 3f, 4f, 5f, 6f,
+                7f, 8f, 9f, 10f, 11f, 12f,
+                13f, 14f, 15f, 16f, 17f, 18f,
+                19f, 20f, 21f, 22f, 23f, 24f,
+                25f, 26f, 27f, 28f, 29f, 30f,
+                31f, 32f, 33f, 34f, 35f, 36f
+            );
+            Assert.AreEqual(MatrixFuncs.trace(m), MatrixFuncs.trace(MatrixFuncs.transpose(m)));
+        }
+
+        [Test]
         public void IsFiniteFloat6TrueWhenAllFinite()
         {
             Assert.IsTrue(MatrixFuncs.isfinite(new float6(1f, 2f, 3f, 4f, 5f, 6f)));
@@ -458,6 +520,120 @@ namespace Tests
             );
             m.c0.x = float.NegativeInfinity;
             Assert.IsFalse(MatrixFuncs.isfinite(m));
+        }
+
+        [Test]
+        public void Scale6x1()
+        {
+            float6x1 a = MatrixFuncs.from_cols(new float6(1f, 2f, 3f, 4f, 5f, 6f));
+            float6x1 expected = MatrixFuncs.from_cols(new float6(2f, 4f, 6f, 8f, 10f, 12f));
+            Assert.AreEqual(expected, MatrixFuncs.scale(a, 2f));
+        }
+
+        [Test]
+        public void Scale6x1ByZeroIsZero()
+        {
+            float6x1 a = MatrixFuncs.from_cols(new float6(1f, 2f, 3f, 4f, 5f, 6f));
+            Assert.AreEqual(float6x1.zero, MatrixFuncs.scale(a, 0f));
+        }
+
+        [Test]
+        public void IsPositiveFiniteTrueWhenPositiveFinite()
+        {
+            Assert.IsTrue(MatrixFuncs.isPositiveFinite(1f));
+            Assert.IsTrue(MatrixFuncs.isPositiveFinite(0.5f));
+        }
+
+        [Test]
+        public void IsPositiveFiniteFalseWhenZero()
+        {
+            Assert.IsFalse(MatrixFuncs.isPositiveFinite(0f));
+        }
+
+        [Test]
+        public void IsPositiveFiniteFalseWhenNegative()
+        {
+            Assert.IsFalse(MatrixFuncs.isPositiveFinite(-1f));
+        }
+
+        [Test]
+        public void IsPositiveFiniteFalseWhenNaN()
+        {
+            Assert.IsFalse(MatrixFuncs.isPositiveFinite(float.NaN));
+        }
+
+        [Test]
+        public void IsPositiveFiniteFalseWhenInfinite()
+        {
+            Assert.IsFalse(MatrixFuncs.isPositiveFinite(float.PositiveInfinity));
+            Assert.IsFalse(MatrixFuncs.isPositiveFinite(float.NegativeInfinity));
+        }
+
+        [Test]
+        public void CsumFloat6()
+        {
+            Assert.AreEqual(21f, MatrixFuncs.csum(new float6(1f, 2f, 3f, 4f, 5f, 6f)));
+        }
+
+        [Test]
+        public void CsumFloat6MixedSigns()
+        {
+            Assert.AreEqual(-3f, MatrixFuncs.csum(new float6(1f, -2f, 3f, -4f, 5f, -6f)));
+        }
+
+        [Test]
+        public void FrobeniusNormDiag()
+        {
+            float6x6 m = MatrixFuncs.make_diag(1f, 2f, 3f, 4f, 5f, 6f);
+            Assert.AreEqual(9.5393920f, MatrixFuncs.frobenius_norm(m), 1e-5f);
+        }
+
+        [Test]
+        public void FrobeniusNormIdentity()
+        {
+            Assert.AreEqual(2.4494897f, MatrixFuncs.frobenius_norm(float6x6.identity), 1e-5f);
+        }
+
+        [Test]
+        public void FrobeniusNormZeroIsZero()
+        {
+            Assert.AreEqual(0f, MatrixFuncs.frobenius_norm(float6x6.zero));
+        }
+
+        [Test]
+        public void SymmetrizeGeneral()
+        {
+            float6x6 m = new float6x6(
+                1f, 2f, 3f, 4f, 5f, 6f,
+                7f, 8f, 9f, 10f, 11f, 12f,
+                13f, 14f, 15f, 16f, 17f, 18f,
+                19f, 20f, 21f, 22f, 23f, 24f,
+                25f, 26f, 27f, 28f, 29f, 30f,
+                31f, 32f, 33f, 34f, 35f, 36f
+            );
+            float6x6 expected = new float6x6(
+                1f, 4.5f, 8f, 11.5f, 15f, 18.5f,
+                4.5f, 8f, 11.5f, 15f, 18.5f, 22f,
+                8f, 11.5f, 15f, 18.5f, 22f, 25.5f,
+                11.5f, 15f, 18.5f, 22f, 25.5f, 29f,
+                15f, 18.5f, 22f, 25.5f, 29f, 32.5f,
+                18.5f, 22f, 25.5f, 29f, 32.5f, 36f
+            );
+            Assert.AreEqual(expected, MatrixFuncs.symmetrize(m));
+        }
+
+        [Test]
+        public void SymmetrizeSymmetricUnchanged()
+        {
+            float6x6 m = new float6x6(
+                1f, 2f, 3f, 4f, 5f, 6f,
+                2f, 8f, 9f, 10f, 11f, 12f,
+                3f, 9f, 15f, 16f, 17f, 18f,
+                4f, 10f, 16f, 22f, 23f, 24f,
+                5f, 11f, 17f, 23f, 29f, 30f,
+                6f, 12f, 18f, 24f, 30f, 36f
+            );
+            Assert.AreEqual(m, MatrixFuncs.symmetrize(m));
         }
     }
 }

@@ -1,0 +1,21 @@
+{
+    "name": "Editor",
+    "rootNamespace": "",
+    "references": [
+        "GUID:fc77c337849a760488f5ef13af486fe0",
+        "GUID:c1292bec10352864e9a25ff0570f76e4",
+        "GUID:13a6fdc14ca9df84eb8019bc66fa9e5d",
+        "GUID:dd0f4ba0ceb2ed04391de9e01fda6642"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

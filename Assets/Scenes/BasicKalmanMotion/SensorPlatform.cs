@@ -1,14 +1,37 @@
 using Drawing;
-using UnityEngine;
-using Unity.Mathematics;
+using Mathematics.Kalman;
 using Mathematics.Matrices;
 using Shapes;
-
+using Unity.Mathematics;
+using UnityEngine;
 using static Mathematics.Kalman.KalmanCore;
-using static Mathematics.Matrices.MatrixFuncs;
 
 namespace Scenes.BasicKalmanMotion
 {
+    /// <summary>
+    ///   <para>
+    ///     Tracks a target with a Kalman filter whose covariance is split into
+    ///     two parts:
+    ///   </para>
+    ///   <list type="bullet">
+    ///     <item><description>
+    ///       <b>Independent</b> (<c>P_i</c>): the portion of the uncertainty that
+    ///       is provably uncorrelated with any other platform's estimate. Only
+    ///       this platform's own local sensor measurements (<c>Observe</c>) and
+    ///       own process noise update this part.
+    ///     </description></item>
+    ///     <item><description>
+    ///       <b>Dependent</b> (<c>P_d</c>): the portion of the uncertainty that
+    ///       may be correlated with other platforms' estimates. It grows whenever
+    ///       a remote estimate is fused in (<c>CovarianceIntersection</c>).
+    ///     </description></item>
+    ///   </list>
+    ///   <para>
+    ///     The total covariance (<c>Covariance</c>) is always <c>P_i + P_d</c>,
+    ///     so consumers that don't need the split (drawing, comms links) see the
+    ///     same matrix a plain filter would expose.
+    ///   </para>
+    /// </summary>
     public class SensorPlatform
         : ImmediateModeShapeDrawer
     {
@@ -40,33 +63,33 @@ namespace Scenes.BasicKalmanMotion
         [SerializeField]
         private float _sigmaScale = 1f;
 
-        private float6x1 _state;
-        private float6x6 _covariance;
+        private KalmanState6D _state;
 
-        public float6x1 State => _state;
-        public float6x6 Covariance => _covariance;
+        public Vector3 EstimatedPosition => _state.EstimatedPosition;
+        public Vector3 EstimatedVelocity => _state.EstimatedVelocity;
 
-        public Vector3 EstimatedPosition => new Vector3(_state.c0.x, _state.c0.y, _state.c0.z);
-        public Vector3 EstimatedVelocity => new Vector3(_state.c0.w, _state.c0.u, _state.c0.v);
+        public KalmanState6D State => _state;
 
         private void Start()
         {
-            (_state, _covariance) = init(
+            var (state, covariance) = init(
                 _initialPosition,
                 _initialVelocity,
                 _initialSigmaP,
                 _initialSigmaV
             );
+            _state = new KalmanState6D(state, covariance);
         }
 
         private void Update()
         {
+            // Advance state
             var dt = Time.deltaTime;
             var F = build_F(dt);
             var Q = build_Q(_processNoisePos, _processNoiseVel, dt);
-            var (state, covariance) = predict(_state, _covariance, F, Q);
-            SetState(state, covariance);
+            _state.Predict(F, Q);
 
+            // Update out best-guess
             if (EstimatedTarget)
                 EstimatedTarget.position = EstimatedPosition;
         }
@@ -110,11 +133,14 @@ namespace Scenes.BasicKalmanMotion
         ///         the estimate toward itself, weighted by K.
         ///       </description></item>
         ///       <item><description>
-        ///         <b>Covariance update</b> <c>P′ = P − K·H·P</c>: the uncertainty shrinks.
+        ///         <b>Covariance update</b> (Joseph form): the uncertainty shrinks.
         ///         Measuring something always removes some uncertainty (at least along the
         ///         directions measured), which is why P can only stay the same or get
         ///         smaller here - it only grows again in <c>Update()</c> when the state is
-        ///         propagated forward with process noise.
+        ///         propagated forward with process noise. Because this is a *local*
+        ///         observation, the new information is attributed to the independent part:
+        ///         <c>P_i′ = (I−K·H)·P_i·(I−K·H)ᵀ + K·R·Kᵀ</c>, while the dependent part
+        ///         only receives the shared shrinkage <c>P_d′ = (I−K·H)·P_d·(I−K·H)ᵀ</c>.
         ///       </description></item>
         ///     </list>
         ///   </para>
@@ -138,15 +164,7 @@ namespace Scenes.BasicKalmanMotion
         /// </param>
         public void Observe(float3 position, float3x3 R)
         {
-            // Sanity check inputs
-            if (!math.any(math.isfinite(position)) || !isfinite(R))
-            {
-                Debug.LogWarning($"SensorPlatform: rejected position observation (non-finite input): position={position}, R={R}");
-                return;
-            }
-
-            var (state, covariance) = update(_state, _covariance, position, R);
-            SetState(state, covariance);
+            _state.Observe(position, R);
         }
 
         /// <summary>
@@ -166,7 +184,10 @@ namespace Scenes.BasicKalmanMotion
         ///     division by S. The gain K = P·Hᵀ / S still spreads the scalar correction
         ///     across whichever state components H touches - for a Doppler measurement that
         ///     is the velocity components along the line of sight (and, through the
-        ///     position–velocity cross-covariance, the position as well).
+        ///     position–velocity cross-covariance, the position as well). As with the
+        ///     position overload, the new local information from this observation goes
+        ///     into the independent part P_i; the dependent part P_d only receives the
+        ///     shared <c>(I−K·H)</c> shrinkage.
         ///   </para>
         /// </summary>
         /// <param name="z">
@@ -186,52 +207,22 @@ namespace Scenes.BasicKalmanMotion
         /// </param>
         public void Observe(float z, float1x6 H, float R)
         {
-            // Sanity check inputs
-            if (!float.IsFinite(z) || !isfinite(H) || !float.IsFinite(R))
-            {
-                Debug.LogWarning($"SensorPlatform: rejected scalar observation (non-finite input): z={z}, H={H}, R={R}");
-                return;
-            }
-
-            var (state, covariance) = update(in _state, in _covariance, in H, z, R);
-            SetState(state, covariance);
+            _state.Observe(z, H, R);
         }
 
         /// <summary>
-        /// Fuse an estimate into this state with covariance intersection. Safe to do even if the filters
-        /// share some unaccounted for common information.
+        /// Mix a remote state into this remote state
         /// </summary>
-        /// <param name="inpState"></param>
-        /// <param name="inpCovariance"></param>
-        public void CovarianceIntersection(float6x1 inpState, float6x6 inpCovariance)
+        /// <param name="remote"></param>
+        public void RemoteObservation(KalmanState6D remote)
         {
-            var (state, covariance) = intersect(
-                inpState,
-                inpCovariance,
-                _state,
-                _covariance
-            );
-
-            SetState(state, covariance);
-        }
-
-        /// <summary>
-        /// Set the state kalman state, with sanity checking for inf/NaN
-        /// </summary>
-        private void SetState(float6x1 state, float6x6 covariance)
-        {
-            if (!isfinite(state) || !isfinite(covariance))
-            {
-                Debug.LogWarning($"SensorPlatform: rejected state (non-finite input): state={state}, covariance={covariance}");
-                return;
-            }
-
-            _state = state;
-            _covariance = covariance;
+            _state.Intersect(remote);
         }
 
         public override void DrawShapes(Camera cam)
         {
+            var Covariance = _state.Covariance;
+
             using (Draw.Command(cam))
             {
                 Draw.LineGeometry = LineGeometry.Volumetric3D;
@@ -250,9 +241,9 @@ namespace Scenes.BasicKalmanMotion
                 // upper-left 3x3 position block's eigendecomposition P = V Λ Vᵀ: the columns
                 // of V are the principal-axis directions and λ the variance along each.
                 var Ppos = new float3x3(
-                    new float3(_covariance.c0.x, _covariance.c0.y, _covariance.c0.z),
-                    new float3(_covariance.c1.x, _covariance.c1.y, _covariance.c1.z),
-                    new float3(_covariance.c2.x, _covariance.c2.y, _covariance.c2.z)
+                    new float3(Covariance.c0.x, Covariance.c0.y, Covariance.c0.z),
+                    new float3(Covariance.c1.x, Covariance.c1.y, Covariance.c1.z),
+                    new float3(Covariance.c2.x, Covariance.c2.y, Covariance.c2.z)
                 );
                 CovarianceDecompositionJacobi3x3(Ppos, out var lambda, out var vectors);
 

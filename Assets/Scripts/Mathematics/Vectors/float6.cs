@@ -14,8 +14,27 @@ namespace Mathematics.Vectors
         [FieldOffset(16)] public float u;
         [FieldOffset(20)] public float v;
 
+        [FieldOffset(00)] public float3 xyz;
+        [FieldOffset(12)] public float3 wuv;
+
+        public float6(float value)
+        {
+            xyz = default;
+            wuv = default;
+
+            x = value;
+            y = value;
+            z = value;
+            w = value;
+            u = value;
+            v = value;
+        }
+
         public float6(float x, float y, float z, float w, float u, float v)
         {
+            xyz = default;
+            wuv = default;
+
             this.x = x;
             this.y = y;
             this.z = z;
@@ -24,34 +43,59 @@ namespace Mathematics.Vectors
             this.v = v;
         }
 
-        public float6(float3 xyz, float3 uvw)
+        public float6(float3 xyz, float3 wuv)
         {
+            this.xyz = default;
+            this.wuv = default;
+
             x = xyz.x;
             y = xyz.y;
             z = xyz.z;
-            w = uvw.x;
-            u = uvw.y;
-            v = uvw.z;
+            w = wuv.x;
+            u = wuv.y;
+            v = wuv.z;
         }
 
         public static float6 operator +(float6 a, float6 b)
         {
-            return new float6(a.x + b.x, a.y + b.y, a.z + b.z, a.w + b.w, a.u + b.u, a.v + b.v);
+            return new float6(
+                a.xyz + b.xyz,
+                a.wuv + b.wuv
+            );
         }
 
         public static float6 operator -(float6 a, float6 b)
         {
-            return new float6(a.x - b.x, a.y - b.y, a.z - b.z, a.w - b.w, a.u - b.u, a.v - b.v);
+            return new float6(
+                a.xyz - b.xyz,
+                a.wuv - b.wuv
+            );
         }
 
         public static float6 operator *(float6 a, float b)
         {
-            return new float6(a.x * b, a.y * b, a.z * b, a.w * b, a.u * b, a.v * b);
+            return new float6(
+                a.xyz * b,
+                a.wuv * b
+            );
         }
 
         public static float6 operator *(float a, float6 b)
         {
-            return new float6(a * b.x, a * b.y, a * b.z, a * b.w, a * b.u, a * b.v);
+            return new float6(
+                a * b.xyz,
+                a * b.wuv
+            );
+        }
+
+        public static float6 operator *(float6 a, float6 b)
+        {
+            var xyz = a.xyz * b.xyz;
+            var wuv = a.wuv * b.wuv;
+
+            return new float6(
+                xyz, wuv
+            );
         }
 
         public unsafe float this[int index]
@@ -84,8 +128,8 @@ namespace Mathematics.Vectors
         /// </summary>
         public bool IsFinite()
         {
-            return math.all(math.isfinite(new float3(x, y, z)))
-                && math.all(math.isfinite(new float3(w, u, v)));
+            return math.all(math.isfinite(xyz))
+                && math.all(math.isfinite(wuv));
         }
 
         #region equality

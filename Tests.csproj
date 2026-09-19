@@ -76,6 +76,7 @@
     <Compile Include="Assets\Tests\ExampleTests.cs" />
     <Compile Include="Assets\Tests\Float6x4Tests.cs" />
     <Compile Include="Assets\Tests\Float3x6Tests.cs" />
+    <Compile Include="Assets\Tests\KalmanState6DTests.cs" />
     <Compile Include="Assets\Tests\Float6x3Tests.cs" />
     <Compile Include="Assets\Tests\Float6x6Tests.cs" />
     <Compile Include="Assets\Tests\Float1x3Tests.cs" />
