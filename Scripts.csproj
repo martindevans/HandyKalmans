@@ -65,24 +65,9 @@
     <Analyzer Include="D:\Unity\6000.6.0f1\Editor\Data\BCLExtensions\TargetingPacks\netstandard2.1\analyzers\dotnet\roslyn4.0\cs\System.Text.Json.SourceGeneration.dll" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Assets\Scripts\Mathematics\Matrices\float3x6.cs" />
-    <Compile Include="Assets\Scripts\Mathematics\Vectors\float6.cs" />
-    <Compile Include="Assets\Scripts\Mathematics\Matrices\float3x1.cs" />
-    <Compile Include="Assets\Scripts\Mathematics\Matrices\float4x6.cs" />
-    <Compile Include="Assets\Scripts\Mathematics\Matrices\float6x4.cs" />
-    <Compile Include="Assets\Scripts\Mathematics\Matrices\float1x3.cs" />
-    <Compile Include="Assets\Scripts\Mathematics\Kalman\KalmanState6D.cs" />
     <Compile Include="Assets\Scripts\Drawing\DrawEx.cs" />
-    <Compile Include="Assets\Scripts\Mathematics\Matrices\float1x6.cs" />
     <Compile Include="Assets\Scripts\AssemblyInfo.cs" />
-    <Compile Include="Assets\Scripts\Mathematics\Matrices\float6x3.cs" />
     <Compile Include="Assets\Scripts\Mathematics\RandomEx.cs" />
-    <Compile Include="Assets\Scripts\Mathematics\Matrices\float6x1.cs" />
-    <Compile Include="Assets\Scripts\Mathematics\Matrices\float4x1.cs" />
-    <Compile Include="Assets\Scripts\Mathematics\Kalman\KalmanCore.cs" />
-    <Compile Include="Assets\Scripts\Mathematics\Matrices\float6x6.cs" />
-    <Compile Include="Assets\Scripts\Mathematics\Matrices\SpecialMatrixH.cs" />
-    <Compile Include="Assets\Scripts\Mathematics\Matrices\MatrixFuncs.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\Scripts\Scripts.asmdef" />
@@ -1269,6 +1254,10 @@
     <ProjectReference Include="ShapesRuntime.csproj">
       <Project>{4DED6852-2452-4AAC-0422-7F9CA353B83C}</Project>
       <Name>ShapesRuntime</Name>
+    </ProjectReference>
+    <ProjectReference Include="HandyKalman6D.csproj">
+      <Project>{F09996AF-000E-FCCB-28F3-4B08E057AA3F}</Project>
+      <Name>HandyKalman6D</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

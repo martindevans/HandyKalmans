@@ -1,7 +1,9 @@
+using HandyKalman6D.Mathematics.Matrices;
+using HandyKalman6D.Mathematics.Vectors;
 using NUnit.Framework;
 using Unity.Mathematics;
-using Mathematics.Matrices;
-using Mathematics.Vectors;
+
+using static HandyKalman6D.Mathematics.Mathematics;
 
 namespace Tests
 {
@@ -13,7 +15,7 @@ namespace Tests
 
         static float6x1 Vec6()
         {
-            return MatrixFuncs.from_cols(new float6(1f, 2f, 3f, 4f, 5f, 6f));
+            return from_cols(new float6(1f, 2f, 3f, 4f, 5f, 6f));
         }
 
         static float6x6 Mat6x6()
@@ -49,64 +51,64 @@ namespace Tests
         [Test]
         public void Matmul_H_Vec6()
         {
-            float3x1 special = MatrixFuncs.matmul(H, Vec6());
-            float3x1 normal = MatrixFuncs.matmul((float3x6)H, Vec6());
+            float3x1 special = matmul(H, Vec6());
+            float3x1 normal = matmul((float3x6)H, Vec6());
             Assert.AreEqual(normal, special);
         }
 
         [Test]
         public void Matmul_H_Mat6x6()
         {
-            float3x6 special = MatrixFuncs.matmul(H, Mat6x6());
-            float3x6 normal = MatrixFuncs.matmul((float3x6)H, Mat6x6());
+            float3x6 special = matmul(H, Mat6x6());
+            float3x6 normal = matmul((float3x6)H, Mat6x6());
             Assert.AreEqual(normal, special);
         }
 
         [Test]
         public void Matmul_H_Mat6x3()
         {
-            float3x3 special = MatrixFuncs.matmul(H, Mat6x3());
-            float3x3 normal = MatrixFuncs.matmul((float3x6)H, Mat6x3());
+            float3x3 special = matmul(H, Mat6x3());
+            float3x3 normal = matmul((float3x6)H, Mat6x3());
             Assert.AreEqual(normal, special);
         }
 
         [Test]
         public void Matmul_Mat6x6_HT()
         {
-            float6x3 special = MatrixFuncs.matmul(Mat6x6(), HT);
-            float6x3 normal = MatrixFuncs.matmul(Mat6x6(), (float6x3)HT);
+            float6x3 special = matmul(Mat6x6(), HT);
+            float6x3 normal = matmul(Mat6x6(), (float6x3)HT);
             Assert.AreEqual(normal, special);
         }
 
         [Test]
         public void Matmul_Mat3x6_HT()
         {
-            float3x3 special = MatrixFuncs.matmul(Mat3x6(), HT);
-            float3x3 normal = MatrixFuncs.matmul(Mat3x6(), (float6x3)HT);
+            float3x3 special = matmul(Mat3x6(), HT);
+            float3x3 normal = matmul(Mat3x6(), (float6x3)HT);
             Assert.AreEqual(normal, special);
         }
 
         [Test]
         public void Matmul_Mat6x3_H()
         {
-            float6x6 special = MatrixFuncs.matmul(Mat6x3(), H);
-            float6x6 normal = MatrixFuncs.matmul(Mat6x3(), (float3x6)H);
+            float6x6 special = matmul(Mat6x3(), H);
+            float6x6 normal = matmul(Mat6x3(), (float3x6)H);
             Assert.AreEqual(normal, special);
         }
 
         [Test]
         public void Transpose_H()
         {
-            SpecialMatrixHTranspose special = MatrixFuncs.transpose(H);
-            float6x3 normal = MatrixFuncs.transpose((float3x6)H);
+            SpecialMatrixHTranspose special = transpose(H);
+            float6x3 normal = transpose((float3x6)H);
             Assert.AreEqual(normal, (float6x3)special);
         }
 
         [Test]
         public void Transpose_HT()
         {
-            SpecialMatrixH special = MatrixFuncs.transpose(HT);
-            float3x6 normal = MatrixFuncs.transpose((float6x3)HT);
+            SpecialMatrixH special = transpose(HT);
+            float3x6 normal = transpose((float6x3)HT);
             Assert.AreEqual(normal, (float3x6)special);
         }
     }

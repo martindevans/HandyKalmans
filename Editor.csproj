@@ -1297,6 +1297,10 @@
       <Project>{4DED6852-2452-4AAC-0422-7F9CA353B83C}</Project>
       <Name>ShapesRuntime</Name>
     </ProjectReference>
+    <ProjectReference Include="HandyKalman6D.csproj">
+      <Project>{F09996AF-000E-FCCB-28F3-4B08E057AA3F}</Project>
+      <Name>HandyKalman6D</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="GenerateTargetFrameworkMonikerAttribute" />

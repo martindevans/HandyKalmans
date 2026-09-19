@@ -1,6 +1,8 @@
+using HandyKalman6D.Mathematics.Matrices;
 using NUnit.Framework;
 using Unity.Mathematics;
-using Mathematics.Matrices;
+
+using static HandyKalman6D.Mathematics.Mathematics;
 
 namespace Tests
 {
@@ -23,8 +25,8 @@ namespace Tests
         [Test]
         public void OperatorMinus()
         {
-            float4x1 a = MatrixFuncs.from_cols(new float4(11f, 22f, 33f, 44f));
-            float4x1 b = MatrixFuncs.from_cols(new float4(1f, 2f, 3f, 4f));
+            float4x1 a = from_cols(new float4(11f, 22f, 33f, 44f));
+            float4x1 b = from_cols(new float4(1f, 2f, 3f, 4f));
             Assert.AreEqual(new float4(10f, 20f, 30f, 40f), (a - b).c0);
         }
 

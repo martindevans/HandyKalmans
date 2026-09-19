@@ -1,6 +1,8 @@
+using HandyKalman6D.Mathematics.Matrices;
+using HandyKalman6D.Mathematics.Vectors;
 using NUnit.Framework;
-using Mathematics.Matrices;
-using Mathematics.Vectors;
+
+using static HandyKalman6D.Mathematics.Mathematics;
 
 namespace Tests
 {
@@ -89,9 +91,9 @@ namespace Tests
         public void MulBy6x1()
         {
             float6x6 a = MakeA();
-            float6x1 b = MatrixFuncs.from_cols(new float6(1f, 2f, 3f, 4f, 5f, 6f));
-            float6x1 expected = MatrixFuncs.from_cols(new float6(91f, 217f, 343f, 469f, 595f, 721f));
-            Assert.AreEqual(expected, MatrixFuncs.matmul(a, b));
+            float6x1 b = from_cols(new float6(1f, 2f, 3f, 4f, 5f, 6f));
+            float6x1 expected = from_cols(new float6(91f, 217f, 343f, 469f, 595f, 721f));
+            Assert.AreEqual(expected, matmul(a, b));
         }
 
         [Test]
@@ -107,7 +109,7 @@ namespace Tests
                 25f, 76f, 154f, 260f, 395f, 560f,
                 31f, 94f, 190f, 320f, 485f, 686f
             );
-            Assert.AreEqual(expected, MatrixFuncs.matmul(a, b));
+            Assert.AreEqual(expected, matmul(a, b));
         }
 
         [Test]
@@ -122,7 +124,7 @@ namespace Tests
                 5f, 11f, 17f, 23f, 29f, 35f,
                 6f, 12f, 18f, 24f, 30f, 36f
             );
-            Assert.AreEqual(expected, MatrixFuncs.transpose(a));
+            Assert.AreEqual(expected, transpose(a));
         }
 
         [Test]

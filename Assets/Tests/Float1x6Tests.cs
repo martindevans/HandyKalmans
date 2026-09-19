@@ -1,6 +1,8 @@
+using HandyKalman6D.Mathematics.Matrices;
+using HandyKalman6D.Mathematics.Vectors;
 using NUnit.Framework;
-using Mathematics.Matrices;
-using Mathematics.Vectors;
+
+using static HandyKalman6D.Mathematics.Mathematics;
 
 namespace Tests
 {
@@ -10,7 +12,7 @@ namespace Tests
         [Test]
         public void ColumnCtor()
         {
-            float1x6 m = MatrixFuncs.from_rows(new float6(1f, 2f, 3f, 4f, 5f, 6f));
+            float1x6 m = from_rows(new float6(1f, 2f, 3f, 4f, 5f, 6f));
             Assert.AreEqual(new float6(1f, 2f, 3f, 4f, 5f, 6f), m.r0);
         }
 

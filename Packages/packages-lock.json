@@ -166,6 +166,14 @@
         "com.unity.modules.physics": "1.0.0"
       }
     },
+    "me.martindevans.handykalman6d": {
+      "version": "file:me.martindevans.handykalman6d",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.unity.test-framework": "1.6.0"
+      }
+    },
     "software.placeholder.editor-ui": {
       "version": "git@github.com:Placeholder-Software/Placeholder.Unity.UI.git?path=/Packages/software.placeholder.editor-ui",
       "depth": 0,

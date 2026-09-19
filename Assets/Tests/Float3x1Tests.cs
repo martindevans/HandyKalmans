@@ -1,6 +1,8 @@
+using HandyKalman6D.Mathematics.Matrices;
 using NUnit.Framework;
 using Unity.Mathematics;
-using Mathematics.Matrices;
+
+using static HandyKalman6D.Mathematics.Mathematics;
 
 namespace Tests
 {
@@ -23,7 +25,7 @@ namespace Tests
         [Test]
         public void FromCols()
         {
-            float3x1 m = MatrixFuncs.from_cols(new float3(1f, 2f, 3f));
+            float3x1 m = from_cols(new float3(1f, 2f, 3f));
             Assert.AreEqual(new float3(1f, 2f, 3f), m.c0);
         }
 

@@ -1,5 +1,5 @@
+using HandyKalman6D.Mathematics.Matrices;
 using Mathematics;
-using Mathematics.Matrices;
 using Shapes;
 using UnityEngine;
 

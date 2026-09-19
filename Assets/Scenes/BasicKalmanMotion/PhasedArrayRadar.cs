@@ -2,7 +2,7 @@ using Mathematics;
 using Shapes;
 using Unity.Mathematics;
 using UnityEngine;
-using static Mathematics.Kalman.KalmanCore;
+using static HandyKalman6D.Mathematics.Kalman.KalmanCore;
 
 namespace Scenes.BasicKalmanMotion
 {

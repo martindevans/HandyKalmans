@@ -1,5 +1,4 @@
-using Mathematics.Kalman;
-using Mathematics.Matrices;
+using HandyKalman6D.Mathematics.Kalman;
 using Placeholder.Editor.UI.Editor.Helpers;
 using Placeholder.Editor.UI.Editor.Style;
 using Scenes.BasicKalmanMotion;
@@ -43,7 +42,7 @@ namespace Inspectors
                     // 95% quantile of the chi-squared distribution with 3 degrees of freedom.
                     const float chi2_95 = 11.3449f;
 
-                    var cov = state.Covariance;
+                    var cov = state.Covariance.Value;
 
                     // Diagonals, column-major: c0.x/c1.y/c2.z are the position block,
                     // c3.w/c4.u/c5.v the velocity block (same pattern as choose_omega).

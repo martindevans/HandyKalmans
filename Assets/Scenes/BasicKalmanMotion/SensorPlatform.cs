@@ -1,10 +1,10 @@
 using Drawing;
-using Mathematics.Kalman;
-using Mathematics.Matrices;
+using HandyKalman6D.Mathematics.Kalman;
+using HandyKalman6D.Mathematics.Matrices;
 using Shapes;
 using Unity.Mathematics;
 using UnityEngine;
-using static Mathematics.Kalman.KalmanCore;
+using static HandyKalman6D.Mathematics.Kalman.KalmanCore;
 
 namespace Scenes.BasicKalmanMotion
 {
@@ -221,7 +221,7 @@ namespace Scenes.BasicKalmanMotion
 
         public override void DrawShapes(Camera cam)
         {
-            var Covariance = _state.Covariance;
+            var covariance = _state.Covariance.Value;
 
             using (Draw.Command(cam))
             {
@@ -241,9 +241,9 @@ namespace Scenes.BasicKalmanMotion
                 // upper-left 3x3 position block's eigendecomposition P = V Λ Vᵀ: the columns
                 // of V are the principal-axis directions and λ the variance along each.
                 var Ppos = new float3x3(
-                    new float3(Covariance.c0.x, Covariance.c0.y, Covariance.c0.z),
-                    new float3(Covariance.c1.x, Covariance.c1.y, Covariance.c1.z),
-                    new float3(Covariance.c2.x, Covariance.c2.y, Covariance.c2.z)
+                    new float3(covariance.c0.x, covariance.c0.y, covariance.c0.z),
+                    new float3(covariance.c1.x, covariance.c1.y, covariance.c1.z),
+                    new float3(covariance.c2.x, covariance.c2.y, covariance.c2.z)
                 );
                 CovarianceDecompositionJacobi3x3(Ppos, out var lambda, out var vectors);
 

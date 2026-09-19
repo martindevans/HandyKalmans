@@ -1,6 +1,8 @@
+using HandyKalman6D.Mathematics.Matrices;
+using HandyKalman6D.Mathematics.Vectors;
 using NUnit.Framework;
-using Mathematics.Matrices;
-using Mathematics.Vectors;
+
+using static HandyKalman6D.Mathematics.Mathematics;
 
 namespace Tests
 {
@@ -23,24 +25,24 @@ namespace Tests
         [Test]
         public void OperatorPlus()
         {
-            float6x1 a = MatrixFuncs.from_cols(new float6(1f, 2f, 3f, 4f, 5f, 6f));
-            float6x1 b = MatrixFuncs.from_cols(new float6(10f, 20f, 30f, 40f, 50f, 60f));
+            float6x1 a = from_cols(new float6(1f, 2f, 3f, 4f, 5f, 6f));
+            float6x1 b = from_cols(new float6(10f, 20f, 30f, 40f, 50f, 60f));
             Assert.AreEqual(new float6(11f, 22f, 33f, 44f, 55f, 66f), (a + b).c0);
         }
 
         [Test]
         public void OperatorMinus()
         {
-            float6x1 a = MatrixFuncs.from_cols(new float6(1f, 2f, 3f, 4f, 5f, 6f));
-            float6x1 b = MatrixFuncs.from_cols(new float6(10f, 20f, 30f, 40f, 50f, 60f));
+            float6x1 a = from_cols(new float6(1f, 2f, 3f, 4f, 5f, 6f));
+            float6x1 b = from_cols(new float6(10f, 20f, 30f, 40f, 50f, 60f));
             Assert.AreEqual(new float6(-9f, -18f, -27f, -36f, -45f, -54f), (a - b).c0);
         }
 
         [Test]
         public void Transpose()
         {
-            float6x1 a = MatrixFuncs.from_cols(new float6(1f, 2f, 3f, 4f, 5f, 6f));
-            Assert.AreEqual(new float1x6(1f, 2f, 3f, 4f, 5f, 6f), MatrixFuncs.transpose(a));
+            float6x1 a = from_cols(new float6(1f, 2f, 3f, 4f, 5f, 6f));
+            Assert.AreEqual(new float1x6(1f, 2f, 3f, 4f, 5f, 6f), transpose(a));
         }
 
         [Test]

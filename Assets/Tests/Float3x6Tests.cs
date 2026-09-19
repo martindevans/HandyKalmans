@@ -1,7 +1,9 @@
+using HandyKalman6D.Mathematics.Matrices;
+using HandyKalman6D.Mathematics.Vectors;
 using NUnit.Framework;
 using Unity.Mathematics;
-using Mathematics.Matrices;
-using Mathematics.Vectors;
+
+using static HandyKalman6D.Mathematics.Mathematics;
 
 namespace Tests
 {
@@ -10,7 +12,7 @@ namespace Tests
     {
         static float3x6 MakeA()
         {
-            return MatrixFuncs.from_rows(
+            return from_rows(
                 new( 1,  2,  3,  4,  5,  6),
                 new( 7,  8,  9, 10, 11, 12),
                 new(13, 14, 15, 16, 17, 18)
@@ -50,7 +52,7 @@ namespace Tests
         [Test]
         public void FromRows()
         {
-            float3x6 m = MatrixFuncs.from_rows(
+            float3x6 m = from_rows(
                 new float6(1f, 2f, 3f, 4f, 5f, 6f),
                 new float6(7f, 8f, 9f, 10f, 11f, 12f),
                 new float6(13f, 14f, 15f, 16f, 17f, 18f)
@@ -77,7 +79,7 @@ namespace Tests
                 7f, 22f, 46f, 80f, 125f, 182f,
                 13f, 40f, 82f, 140f, 215f, 308f
             );
-            Assert.AreEqual(expected, MatrixFuncs.matmul(a,  b));
+            Assert.AreEqual(expected, matmul(a,  b));
         }
 
         [Test]
@@ -97,16 +99,16 @@ namespace Tests
                 new float3(112f, 274f, 436f),
                 float3.zero
             );
-            Assert.AreEqual(expected, MatrixFuncs.matmul(a, b));
+            Assert.AreEqual(expected, matmul(a, b));
         }
 
         [Test]
         public void MulBy6x1()
         {
             float3x6 a = MakeA();
-            float6x1 b = MatrixFuncs.from_cols(new float6(1f, 2f, 3f, 4f, 5f, 6f));
+            float6x1 b = from_cols(new float6(1f, 2f, 3f, 4f, 5f, 6f));
             float3x1 expected = new float3x1(new float3(91f, 217f, 343f));
-            Assert.AreEqual(expected, MatrixFuncs.matmul(a, b));
+            Assert.AreEqual(expected, matmul(a, b));
         }
 
         [Test]

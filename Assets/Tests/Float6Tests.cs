@@ -1,6 +1,6 @@
 using System;
+using HandyKalman6D.Mathematics.Vectors;
 using NUnit.Framework;
-using Mathematics.Vectors;
 using Unity.Mathematics;
 
 namespace Tests

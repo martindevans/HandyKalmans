@@ -1,9 +1,9 @@
+using HandyKalman6D.Mathematics.Matrices;
+using HandyKalman6D.Mathematics.Vectors;
 using NUnit.Framework;
 using Unity.Mathematics;
-using Mathematics.Matrices;
-using Mathematics.Vectors;
 
-using static Mathematics.Matrices.MatrixFuncs;
+using static HandyKalman6D.Mathematics.Mathematics;
 
 namespace Tests
 {
