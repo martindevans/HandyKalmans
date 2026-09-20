@@ -40,10 +40,10 @@ namespace Scenes.BasicKalmanMotion
 
         [Header("Initial state")]
         [SerializeField]
-        private float3 _initialPosition;
+        private double3 _initialPosition;
 
         [SerializeField]
-        private float3 _initialVelocity;
+        private double3 _initialVelocity;
 
         [SerializeField]
         private float _initialSigmaP = 10f;
@@ -65,8 +65,8 @@ namespace Scenes.BasicKalmanMotion
 
         private KalmanState6D _state;
 
-        public Vector3 EstimatedPosition => _state.EstimatedPosition;
-        public Vector3 EstimatedVelocity => _state.EstimatedVelocity;
+        public double3 EstimatedPosition => _state.EstimatedPosition;
+        public double3 EstimatedVelocity => _state.EstimatedVelocity;
 
         public KalmanState6D State => _state;
 
@@ -91,7 +91,7 @@ namespace Scenes.BasicKalmanMotion
 
             // Update out best-guess
             if (EstimatedTarget)
-                EstimatedTarget.position = EstimatedPosition;
+                EstimatedTarget.position = (float3)EstimatedPosition;
         }
 
         /// <summary>
@@ -162,7 +162,7 @@ namespace Scenes.BasicKalmanMotion
         ///     small R = the state snaps toward it.
         ///   </para>
         /// </param>
-        public void Observe(float3 position, float3x3 R)
+        public void Observe(double3 position, double3x3 R)
         {
             _state.Observe(position, R);
         }
@@ -170,7 +170,7 @@ namespace Scenes.BasicKalmanMotion
         /// <summary>
         ///   <para>
         ///     Fuses a single scalar observation into the tracked state. This is the
-        ///     counterpart of <c>Observe(float3, float3x3)</c> for sensors that measure one
+        ///     counterpart of <c>Observe(double3, double3x3)</c> for sensors that measure one
         ///     number rather than a position - most notably a Doppler sensor, which measures
         ///     the line-of-sight (radial) velocity. The observation matrix H maps the 6D
         ///     state to that one scalar, and R is the scalar observation noise variance. As
@@ -205,7 +205,7 @@ namespace Scenes.BasicKalmanMotion
         ///     a 5 m/s standard deviation passes R = 25.
         ///   </para>
         /// </param>
-        public void Observe(float z, float1x6 H, float R)
+        public void Observe(float z, double1x6 H, float R)
         {
             _state.Observe(z, H, R);
         }
@@ -240,10 +240,10 @@ namespace Scenes.BasicKalmanMotion
                 // true uncertainty region. The proper covariance ellipsoid comes from the
                 // upper-left 3x3 position block's eigendecomposition P = V Λ Vᵀ: the columns
                 // of V are the principal-axis directions and λ the variance along each.
-                var Ppos = new float3x3(
-                    new float3(covariance.c0.x, covariance.c0.y, covariance.c0.z),
-                    new float3(covariance.c1.x, covariance.c1.y, covariance.c1.z),
-                    new float3(covariance.c2.x, covariance.c2.y, covariance.c2.z)
+                var Ppos = new double3x3(
+                    new double3(covariance.c0.x, covariance.c0.y, covariance.c0.z),
+                    new double3(covariance.c1.x, covariance.c1.y, covariance.c1.z),
+                    new double3(covariance.c2.x, covariance.c2.y, covariance.c2.z)
                 );
                 CovarianceDecompositionJacobi3x3(Ppos, out var lambda, out var vectors);
 
@@ -258,11 +258,11 @@ namespace Scenes.BasicKalmanMotion
                 // by two principal axes (normal = the third), so each is an ellipse whose
                 // semi-axes are exactly those two principal semi-axes.
                 Draw.Color = Color.red;
-                DrawEx.DrawEllipseRing(pos, a2, a1, math.length(a1), math.length(a0));
+                DrawEx.DrawEllipseRing((float3)pos, (float3)a2, (float3)a1, (float)math.length(a1), (float)math.length(a0));
                 Draw.Color = Color.green;
-                DrawEx.DrawEllipseRing(pos, a0, a2, math.length(a2), math.length(a1));
+                DrawEx.DrawEllipseRing((float3)pos, (float3)a0, (float3)a2, (float)math.length(a2), (float)math.length(a1));
                 Draw.Color = Color.cyan;
-                DrawEx.DrawEllipseRing(pos, a1, a0, math.length(a0), math.length(a2));
+                DrawEx.DrawEllipseRing((float3)pos, (float3)a1, (float3)a0, (float)math.length(a0), (float)math.length(a2));
             }
         }
     }

@@ -189,11 +189,11 @@ namespace Shapes {
 				case "int3":
 				case "half3":
 				case "fixed3":
-				case "float3":
+				case "double3":
 				case "int4":
 				case "half4":
 				case "fixed4":
-				case "float4":
+				case "double4":
 					return "Vector4"; // SetVector()
 			}
 

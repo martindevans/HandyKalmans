@@ -77,7 +77,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// </param>
         /// <returns>
         ///   <para>
-        ///     <c>state</c>: the 6-element state column vector (float6x1) [x, y, z, vx, vy, vz].
+        ///     <c>state</c>: the 6-element state column vector (double6x1) [x, y, z, vx, vy, vz].
         ///     Position comes first because the special H matrix extracts the
         ///     first 3 components as the observed position.
         ///   </para>
@@ -89,7 +89,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///     assume position and velocity are uncorrelated before any observations.
         ///   </para>
         /// </returns>
-        public static (float6x1 state, CovarianceMatrix covariance) init(in float3 r0, in float3 v0, in float3 sigma_p, in float3 sigma_v)
+        public static (double6x1 state, CovarianceMatrix covariance) init(in double3 r0, in double3 v0, in double3 sigma_p, in double3 sigma_v)
         {
             // State layout: position components 0-2, velocity components 3-5.
             var state = from_rows(
@@ -123,13 +123,13 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="v0">Initial velocity estimate in meters per second (vx, vy, vz).</param>
         /// <param name="sigma_p">Standard deviation of the position estimate, in meters, applied to all axes.</param>
         /// <param name="sigma_v">Standard deviation of the velocity estimate, in meters per second, applied to all axes.</param>
-        /// <returns><c>state</c> and initial <c>covariance</c>, as in the <c>float3</c> sigmas overload.</returns>
-        public static (float6x1 state, CovarianceMatrix covariance) init(in float3 r0, in float3 v0, float sigma_p, float sigma_v)
+        /// <returns><c>state</c> and initial <c>covariance</c>, as in the <c>double3</c> sigmas overload.</returns>
+        public static (double6x1 state, CovarianceMatrix covariance) init(in double3 r0, in double3 v0, float sigma_p, float sigma_v)
         {
             return init(
                 r0, v0,
-                new float3(sigma_p, sigma_p, sigma_p),
-                new float3(sigma_v, sigma_v, sigma_v)
+                new double3(sigma_p, sigma_p, sigma_p),
+                new double3(sigma_v, sigma_v, sigma_v)
             );
         }
         #endregion
@@ -166,7 +166,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="F">6x6 state transition matrix for the time step.</param>
         /// <param name="Q">6x6 process noise covariance for the time step.</param>
         /// <returns>The updated (state, covariance) after the time step.</returns>
-        public static (float6x1 state, CovarianceMatrix covariance) predict(in float6x1 x, in CovarianceMatrix P, in float6x6 F, in float6x6 Q)
+        public static (double6x1 state, CovarianceMatrix covariance) predict(in double6x1 x, in CovarianceMatrix P, in double6x6 F, in double6x6 Q)
         {
             ref readonly var p = ref P.Value;
 
@@ -214,7 +214,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="z">Observed position in cartesian meters (3D).</param>
         /// <param name="R_cart">3x3 observation noise covariance (position only).</param>
         /// <returns>The updated (state, covariance) after the observation is fused.</returns>
-        public static (float6x1 state, CovarianceMatrix covariance) update(in float6x1 x, in CovarianceMatrix P, in float3 z, in float3x3 R_cart)
+        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double3 z, in double3x3 R_cart)
         {
             ref readonly var p = ref P.Value;
 
@@ -227,7 +227,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             // H·x extracts the position part (first 3 components) of the state,
             // so the subtraction compares observation against prediction.
             var Hx = matmul(H, x);
-            var y = new float3x1(z) - Hx;
+            var y = new double3x1(z) - Hx;
 
             // ---- Innovation covariance ----
             // What this block does: works out how uncertain y is, so the filter
@@ -269,7 +269,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             // Numerically more stable than the shortcut P - K·(H·P): the result is
             // guaranteed to stay symmetric positive semi-definite even when the
             // observation noise is very anisotropic (e.g. a near-zero range variance).
-            var I_KH = float6x6.identity - matmul(K, H);
+            var I_KH = double6x6.identity - matmul(K, H);
             var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R_cart), transpose(K));
 
             return (state, new(covariance));
@@ -278,7 +278,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <summary>
         ///   <para>Measurement update with an explicit 3x6 observation matrix.</para>
         ///   <para>
-        ///     Same algorithm as the <c>float3</c> overload, but H is passed explicitly
+        ///     Same algorithm as the <c>double3</c> overload, but H is passed explicitly
         ///     instead of the constant position-only special matrix. Use this for 3D
         ///     observations that are not a plain position extraction (e.g. a position
         ///     measured in a rotated frame, or a mix of position and velocity).
@@ -289,7 +289,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="H">3x6 observation matrix mapping the 6D state to the 3D observation.</param>
         /// <param name="z">Observed value (3x1).</param>
         /// <param name="R">3x3 observation noise covariance.</param>
-        public static (float6x1 state, CovarianceMatrix covariance) update(in float6x1 x, in CovarianceMatrix P, in float3x6 H, in float3x1 z, in float3x3 R)
+        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double3x6 H, in double3x1 z, in double3x3 R)
         {
             ref readonly var p = ref P.Value;
 
@@ -308,7 +308,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var state = x + matmul(K, y);
 
             // P' = (I - K·H)·P·(I - K·H)ᵀ + K·R·Kᵀ  (Joseph form, numerically stable)
-            var I_KH = float6x6.identity - matmul(K, H);
+            var I_KH = double6x6.identity - matmul(K, H);
             var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
 
             return (state, new(covariance));
@@ -329,7 +329,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="H">1x6 observation matrix.</param>
         /// <param name="z">Observed scalar value.</param>
         /// <param name="R">Observation noise variance (scalar).</param>
-        public static (float6x1 state, CovarianceMatrix covariance) update(in float6x1 x, in CovarianceMatrix P, in float1x6 H, float z, float R)
+        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double1x6 H, float z, float R)
         {
             ref readonly var p = ref P.Value;
 
@@ -341,13 +341,13 @@ namespace HandyKalman6D.Mathematics.Kalman
             var S = matmul(HP, transpose(H)) + R;
 
             // K = P·Hᵀ / S (S is a scalar, so S⁻¹ = 1/S)
-            var K = float6x1.from_cols(matmul(p, transpose(H)).c0 * (1f / S));
+            var K = double6x1.from_cols(matmul(p, transpose(H)).c0 * (1f / S));
 
             // x' = x + K·y
             var state = x + from_cols(K.c0 * y);
 
             // P' = (I - K·H)·P·(I - K·H)ᵀ + K·R·Kᵀ  (Joseph form, numerically stable)
-            var I_KH = float6x6.identity - matmul(K, H);
+            var I_KH = double6x6.identity - matmul(K, H);
             var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(K, transpose(K)) * R;
 
             return (state, new(covariance));
@@ -372,7 +372,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="H">4x6 observation matrix mapping the 6D state to the 4D observation.</param>
         /// <param name="z">Observed value (4x1).</param>
         /// <param name="R">4x4 observation noise covariance.</param>
-        public static (float6x1 state, CovarianceMatrix covariance) update(in float6x1 x, in CovarianceMatrix P, in float4x6 H, in float4x1 z, in float4x4 R)
+        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double4x6 H, in double4x1 z, in double4x4 R)
         {
             ref readonly var p = ref P.Value;
 
@@ -391,7 +391,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var state = x + matmul(K, y);
 
             // P' = (I - K·H)·P·(I - K·H)ᵀ + K·R·Kᵀ  (Joseph form, numerically stable)
-            var I_KH = float6x6.identity - matmul(K, H);
+            var I_KH = double6x6.identity - matmul(K, H);
             var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
 
             return (state, new(covariance));
@@ -411,7 +411,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="H">6x6 observation matrix mapping the 6D state to the 6D observation.</param>
         /// <param name="z">Observed value (6x1).</param>
         /// <param name="R">6x6 observation noise covariance.</param>
-        public static (float6x1 state, CovarianceMatrix covariance) update(in float6x1 x, in CovarianceMatrix P, in float6x6 H, in float6x1 z, in float6x6 R)
+        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double6x6 H, in double6x1 z, in double6x6 R)
         {
             ref readonly var p = ref P.Value;
 
@@ -430,7 +430,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var state = x + matmul(K, y);
 
             // P' = (I - K·H)·P·(I - K·H)ᵀ + K·R·Kᵀ  (Joseph form, numerically stable)
-            var I_KH = float6x6.identity - matmul(K, H);
+            var I_KH = double6x6.identity - matmul(K, H);
             var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
 
             return (state, new(covariance));
@@ -448,7 +448,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="omega"></param>
         /// <returns></returns>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
-        public static (float6x1 state, CovarianceMatrix covariance, InformationMatrix invCovariance) intersect_info(in float6x1 x0, in InformationMatrix J0m, in float6x1 x1, in InformationMatrix J1m, float omega)
+        public static (double6x1 state, CovarianceMatrix covariance, InformationMatrix invCovariance) intersect_info(in double6x1 x0, in InformationMatrix J0m, in double6x1 x1, in InformationMatrix J1m, float omega)
         {
             if (omega is < 0 or > 1)
                 throw new ArgumentOutOfRangeException(nameof(omega));
@@ -463,8 +463,8 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             // Fused state: weight each estimate by its own information, sum the
             // weighted information vectors, then map back to the state domain
-            // through P. float6x1 has no scalar operator, so the weight is applied
-            // to the inner float6 - the same pattern the update methods use.
+            // through P. double6x1 has no scalar operator, so the weight is applied
+            // to the inner double6 - the same pattern the update methods use.
             var info = from_cols(
                 matmul(J0, x0).c0 * omega
               + matmul(J1, x1).c0 * (1f - omega)
@@ -494,7 +494,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var omega = tr1 / denom;
 
             // Clamp for numerical safety.
-            return clamp(omega, 0f, 1f);
+            return (float)clamp(omega, 0f, 1f);
         }
         #endregion
 
@@ -529,18 +529,18 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// </summary>
         /// <param name="dt">Time step in seconds since the previous state.</param>
         /// <returns>The 6x6 constant-velocity state transition matrix.</returns>
-        public static float6x6 build_F(float dt)
+        public static double6x6 build_F(float dt)
         {
             // Rows of F, matching the layout in the docs above:
             // position identity on the top-left, dt·I₃ top-right,
             // zeros bottom-left, velocity identity bottom-right.
             return from_rows(
-                new float6(1f, 0f, 0f, dt, 0f, 0f),
-                new float6(0f, 1f, 0f, 0f, dt, 0f),
-                new float6(0f, 0f, 1f, 0f, 0f, dt),
-                new float6(0f, 0f, 0f, 1f, 0f, 0f),
-                new float6(0f, 0f, 0f, 0f, 1f, 0f),
-                new float6(0f, 0f, 0f, 0f, 0f, 1f)
+                new double6(1f, 0f, 0f, dt, 0f, 0f),
+                new double6(0f, 1f, 0f, 0f, dt, 0f),
+                new double6(0f, 0f, 1f, 0f, 0f, dt),
+                new double6(0f, 0f, 0f, 1f, 0f, 0f),
+                new double6(0f, 0f, 0f, 0f, 1f, 0f),
+                new double6(0f, 0f, 0f, 0f, 0f, 1f)
             );
         }
 
@@ -577,7 +577,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="rate_pos">Per-axis position noise rates; each axis variance is rate·dt⁴.</param>
         /// <param name="rate_vel">Per-axis velocity noise rates; each axis variance is rate·dt².</param>
         /// <param name="dt">Time step in seconds.</param>
-        public static float6x6 build_Q(in float3 rate_pos, in float3 rate_vel, float dt)
+        public static double6x6 build_Q(in double3 rate_pos, in double3 rate_vel, float dt)
         {
             // Inputs are rates; the variances grow with the prediction step length.
             var dt2 = dt * dt;
@@ -593,12 +593,12 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             // Rows of Q, matching the layout in the docs above.
             return from_rows(
-                new float6(q_pos_x, 0f, 0f, q_cross, 0f, 0f),
-                new float6(0f, q_pos_y, 0f, 0f, q_cross, 0f),
-                new float6(0f, 0f, q_pos_z, 0f, 0f, q_cross),
-                new float6(q_cross, 0f, 0f, q_vel_x, 0f, 0f),
-                new float6(0f, q_cross, 0f, 0f, q_vel_y, 0f),
-                new float6(0f, 0f, q_cross, 0f, 0f, q_vel_z)
+                new double6(q_pos_x, 0f, 0f, q_cross, 0f, 0f),
+                new double6(0f, q_pos_y, 0f, 0f, q_cross, 0f),
+                new double6(0f, 0f, q_pos_z, 0f, 0f, q_cross),
+                new double6(q_cross, 0f, 0f, q_vel_x, 0f, 0f),
+                new double6(0f, q_cross, 0f, 0f, q_vel_y, 0f),
+                new double6(0f, 0f, q_cross, 0f, 0f, q_vel_z)
             );
         }
 
@@ -608,11 +608,11 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="rate_pos">Position noise rate, applied to x, y and z.</param>
         /// <param name="rate_vel">Velocity noise rate, applied to x, y and z.</param>
         /// <param name="dt">Time step in seconds.</param>
-        public static float6x6 build_Q(float rate_pos, float rate_vel, float dt)
+        public static double6x6 build_Q(float rate_pos, float rate_vel, float dt)
         {
             return build_Q(
-                new float3(rate_pos, rate_pos, rate_pos),
-                new float3(rate_vel, rate_vel, rate_vel),
+                new double3(rate_pos, rate_pos, rate_pos),
+                new double3(rate_vel, rate_vel, rate_vel),
                 dt
             );
         }
@@ -639,7 +639,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///     E.g. a GPS with 5 m accuracy: <c>(5, 5, 5)</c>.
         ///   </para>
         /// </param>
-        public static float3x3 build_R(in float3 sigma_p)
+        public static double3x3 build_R(in double3 sigma_p)
         {
             // R holds variances, so the sigmas (meters) are squared to m².
             return make_diag(
@@ -651,7 +651,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         #endregion
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float6x6 safe_inverse(in float6x6 cov)
+        public static double6x6 safe_inverse(in double6x6 cov)
         {
             var sym = symmetrize(cov);
 
@@ -668,7 +668,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static float6x6 schur_inverse(float6x6 a)
+        private static double6x6 schur_inverse(double6x6 a)
         {
             // Split a into 3x3 blocks:
             //   a = [ a11 a12 ]
@@ -677,22 +677,22 @@ namespace HandyKalman6D.Mathematics.Kalman
             // Requires a11 to be invertible, which holds for positive-definite
             // matrices (e.g. innovation covariances S = H·P·Hᵀ + R with
             // positive-definite R).
-            var a11 = new float3x3(
+            var a11 = new double3x3(
                 a.c0.xyz,
                 a.c1.xyz,
                 a.c2.xyz
             );
-            var a12 = new float3x3(
+            var a12 = new double3x3(
                 a.c3.xyz,
                 a.c4.xyz,
                 a.c5.xyz
             );
-            var a21 = new float3x3(
+            var a21 = new double3x3(
                 a.c0.wuv,
                 a.c1.wuv,
                 a.c2.wuv
             );
-            var a22 = new float3x3(
+            var a22 = new double3x3(
                 a.c3.wuv,
                 a.c4.wuv,
                 a.c5.wuv
@@ -710,12 +710,12 @@ namespace HandyKalman6D.Mathematics.Kalman
             var bottom_right = sinv;
 
             return from_cols(
-                new float6(top_left.c0.xyz, bottom_left.c0.xyz),
-                new float6(top_left.c1.xyz, bottom_left.c1.xyz),
-                new float6(top_left.c2.xyz, bottom_left.c2.xyz),
-                new float6(top_right.c0.xyz, bottom_right.c0.xyz),
-                new float6(top_right.c1.xyz, bottom_right.c1.xyz),
-                new float6(top_right.c2.xyz, bottom_right.c2.xyz)
+                new double6(top_left.c0.xyz, bottom_left.c0.xyz),
+                new double6(top_left.c1.xyz, bottom_left.c1.xyz),
+                new double6(top_left.c2.xyz, bottom_left.c2.xyz),
+                new double6(top_right.c0.xyz, bottom_right.c0.xyz),
+                new double6(top_right.c1.xyz, bottom_right.c1.xyz),
+                new double6(top_right.c2.xyz, bottom_right.c2.xyz)
             );
         }
 
@@ -751,10 +751,10 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// is silent. Callers requiring a guarantee should check the residual
         /// <c>‖matrix − V Λ Vᵀ‖</c> themselves.</para>
         /// </remarks>
-        public static bool CovarianceDecompositionJacobi3x3(in float3x3 matrix, out float3 lambda, out float3x3 vectors)
+        public static bool CovarianceDecompositionJacobi3x3(in double3x3 matrix, out double3 lambda, out double3x3 vectors)
         {
             var a = matrix;
-            vectors = Unity.Mathematics.float3x3.identity;
+            vectors = Unity.Mathematics.double3x3.identity;
             var converged = false;
 
             for (var i = 0; i < 8; i++)
@@ -832,7 +832,7 @@ namespace HandyKalman6D.Mathematics.Kalman
                 }
             }
 
-            lambda = new float3(a.c0.x, a.c1.y, a.c2.z);
+            lambda = new double3(a.c0.x, a.c1.y, a.c2.z);
             return converged;
         }
     }

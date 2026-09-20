@@ -8,15 +8,15 @@ namespace Tests.Editor.Mathematics.Functions
     public class CSumTests
     {
         [Test]
-        public void CsumFloat6()
+        public void Csumdouble6()
         {
-            Assert.AreEqual(21f, csum(new float6(1f, 2f, 3f, 4f, 5f, 6f)));
+            Assert.AreEqual(21f, csum(new double6(1f, 2f, 3f, 4f, 5f, 6f)));
         }
 
         [Test]
-        public void CsumFloat6MixedSigns()
+        public void Csumdouble6MixedSigns()
         {
-            Assert.AreEqual(-3f, csum(new float6(1f, -2f, 3f, -4f, 5f, -6f)));
+            Assert.AreEqual(-3f, csum(new double6(1f, -2f, 3f, -4f, 5f, -6f)));
         }
     }
 }

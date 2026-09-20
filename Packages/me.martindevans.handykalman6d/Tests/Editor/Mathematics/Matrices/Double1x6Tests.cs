@@ -1,75 +1,75 @@
 using HandyKalman6D.Mathematics.Matrices;
+using HandyKalman6D.Mathematics.Vectors;
 using NUnit.Framework;
-using Unity.Mathematics;
 using static HandyKalman6D.Mathematics.Mathematics;
 
 namespace Tests.Editor.Mathematics.Matrices
 {
     [TestFixture]
-    public class Float1x3Tests
+    public class Double1x6Tests
     {
         [Test]
         public void ColumnCtor()
         {
-            float1x3 m = from_rows(new float3(1f, 2f, 3f));
-            Assert.AreEqual(new float3(1f, 2f, 3f), m.r0);
+            double1x6 m = from_rows(new double6(1f, 2f, 3f, 4f, 5f, 6f));
+            Assert.AreEqual(new double6(1f, 2f, 3f, 4f, 5f, 6f), m.r0);
         }
 
         [Test]
         public void ElementCtor()
         {
-            float1x3 m = new float1x3(1f, 2f, 3f);
-            Assert.AreEqual(new float3(1f, 2f, 3f), m.r0);
+            double1x6 m = new double1x6(1f, 2f, 3f, 4f, 5f, 6f);
+            Assert.AreEqual(new double6(1f, 2f, 3f, 4f, 5f, 6f), m.r0);
         }
 
         [Test]
         public void ZeroIsAllZeros()
         {
-            Assert.AreEqual(float3.zero, float1x3.zero.r0);
+            Assert.AreEqual(new double6(0f, 0f, 0f, 0f, 0f, 0f), double1x6.zero.r0);
         }
 
         [Test]
         public void Equality()
         {
             MatrixTestHelpers.AutoTestEquality(
-                new float1x3(1f, 2f, 3f),
-                new float1x3(3f, 2f, 1f)
+                new double1x6(1f, 2f, 3f, 4f, 5f, 6f),
+                new double1x6(6f, 5f, 4f, 3f, 2f, 1f)
             );
         }
 
         [Test]
         public void ToStringTest()
         {
-            float1x3 m = new float1x3(1f, 2f, 3f);
-            Assert.AreEqual("float1x3(1f, 2f, 3f)", m.ToString());
+            double1x6 m = new double1x6(1f, 2f, 3f, 4f, 5f, 6f);
+            Assert.AreEqual("double1x6(1f, 2f, 3f, 4f, 5f, 6f)", m.ToString());
         }
 
         [Test]
         public void IsFiniteTrueWhenAllFinite()
         {
-            Assert.IsTrue(new float1x3(1f, 2f, 3f).IsFinite());
+            Assert.IsTrue(new double1x6(1f, 2f, 3f, 4f, 5f, 6f).IsFinite());
         }
 
         [Test]
         public void IsFiniteFalseWhenNaN()
         {
-            float1x3 m = new float1x3(1f, 2f, 3f);
+            double1x6 m = new double1x6(1f, 2f, 3f, 4f, 5f, 6f);
             m.r0.x = float.NaN;
             Assert.IsFalse(m.IsFinite());
 
-            m = new float1x3(1f, 2f, 3f);
-            m.r0.z = float.NaN;
+            m = new double1x6(1f, 2f, 3f, 4f, 5f, 6f);
+            m.r0.v = float.NaN;
             Assert.IsFalse(m.IsFinite());
         }
 
         [Test]
         public void IsFiniteFalseWhenInfinite()
         {
-            float1x3 m = new float1x3(1f, 2f, 3f);
-            m.r0.z = float.PositiveInfinity;
+            double1x6 m = new double1x6(1f, 2f, 3f, 4f, 5f, 6f);
+            m.r0.v = float.PositiveInfinity;
             Assert.IsFalse(m.IsFinite());
 
-            m = new float1x3(1f, 2f, 3f);
+            m = new double1x6(1f, 2f, 3f, 4f, 5f, 6f);
             m.r0.x = float.NegativeInfinity;
             Assert.IsFalse(m.IsFinite());
         }

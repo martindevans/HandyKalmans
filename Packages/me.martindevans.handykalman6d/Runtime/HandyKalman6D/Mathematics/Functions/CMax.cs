@@ -5,7 +5,7 @@ namespace HandyKalman6D.Mathematics
 {
     public static partial class Mathematics
     {
-        public static float cmax(float6 value)
+        public static double cmax(double6 value)
         {
             return math.max(
                 math.cmax(value.xyz),

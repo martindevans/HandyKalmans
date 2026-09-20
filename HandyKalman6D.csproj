@@ -65,26 +65,27 @@
     <Analyzer Include="D:\Unity\6000.6.0f1\Editor\Data\BCLExtensions\TargetingPacks\netstandard2.1\analyzers\dotnet\roslyn4.0\cs\System.Text.Json.SourceGeneration.dll" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\double6x1.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\Transpose.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\float1x6.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\CSum.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\double1x3.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Vectors\double6.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\Inverse.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\IsFinite.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\FromRows.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\float6x3.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\double6x4.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\Matmul.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\Abs.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\Trace.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\float6x4.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\float6x1.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\float4x6.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\double3x6.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Kalman\KalmanState6D.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Kalman\CovarianceMatrix.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\float3x1.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\float6x6.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\IsZero.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\double6x3.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\double3x1.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Kalman\KalmanCore.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\MakeDiag.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\double4x6.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\SpecialMatrixH.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\CMax.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\Mathematics.cs" />
@@ -92,10 +93,9 @@
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\FromCols.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\Symmetrize.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\Norm.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Vectors\float6.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\float3x6.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\float1x3.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\float4x1.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\double6x6.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\double4x1.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\double1x6.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D.asmdef" />

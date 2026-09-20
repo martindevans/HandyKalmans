@@ -21,15 +21,15 @@ namespace HandyKalman6D.Mathematics.Matrices
     /// </summary>
     public struct SpecialMatrixH
     {
-        public static explicit operator float3x6(SpecialMatrixH a)
+        public static explicit operator double3x6(SpecialMatrixH a)
         {
-            return float3x6.from_cols(
-                new float3(1f, 0f, 0f),
-                new float3(0f, 1f, 0f),
-                new float3(0f, 0f, 1f),
-                float3.zero,
-                float3.zero,
-                float3.zero
+            return double3x6.from_cols(
+                new double3(1f, 0f, 0f),
+                new double3(0f, 1f, 0f),
+                new double3(0f, 0f, 1f),
+                double3.zero,
+                double3.zero,
+                double3.zero
             );
         }
     }
@@ -57,12 +57,12 @@ namespace HandyKalman6D.Mathematics.Matrices
     /// </summary>
     public struct SpecialMatrixHTranspose
     {
-        public static explicit operator float6x3(SpecialMatrixHTranspose a)
+        public static explicit operator double6x3(SpecialMatrixHTranspose a)
         {
-            return float6x3.from_cols(
-                new float6(1f, 0f, 0f, 0f, 0f, 0f),
-                new float6(0f, 1f, 0f, 0f, 0f, 0f),
-                new float6(0f, 0f, 1f, 0f, 0f, 0f)
+            return double6x3.from_cols(
+                new double6(1f, 0f, 0f, 0f, 0f, 0f),
+                new double6(0f, 1f, 0f, 0f, 0f, 0f),
+                new double6(0f, 0f, 1f, 0f, 0f, 0f)
             );
         }
     }

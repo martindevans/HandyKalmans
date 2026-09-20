@@ -10,7 +10,7 @@ namespace Tests.Editor.Mathematics.Functions
         [Test]
         public void SymmetrizeGeneral()
         {
-            var m = new float6x6(
+            var m = new double6x6(
                 1f, 2f, 3f, 4f, 5f, 6f,
                 7f, 8f, 9f, 10f, 11f, 12f,
                 13f, 14f, 15f, 16f, 17f, 18f,
@@ -18,7 +18,7 @@ namespace Tests.Editor.Mathematics.Functions
                 25f, 26f, 27f, 28f, 29f, 30f,
                 31f, 32f, 33f, 34f, 35f, 36f
             );
-            var expected = new float6x6(
+            var expected = new double6x6(
                 1f, 4.5f, 8f, 11.5f, 15f, 18.5f,
                 4.5f, 8f, 11.5f, 15f, 18.5f, 22f,
                 8f, 11.5f, 15f, 18.5f, 22f, 25.5f,
@@ -32,7 +32,7 @@ namespace Tests.Editor.Mathematics.Functions
         [Test]
         public void SymmetrizeSymmetricUnchanged()
         {
-            var m = new float6x6(
+            var m = new double6x6(
                 1f, 2f, 3f, 4f, 5f, 6f,
                 2f, 8f, 9f, 10f, 11f, 12f,
                 3f, 9f, 15f, 16f, 17f, 18f,

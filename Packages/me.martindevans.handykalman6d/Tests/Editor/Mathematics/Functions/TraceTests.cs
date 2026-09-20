@@ -17,19 +17,19 @@ namespace Tests.Editor.Mathematics.Functions
         [Test]
         public void TraceIdentityIs6()
         {
-            Assert.AreEqual(6f, trace(float6x6.identity));
+            Assert.AreEqual(6f, trace(double6x6.identity));
         }
 
         [Test]
         public void TraceZeroIs0()
         {
-            Assert.AreEqual(0f, trace(float6x6.zero));
+            Assert.AreEqual(0f, trace(double6x6.zero));
         }
 
         [Test]
         public void TraceGeneral6x6()
         {
-            var m = new float6x6(
+            var m = new double6x6(
                 1f, 2f, 3f, 4f, 5f, 6f,
                 7f, 8f, 9f, 10f, 11f, 12f,
                 13f, 14f, 15f, 16f, 17f, 18f,
@@ -43,7 +43,7 @@ namespace Tests.Editor.Mathematics.Functions
         [Test]
         public void TraceIgnoresOffDiagonal()
         {
-            var offDiag = new float6x6(
+            var offDiag = new double6x6(
                 0f, 7f, 7f, 7f, 7f, 7f,
                 7f, 0f, 7f, 7f, 7f, 7f,
                 7f, 7f, 0f, 7f, 7f, 7f,
@@ -58,7 +58,7 @@ namespace Tests.Editor.Mathematics.Functions
         [Test]
         public void TraceInvariantUnderTranspose()
         {
-            var m = new float6x6(
+            var m = new double6x6(
                 1f, 2f, 3f, 4f, 5f, 6f,
                 7f, 8f, 9f, 10f, 11f, 12f,
                 13f, 14f, 15f, 16f, 17f, 18f,

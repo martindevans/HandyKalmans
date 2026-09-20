@@ -60,7 +60,7 @@ namespace Scenes.BasicKalmanMotion
 
             // H is the constant position-extraction matrix handled inside Observe, so only
             // R needs building: a diagonal of per-axis variances (m^2).
-            var R = build_R(new float3(_positionSigma));
+            var R = build_R(new double3(_positionSigma));
 
             _platform.Observe((float3)observedPosition, R);
         }

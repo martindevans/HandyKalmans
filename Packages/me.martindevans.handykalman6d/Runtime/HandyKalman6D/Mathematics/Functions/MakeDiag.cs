@@ -7,15 +7,15 @@ namespace HandyKalman6D.Mathematics
     public static partial class Mathematics
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float3x3 make_diag(float a, float b, float c)
+        public static double3x3 make_diag(double a, double b, double c)
         {
-            return new float3x3(a, 0f, 0f, 0f, b, 0f, 0f, 0f, c);
+            return new double3x3(a, 0f, 0f, 0f, b, 0f, 0f, 0f, c);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float4x4 make_diag(float a, float b, float c, float d)
+        public static double4x4 make_diag(double a, double b, double c, double d)
         {
-            return new float4x4(
+            return new double4x4(
                 a, 0f, 0f, 0f,
                 0f, b, 0f, 0f,
                 0f, 0f, c, 0f,
@@ -23,9 +23,9 @@ namespace HandyKalman6D.Mathematics
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float6x6 make_diag(float a, float b, float c, float d, float e, float f)
+        public static double6x6 make_diag(double a, double b, double c, double d, double e, double f)
         {
-            return new float6x6(
+            return new double6x6(
                 a, 0f, 0f, 0f, 0f, 0f,
                 0f, b, 0f, 0f, 0f, 0f,
                 0f, 0f, c, 0f, 0f, 0f,

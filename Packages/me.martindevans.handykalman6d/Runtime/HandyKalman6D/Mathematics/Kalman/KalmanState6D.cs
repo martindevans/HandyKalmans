@@ -7,8 +7,8 @@ namespace HandyKalman6D.Mathematics.Kalman
 {
     public struct KalmanState6D
     {
-        private float6x1 _state;
-        public float6x1 State => _state;
+        private double6x1 _state;
+        public double6x1 State => _state;
 
         private CovarianceMatrix _covariance;
         public CovarianceMatrix Covariance => _covariance;
@@ -16,21 +16,21 @@ namespace HandyKalman6D.Mathematics.Kalman
         private InformationMatrix _inverseCovariance;
         public InformationMatrix InverseCovariance => _inverseCovariance;
 
-        public float3 EstimatedPosition => _state.c0.xyz;
-        public float3 EstimatedVelocity => _state.c0.wuv;
+        public double3 EstimatedPosition => _state.c0.xyz;
+        public double3 EstimatedVelocity => _state.c0.wuv;
 
         public bool HasInformation
         {
             get
             {
                 var ic = InformationContent;
-                return float.IsFinite(ic) && ic > 0;
+                return double.IsFinite(ic) && ic > 0;
             }
         }
 
-        public float InformationContent => math.max(0, trace(_inverseCovariance.Value));
+        public double InformationContent => math.max(0, trace(_inverseCovariance.Value));
 
-        public KalmanState6D(float6x1 state, CovarianceMatrix covariance)
+        public KalmanState6D(double6x1 state, CovarianceMatrix covariance)
         {
             _state = state;
             _covariance = covariance;
@@ -42,7 +42,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// </summary>
         /// <param name="f">Dynamics model</param>
         /// <param name="q">Process noise</param>
-        public void Predict(float6x6 f, float6x6 q)
+        public void Predict(double6x6 f, double6x6 q)
         {
             var (state, covariance) = predict(_state, Covariance, f, q);
             SetState(state, covariance, null);
@@ -113,7 +113,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///     small R = the state snaps toward it.
         ///   </para>
         /// </param>
-        public bool Observe(float3 position, float3x3 R)
+        public bool Observe(double3 position, double3x3 R)
         {
             // Sanity check inputs
             if (!math.any(math.isfinite(position)) || !isfinite(R))
@@ -126,7 +126,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <summary>
         ///   <para>
         ///     Fuses a single scalar observation into the tracked state. This is the
-        ///     counterpart of <c>Observe(float3, float3x3)</c> for sensors that measure one
+        ///     counterpart of <c>Observe(double3, double3x3)</c> for sensors that measure one
         ///     number rather than a position - most notably a Doppler sensor, which measures
         ///     the line-of-sight (radial) velocity. The observation matrix H maps the 6D
         ///     state to that one scalar, and R is the scalar observation noise variance. As
@@ -158,7 +158,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///     a 5 m/s standard deviation passes R = 25.
         ///   </para>
         /// </param>
-        public bool Observe(float z, float1x6 H, float R)
+        public bool Observe(float z, double1x6 H, float R)
         {
             // Sanity check inputs
             if (!float.IsFinite(z) || !isfinite(H) || !float.IsFinite(R))
@@ -222,7 +222,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <summary>
         /// Set the state kalman state, with sanity checking for inf/NaN
         /// </summary>
-        private bool SetState(in float6x1 state, in CovarianceMatrix covariance, InformationMatrix? inverseCovariance)
+        private bool SetState(in double6x1 state, in CovarianceMatrix covariance, InformationMatrix? inverseCovariance)
         {
             if (!isfinite(state) || !isfinite(covariance.Value))
                 return false;

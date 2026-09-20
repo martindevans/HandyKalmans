@@ -12,7 +12,7 @@ namespace HandyKalman6D.Mathematics
         /// <param name="m"></param>
         /// <returns></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float frobenius_norm(in float6x6 m)
+        public static double frobenius_norm(in double6x6 m)
         {
             var sumSqr = csum(m.c0 * m.c0
                             + m.c1 * m.c1

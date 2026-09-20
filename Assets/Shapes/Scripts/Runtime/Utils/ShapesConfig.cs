@@ -11,7 +11,7 @@ namespace Shapes {
 		public enum FragOutputPrecision {
 			fixed4,
 			half4,
-			float4
+			double4
 		}
 
 		public enum LocalAAQuality {
@@ -117,7 +117,7 @@ namespace Shapes {
 				  "\n" +
 				  "[fixed4] 11 bit, cheap and very low precision output, range of –2 to +2 and 1/256th precision\n\n" +
 				  "[half4] 16 bit, range of –60000 to +60000, with about 3 decimal digits of precision\n\n" +
-				  "[float4] 32 bit, full floating point precision" )]
+				  "[double4] 32 bit, full floating point precision" )]
 		public FragOutputPrecision FRAG_OUTPUT_V4 = FragOutputPrecision.half4;
 
 		[Tooltip( "[Off] Turns off local anti-aliasing\n\n" +

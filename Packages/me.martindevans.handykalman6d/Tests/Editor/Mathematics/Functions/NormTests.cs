@@ -17,13 +17,13 @@ namespace Tests.Editor.Mathematics.Functions
         [Test]
         public void FrobeniusNormIdentity()
         {
-            Assert.AreEqual(2.4494897f, frobenius_norm(float6x6.identity), 1e-5f);
+            Assert.AreEqual(2.4494897f, frobenius_norm(double6x6.identity), 1e-5f);
         }
 
         [Test]
         public void FrobeniusNormZeroIsZero()
         {
-            Assert.AreEqual(0f, frobenius_norm(float6x6.zero));
+            Assert.AreEqual(0f, frobenius_norm(double6x6.zero));
         }
     }
 }

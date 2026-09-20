@@ -20,8 +20,8 @@ namespace Tests.Editor.Mathematics.Kalman
             // 1. init: at the origin, moving +x at 1 m/s,
             //    with 1 m / 1 m/s of uncertainty per axis.
             var (state, P) = init(
-                new float3(0f, 0f, 0f),
-                new float3(1f, 0f, 0f),
+                new double3(0f, 0f, 0f),
+                new double3(1f, 0f, 0f),
                 1f,
                 1f
             );
@@ -30,17 +30,17 @@ namespace Tests.Editor.Mathematics.Kalman
             (state, P) = predict(state, P, build_F(1f), default);
 
             // Position should have moved exactly v·dt = 1 m; velocity unchanged.
-            Assert.AreEqual(new float6x1(1f, 0f, 0f, 1f, 0f, 0f), state);
+            Assert.AreEqual(new double6x1(1f, 0f, 0f, 1f, 0f, 0f), state);
 
             // 3. Measurement 0.1 m ahead of the prediction, on x only.
-            var z = new float3(1.1f, 0f, 0f);
+            var z = new double3(1.1f, 0f, 0f);
 
             // Sensor sigma of √2 m per axis → R = 2 m² per axis.
             // After init (σ² = 1) and a 1 s predict with Q = 0, the predicted
             // position variance is σp² + σv²·dt² = 2 m², so R equals the
             // predicted uncertainty: the Kalman gain is exactly 0.5 and the
             // update lands halfway between prediction (1.0) and measurement (1.1).
-            var R = build_R(new float3(sqrt(2f)));
+            var R = build_R(new double3(sqrt(2f)));
 
             (state, _) = update(state, P, z, R);
 
@@ -58,18 +58,18 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // With H = [I₃ 0] (plain position extraction), the explicit-H
             // overload must reproduce the special-H overload bit for bit.
-            var (state, P) = init(new float3(1f, 2f, 3f), new float3(4f, 5f, 6f), 2f, 1f);
-            var z = new float3(1.1f, 2.2f, 3.3f);
+            var (state, P) = init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var z = new double3(1.1f, 2.2f, 3.3f);
             var R = make_diag(1f, 4f, 9f);
 
             var H = from_rows(
-                new float6(1f, 0f, 0f, 0f, 0f, 0f),
-                new float6(0f, 1f, 0f, 0f, 0f, 0f),
-                new float6(0f, 0f, 1f, 0f, 0f, 0f)
+                new double6(1f, 0f, 0f, 0f, 0f, 0f),
+                new double6(0f, 1f, 0f, 0f, 0f, 0f),
+                new double6(0f, 0f, 1f, 0f, 0f, 0f)
             );
 
             var (specialState, specialP) = update(state, P, z, R);
-            var (explicitState, explicitP) = update(state, P, H, new float3x1(z), R);
+            var (explicitState, explicitP) = update(state, P, H, new double3x1(z), R);
 
             Assert.AreEqual(specialState, explicitState);
             Assert.AreEqual(specialP, explicitP);
@@ -82,16 +82,16 @@ namespace Tests.Editor.Mathematics.Kalman
             // P = I, R = I, so S = H·Hᵀ + I = [[3,-1,0],[-1,2,0],[0,0,2]] and
             // K = Hᵀ·S⁻¹. With x = (1,2,0,0,0,0) and z = (0,2,0) the
             // innovation is y = (1,0,0), pulling x up to 1.4 and y down to 1.8.
-            var x = new float6x1(1f, 2f, 0f, 0f, 0f, 0f);
-            var P = new CovarianceMatrix(float6x6.identity);
+            var x = new double6x1(1f, 2f, 0f, 0f, 0f, 0f);
+            var P = new CovarianceMatrix(double6x6.identity);
             var H = from_rows(
-                new float6(1f, -1f, 0f, 0f, 0f, 0f),
-                new float6(0f, 1f, 0f, 0f, 0f, 0f),
-                new float6(0f, 0f, 1f, 0f, 0f, 0f)
+                new double6(1f, -1f, 0f, 0f, 0f, 0f),
+                new double6(0f, 1f, 0f, 0f, 0f, 0f),
+                new double6(0f, 0f, 1f, 0f, 0f, 0f)
             );
-            var R = Unity.Mathematics.float3x3.identity;
+            var R = Unity.Mathematics.double3x3.identity;
 
-            var (state, covariance) = update(x, P, H, new float3x1(new float3(0f, 2f, 0f)), R);
+            var (state, covariance) = update(x, P, H, new double3x1(new double3(0f, 2f, 0f)), R);
 
             CloseTo(state.c0.x, 1.4f, "position x");
             CloseTo(state.c0.y, 1.8f, "position y");
@@ -116,16 +116,16 @@ namespace Tests.Editor.Mathematics.Kalman
             // z = H·x exactly: the innovation is zero, so the state is
             // untouched, but the covariance still shrinks - fusing a
             // confirming observation removes uncertainty.
-            var x = new float6x1(1f, 2f, 3f, 4f, 5f, 6f);
+            var x = new double6x1(1f, 2f, 3f, 4f, 5f, 6f);
             var P = new CovarianceMatrix(make_diag(2f, 2f, 2f, 1f, 1f, 1f));
             var H = from_rows(
-                new float6(1f, 0f, 0f, 0f, 0f, 0f),
-                new float6(0f, 1f, 0f, 0f, 0f, 0f),
-                new float6(0f, 0f, 1f, 0f, 0f, 0f)
+                new double6(1f, 0f, 0f, 0f, 0f, 0f),
+                new double6(0f, 1f, 0f, 0f, 0f, 0f),
+                new double6(0f, 0f, 1f, 0f, 0f, 0f)
             );
-            var R = Unity.Mathematics.float3x3.identity;
+            var R = Unity.Mathematics.double3x3.identity;
 
-            var (state, covariance) = update(x, P, H, new float3x1(new float3(1f, 2f, 3f)), R);
+            var (state, covariance) = update(x, P, H, new double3x1(new double3(1f, 2f, 3f)), R);
 
             Assert.AreEqual(x, state);
             Assert.Less(trace(covariance.Value), trace(P.Value));
@@ -142,20 +142,20 @@ namespace Tests.Editor.Mathematics.Kalman
             //   P'  = p·r / (p + r)
             // giving x: (0·4 + 4·4)/8 = 2, y: (1·4 + 0·4)/8 = 0.5, z: 2,
             // vx: (0·9 + 4·9)/18 = 2; vy/vz are unobserved and stay put.
-            var x = new float6x1(0f, 1f, 2f, 0f, 3f, 5f);
+            var x = new double6x1(0f, 1f, 2f, 0f, 3f, 5f);
             var P = new CovarianceMatrix(make_diag(4f, 4f, 4f, 9f, 9f, 9f));
             var H = from_rows(
-                new float6(1f, 0f, 0f, 0f, 0f, 0f),
-                new float6(0f, 1f, 0f, 0f, 0f, 0f),
-                new float6(0f, 0f, 1f, 0f, 0f, 0f),
-                new float6(0f, 0f, 0f, 1f, 0f, 0f)
+                new double6(1f, 0f, 0f, 0f, 0f, 0f),
+                new double6(0f, 1f, 0f, 0f, 0f, 0f),
+                new double6(0f, 0f, 1f, 0f, 0f, 0f),
+                new double6(0f, 0f, 0f, 1f, 0f, 0f)
             );
-            var z = new float4x1(4f, 0f, 2f, 4f);
+            var z = new double4x1(4f, 0f, 2f, 4f);
             var R = make_diag(4f, 4f, 4f, 9f);
 
             var (state, covariance) = update(x, P, H, z, R);
 
-            CloseToVec(new float6x1(2f, 0.5f, 2f, 2f, 3f, 5f), state, "state");
+            CloseToVec(new double6x1(2f, 0.5f, 2f, 2f, 3f, 5f), state, "state");
             CloseToMatrix(make_diag(2f, 2f, 2f, 4.5f, 9f, 9f), covariance.Value, "covariance");
             Assert.Less(trace(covariance.Value), trace(P.Value));
         }
@@ -172,24 +172,24 @@ namespace Tests.Editor.Mathematics.Kalman
             //   P'  = (I − ½·HᵀH)² + ¼·HᵀH, with HᵀH = diag(1,1,1,½,½,0)
             //        = diag(0.5, 0.5, 0.5, 0.6875, 0.6875, 1)
             var invSqrt2 = 1f / sqrt(2f);
-            var x = new float6x1(0f, 0f, 0f, 1f, 1f, 0f);
-            var P = new CovarianceMatrix(float6x6.identity);
+            var x = new double6x1(0f, 0f, 0f, 1f, 1f, 0f);
+            var P = new CovarianceMatrix(double6x6.identity);
             var H = from_rows(
-                new float6(1f, 0f, 0f, 0f, 0f, 0f),
-                new float6(0f, 1f, 0f, 0f, 0f, 0f),
-                new float6(0f, 0f, 1f, 0f, 0f, 0f),
-                new float6(0f, 0f, 0f, invSqrt2, invSqrt2, 0f)
+                new double6(1f, 0f, 0f, 0f, 0f, 0f),
+                new double6(0f, 1f, 0f, 0f, 0f, 0f),
+                new double6(0f, 0f, 1f, 0f, 0f, 0f),
+                new double6(0f, 0f, 0f, invSqrt2, invSqrt2, 0f)
             );
-            var z = new float4x1(0.8f, 0f, 0f, 2f * invSqrt2);
-            var R = Unity.Mathematics.float4x4.identity;
+            var z = new double4x1(0.8f, 0f, 0f, 2f * invSqrt2);
+            var R = Unity.Mathematics.double4x4.identity;
 
             var (state, covariance) = update(x, P, H, z, R);
 
-            CloseToVec(new float6x1(0.4f, 0f, 0f, 1f, 1f, 0f), state, "state");
+            CloseToVec(new double6x1(0.4f, 0f, 0f, 1f, 1f, 0f), state, "state");
             //CloseToMatrix(make_diag(0.5f, 0.5f, 0.5f, 0.6875f, 0.6875f, 1f), covariance, "covariance");
 
             CloseToMatrix(
-                new float6x6(
+                new double6x6(
                     0.5f, 0f,   0f,   0f,     0f,     0f,
                     0f,   0.5f, 0f,   0f,     0f,     0f,
                     0f,   0f,   0.5f, 0f,     0f,     0f,
@@ -208,20 +208,20 @@ namespace Tests.Editor.Mathematics.Kalman
             // z = H·x exactly: the innovation is zero, so the state is
             // untouched, but the covariance still shrinks - fusing a
             // confirming observation removes uncertainty.
-            var x = new float6x1(1f, 2f, 3f, 4f, 5f, 6f);
+            var x = new double6x1(1f, 2f, 3f, 4f, 5f, 6f);
             var P = new CovarianceMatrix(make_diag(2f, 2f, 2f, 1f, 1f, 1f));
             var H = from_rows(
-                new float6(1f, 0f, 0f, 0f, 0f, 0f),
-                new float6(0f, 1f, 0f, 0f, 0f, 0f),
-                new float6(0f, 0f, 1f, 0f, 0f, 0f),
-                new float6(0f, 0f, 0f, 0.6f, 0.8f, 0f)   // unit line-of-sight r̂ = (0.6, 0.8, 0)
+                new double6(1f, 0f, 0f, 0f, 0f, 0f),
+                new double6(0f, 1f, 0f, 0f, 0f, 0f),
+                new double6(0f, 0f, 1f, 0f, 0f, 0f),
+                new double6(0f, 0f, 0f, 0.6f, 0.8f, 0f)   // unit line-of-sight r̂ = (0.6, 0.8, 0)
             );
-            var z = new float4x1(1f, 2f, 3f, 0.6f * 4f + 0.8f * 5f);
-            var R = Unity.Mathematics.float4x4.identity;
+            var z = new double4x1(1f, 2f, 3f, 0.6f * 4f + 0.8f * 5f);
+            var R = Unity.Mathematics.double4x4.identity;
 
             var (state, covariance) = update(x, P, H, z, R);
 
-            Assert.AreEqual(x, state);
+            CloseToVec(x, state, "state");
             Assert.Less(trace(covariance.Value), trace(P.Value));
         }
 
@@ -234,24 +234,24 @@ namespace Tests.Editor.Mathematics.Kalman
             // 3D position update followed by the 1D Doppler update, which
             // verifies the 4x4 S inversion and the Joseph-form covariance
             // against the already-verified 3D and scalar paths.
-            var x = new float6x1(1f, 2f, 3f, 4f, 5f, 6f);
+            var x = new double6x1(1f, 2f, 3f, 4f, 5f, 6f);
             var P = new CovarianceMatrix(make_diag(4f, 4f, 4f, 9f, 9f, 9f));
 
             var H = from_rows(
-                new float6(1f, 0f, 0f, 0f, 0f, 0f),
-                new float6(0f, 1f, 0f, 0f, 0f, 0f),
-                new float6(0f, 0f, 1f, 0f, 0f, 0f),
-                new float6(0f, 0f, 0f, 0.6f, 0.8f, 0f)
+                new double6(1f, 0f, 0f, 0f, 0f, 0f),
+                new double6(0f, 1f, 0f, 0f, 0f, 0f),
+                new double6(0f, 0f, 1f, 0f, 0f, 0f),
+                new double6(0f, 0f, 0f, 0.6f, 0.8f, 0f)
             );
-            var z = new float4x1(1.5f, 2.5f, 3.5f, 7f);
+            var z = new double4x1(1.5f, 2.5f, 3.5f, 7f);
             var R = make_diag(1f, 1f, 1f, 4f);
 
-            var Hd = from_rows(new float6(0f, 0f, 0f, 0.6f, 0.8f, 0f));
+            var Hd = from_rows(new double6(0f, 0f, 0f, 0.6f, 0.8f, 0f));
             var Rpos = make_diag(1f, 1f, 1f);
 
             var (state4d, cov4d) = update(x, P, H, z, R);
 
-            var (stateAfterPos, covAfterPos) = update(x, P, new float3(1.5f, 2.5f, 3.5f), Rpos);
+            var (stateAfterPos, covAfterPos) = update(x, P, new double3(1.5f, 2.5f, 3.5f), Rpos);
             var (stateSeq, covSeq) = update(stateAfterPos, covAfterPos, Hd, 7f, 4f);
 
             CloseToVec(stateSeq, state4d, "state (simultaneous vs sequential)");
@@ -268,15 +268,15 @@ namespace Tests.Editor.Mathematics.Kalman
             //   P'    = p·r / (p + r)
             // Gains: (0.5, 0.2, 0.5, 0.9, 0.5, 0.5), giving
             // state (2, 1.2, 2, 3.6, 2, 5) and cov diag (2, 0.8, 2, 0.9, 4.5, 4.5).
-            var x = new float6x1(0f, 1f, 2f, 0f, 3f, 5f);
+            var x = new double6x1(0f, 1f, 2f, 0f, 3f, 5f);
             var P = new CovarianceMatrix(make_diag(4f, 1f, 4f, 9f, 9f, 9f));
-            var H = float6x6.identity;
-            var z = new float6x1(4f, 2f, 2f, 4f, 1f, 5f);
+            var H = double6x6.identity;
+            var z = new double6x1(4f, 2f, 2f, 4f, 1f, 5f);
             var R = make_diag(4f, 4f, 4f, 1f, 9f, 9f);
 
             var (state, covariance) = update(x, P, H, z, R);
 
-            CloseToVec(new float6x1(2f, 1.2f, 2f, 3.6f, 2f, 5f), state, "state");
+            CloseToVec(new double6x1(2f, 1.2f, 2f, 3.6f, 2f, 5f), state, "state");
             CloseToMatrix(make_diag(2f, 0.8f, 2f, 0.9f, 4.5f, 4.5f), covariance.Value, "covariance");
             Assert.Less(trace(covariance.Value), trace(P.Value));
         }
@@ -297,23 +297,23 @@ namespace Tests.Editor.Mathematics.Kalman
             // (nearly) diagonal covariance diag(2, 2, 2, 4.5, 0.9, 4.5).
             // Expected values verified against an independent numpy reference.
             var a = 1f / sqrt(2f);
-            var x = new float6x1(1f, 2f, 3f, 4f, 5f, 6f);
+            var x = new double6x1(1f, 2f, 3f, 4f, 5f, 6f);
             var P = new CovarianceMatrix(make_diag(4f, 4f, 4f, 9f, 1f, 9f));
             var H = from_rows(
-                new float6(1f, 0f, 0f, 0f, 0f, 0f),
-                new float6(0f, 1f, 0f, 0f, 0f, 0f),
-                new float6(0f, 0f, 1f, 0f, 0f, 0f),
-                new float6(0f, 0f, 0f, a, -a, 0f),
-                new float6(0f, 0f, 0f, a, a, 0f),
-                new float6(0f, 0f, 0f, 0f, 0f, 1f)
+                new double6(1f, 0f, 0f, 0f, 0f, 0f),
+                new double6(0f, 1f, 0f, 0f, 0f, 0f),
+                new double6(0f, 0f, 1f, 0f, 0f, 0f),
+                new double6(0f, 0f, 0f, a, -a, 0f),
+                new double6(0f, 0f, 0f, a, a, 0f),
+                new double6(0f, 0f, 0f, 0f, 0f, 1f)
             );
-            var innovation = from_cols(new float6(0.5f, -0.5f, 0.25f, 1f, -1f, 0.5f));
+            var innovation = from_cols(new double6(0.5f, -0.5f, 0.25f, 1f, -1f, 0.5f));
             var z = matmul(H, x) + innovation;
             var R = make_diag(4f, 4f, 4f, 9f, 9f, 9f);
 
             var (state, covariance) = update(x, P, H, z, R);
 
-            CloseToVec(new float6x1(1.25f, 1.75f, 3.125f, 4f, 4.8585787f, 6.25f), state, "state");
+            CloseToVec(new double6x1(1.25f, 1.75f, 3.125f, 4f, 4.8585787f, 6.25f), state, "state");
             CloseToMatrix(make_diag(2f, 2f, 2f, 4.5f, 0.9f, 4.5f), covariance.Value, "covariance");
             Assert.Less(trace(covariance.Value), trace(P.Value));
         }
@@ -325,17 +325,17 @@ namespace Tests.Editor.Mathematics.Kalman
             // representable: the innovation is zero, the state is untouched,
             // and each axis shrinks to p·r/(p+r) - note the y/z variances are
             // swapped along with the observations: (0.8, 0.9, 0.5, 4/3, 4/3, 4/3).
-            var x = new float6x1(1f, 2f, 3f, 4f, 5f, 6f);
+            var x = new double6x1(1f, 2f, 3f, 4f, 5f, 6f);
             var P = new CovarianceMatrix(make_diag(4f, 9f, 1f, 2f, 2f, 2f));
             var H = from_rows(
-                new float6(1f, 0f, 0f, 0f, 0f, 0f),
-                new float6(0f, 0f, 1f, 0f, 0f, 0f),
-                new float6(0f, 1f, 0f, 0f, 0f, 0f),
-                new float6(0f, 0f, 0f, 1f, 0f, 0f),
-                new float6(0f, 0f, 0f, 0f, 1f, 0f),
-                new float6(0f, 0f, 0f, 0f, 0f, 1f)
+                new double6(1f, 0f, 0f, 0f, 0f, 0f),
+                new double6(0f, 0f, 1f, 0f, 0f, 0f),
+                new double6(0f, 1f, 0f, 0f, 0f, 0f),
+                new double6(0f, 0f, 0f, 1f, 0f, 0f),
+                new double6(0f, 0f, 0f, 0f, 1f, 0f),
+                new double6(0f, 0f, 0f, 0f, 0f, 1f)
             );
-            var z = new float6x1(1f, 3f, 2f, 4f, 5f, 6f);
+            var z = new double6x1(1f, 3f, 2f, 4f, 5f, 6f);
             var R = make_diag(1f, 1f, 1f, 4f, 4f, 4f);
 
             var (state, covariance) = update(x, P, H, z, R);
@@ -356,10 +356,10 @@ namespace Tests.Editor.Mathematics.Kalman
             float[] zc = { 4f, 2f, 2f, 4f, 1f, 5f };
             float[] rc = { 4f, 4f, 4f, 1f, 9f, 9f };
 
-            var x = new float6x1(0f, 1f, 2f, 0f, 3f, 5f);
+            var x = new double6x1(0f, 1f, 2f, 0f, 3f, 5f);
             var P = new CovarianceMatrix(make_diag(rc[0], rc[1], rc[2], rc[3], rc[4], rc[5]));
-            var H = float6x6.identity;
-            var z = new float6x1(zc[0], zc[1], zc[2], zc[3], zc[4], zc[5]);
+            var H = double6x6.identity;
+            var z = new double6x1(zc[0], zc[1], zc[2], zc[3], zc[4], zc[5]);
             var R = make_diag(rc[0], rc[1], rc[2], rc[3], rc[4], rc[5]);
 
             var (state6d, cov6d) = update(x, P, H, z, R);
@@ -368,7 +368,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var covSeq = P;
             for (var i = 0; i < 6; i++)
             {
-                var Hi = from_rows(new float6(
+                var Hi = from_rows(new double6(
                     i == 0 ? 1f : 0f,
                     i == 1 ? 1f : 0f,
                     i == 2 ? 1f : 0f,
@@ -389,7 +389,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // Two identical estimates must fuse back to exactly themselves,
             // whatever the weight - there is no new information to add.
             var P = new CovarianceMatrix(make_diag(2f, 2f, 2f, 2f, 2f, 2f));
-            var x = new float6x1(1f, 1f, 1f, 0f, 0f, 0f);
+            var x = new double6x1(1f, 1f, 1f, 0f, 0f, 0f);
 
             var (state, covariance, _) = intersect_info(x, new(safe_inverse(P.Value)), x, new(safe_inverse(P.Value)), 0.5f);
 
@@ -403,9 +403,9 @@ namespace Tests.Editor.Mathematics.Kalman
             // Zero means, different diagonal covariances. In the information
             // domain each axis fuses as 0.5·(1/4) + 0.5·(1/1) = 0.625, so the
             // fused variance is 1/0.625 = 1.6 - a harmonic-mean-style blend.
-            float6x6 P0 = make_diag(4f, 4f, 4f, 4f, 4f, 4f);
-            float6x6 P1 = make_diag(1f, 1f, 1f, 1f, 1f, 1f);
-            float6x1 zero = default;
+            double6x6 P0 = make_diag(4f, 4f, 4f, 4f, 4f, 4f);
+            double6x6 P1 = make_diag(1f, 1f, 1f, 1f, 1f, 1f);
+            double6x1 zero = default;
 
             var (state, covariance, _) = intersect_info(zero, new(safe_inverse(P0)), zero, new(safe_inverse(P1)), 0.5f);
 
@@ -421,11 +421,11 @@ namespace Tests.Editor.Mathematics.Kalman
             // fused mean is the midpoint, and CI refuses to shrink P (it stays I,
             // not 0.5·I as naive independent fusion would give) - the
             // "never overconfident" guarantee.
-            var I = float6x6.identity;
-            var x0 = new float6x1(0f, 0f, 0f, 0f, 0f, 0f);
-            var x1 = new float6x1(10f, 0f, 0f, 0f, 0f, 0f);
+            var I = double6x6.identity;
+            var x0 = new double6x1(0f, 0f, 0f, 0f, 0f, 0f);
+            var x1 = new double6x1(10f, 0f, 0f, 0f, 0f, 0f);
 
-            var invI = new InformationMatrix(safe_inverse(float6x6.identity));
+            var invI = new InformationMatrix(safe_inverse(double6x6.identity));
             var omega = choose_omega(invI, invI)!.Value;
 
             var (state, covariance, _) = intersect_info(x0, invI, x1, invI, omega);
@@ -440,9 +440,9 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // With equal covariances the fused mean is ω·x0 + (1−ω)·x1.
             // ω = 0.25 leans on estimate 0, so x lands at 0.25·0 + 0.75·10 = 7.5.
-            var I = new CovarianceMatrix(float6x6.identity);
-            var x0 = new float6x1(0f, 0f, 0f, 0f, 0f, 0f);
-            var x1 = new float6x1(10f, 0f, 0f, 0f, 0f, 0f);
+            var I = new CovarianceMatrix(double6x6.identity);
+            var x0 = new double6x1(0f, 0f, 0f, 0f, 0f, 0f);
+            var x1 = new double6x1(10f, 0f, 0f, 0f, 0f, 0f);
 
             var invI = new InformationMatrix(safe_inverse(I.Value));
 
@@ -458,8 +458,8 @@ namespace Tests.Editor.Mathematics.Kalman
             // ω = 1 discards estimate 1 entirely (result = estimate 0).
             var P0 = new CovarianceMatrix(make_diag(2f, 2f, 2f, 2f, 2f, 2f));
             var P1 = new CovarianceMatrix(make_diag(1f, 1f, 1f, 1f, 1f, 1f));
-            var x0 = new float6x1(1f, 2f, 3f, 4f, 5f, 6f);
-            var x1 = new float6x1(10f, 20f, 30f, 40f, 50f, 60f);
+            var x0 = new double6x1(1f, 2f, 3f, 4f, 5f, 6f);
+            var x1 = new double6x1(10f, 20f, 30f, 40f, 50f, 60f);
 
             var invP0 = new InformationMatrix(safe_inverse(P0.Value));
             var invP1 = new InformationMatrix(safe_inverse(P1.Value));
@@ -480,7 +480,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // information matrix is no longer a convex combination of the two,
             // so the method refuses to fuse.
             var P = new CovarianceMatrix(make_diag(2f, 2f, 2f, 2f, 2f, 2f));
-            var x = new float6x1(1f, 1f, 1f, 0f, 0f, 0f);
+            var x = new double6x1(1f, 1f, 1f, 0f, 0f, 0f);
             var J = new InformationMatrix(safe_inverse(P.Value));
 
             var below = Assert.Throws<ArgumentOutOfRangeException>(
@@ -497,8 +497,8 @@ namespace Tests.Editor.Mathematics.Kalman
         [Test]
         public void ChooseOmegaFavorsMoreConfidentEstimate()
         {
-            float6x6 tight = make_diag(1f, 1f, 1f, 1f, 1f, 1f);
-            float6x6 loose = make_diag(99f, 99f, 99f, 99f, 99f, 99f);
+            double6x6 tight = make_diag(1f, 1f, 1f, 1f, 1f, 1f);
+            double6x6 loose = make_diag(99f, 99f, 99f, 99f, 99f, 99f);
 
             var tightInv = new InformationMatrix(safe_inverse(tight));   // diag(1, 1, 1, 1, 1, 1)
             var looseInv = new InformationMatrix(safe_inverse(loose));   // diag(0.25, ..., 0.25)
@@ -576,13 +576,13 @@ namespace Tests.Editor.Mathematics.Kalman
         [Test]
         public void JacobiDiagonalIsImmediate()
         {
-            float3x3 a = make_diag(1f, 2f, 3f);
+            double3x3 a = make_diag(1f, 2f, 3f);
 
-            bool converged = CovarianceDecompositionJacobi3x3(a, out float3 lambda, out float3x3 vectors);
+            bool converged = CovarianceDecompositionJacobi3x3(a, out double3 lambda, out double3x3 vectors);
 
             Assert.IsTrue(converged);
-            Assert.AreEqual(new float3(1f, 2f, 3f), lambda);
-            Assert.AreEqual(Unity.Mathematics.float3x3.identity, vectors);
+            Assert.AreEqual(new double3(1f, 2f, 3f), lambda);
+            Assert.AreEqual(Unity.Mathematics.double3x3.identity, vectors);
             Assert.AreEqual(make_diag(1f, 2f, 3f), a);
         }
 
@@ -590,34 +590,34 @@ namespace Tests.Editor.Mathematics.Kalman
         public void JacobiTinyOffDiagonalConvergesImmediately()
         {
             // Largest off-diagonal below the 1e-6 threshold: no sweep is run.
-            float3x3 a = new float3x3(
-                new float3(1f, 1e-7f, 0f),
-                new float3(1e-7f, 2f, 0f),
-                new float3(0f, 0f, 3f)
+            double3x3 a = new double3x3(
+                new double3(1f, 1e-7f, 0f),
+                new double3(1e-7f, 2f, 0f),
+                new double3(0f, 0f, 3f)
             );
 
-            bool converged = CovarianceDecompositionJacobi3x3(a, out float3 lambda, out float3x3 vectors);
+            bool converged = CovarianceDecompositionJacobi3x3(a, out double3 lambda, out double3x3 vectors);
 
             Assert.IsTrue(converged);
-            CloseToVec(new float3(1f, 2f, 3f), lambda, "diagonal entries");
-            CloseToMatrix(Unity.Mathematics.float3x3.identity, vectors, "identity vectors");
+            CloseToVec(new double3(1f, 2f, 3f), lambda, "diagonal entries");
+            CloseToMatrix(Unity.Mathematics.double3x3.identity, vectors, "identity vectors");
         }
 
         [Test]
         public void JacobiReconstructsSymmetricMatrix()
         {
-            float3x3 a = new float3x3(
-                new float3(2f, 1f, 0f),
-                new float3(1f, 2f, 0f),
-                new float3(0f, 0f, 3f)
+            double3x3 a = new double3x3(
+                new double3(2f, 1f, 0f),
+                new double3(1f, 2f, 0f),
+                new double3(0f, 0f, 3f)
             );
 
-            bool converged = CovarianceDecompositionJacobi3x3(a, out float3 lambda, out float3x3 vectors);
+            bool converged = CovarianceDecompositionJacobi3x3(a, out double3 lambda, out double3x3 vectors);
 
             Assert.IsTrue(converged);
             CloseToMatrix(a, ReconstructEigen(vectors, lambda), "reconstruction V Λ Vᵀ");
-            CloseToMatrix(Unity.Mathematics.float3x3.identity, mul(transpose(vectors), vectors), "orthonormality Vᵀ V");
-            CloseToVec(new float3(1f, 3f, 3f), Sorted(lambda), "eigenvalues {1, 3, 3}");
+            CloseToMatrix(Unity.Mathematics.double3x3.identity, mul(transpose(vectors), vectors), "orthonormality Vᵀ V");
+            CloseToVec(new double3(1f, 3f, 3f), Sorted(lambda), "eigenvalues {1, 3, 3}");
         }
 
         [Test]
@@ -626,31 +626,31 @@ namespace Tests.Editor.Mathematics.Kalman
             // A = V0 · D · V0ᵀ with a fixed orthonormal eigenbasis V0 and
             // distinct eigenvalues 1, 2, 4.
             float invSqrt2 = 1f / sqrt(2f);
-            float3x3 v0 = from_cols(
-                new float3(1f, 0f, 0f),
-                new float3(0f, invSqrt2, invSqrt2),
-                new float3(0f, -invSqrt2, invSqrt2)
+            double3x3 v0 = from_cols(
+                new double3(1f, 0f, 0f),
+                new double3(0f, invSqrt2, invSqrt2),
+                new double3(0f, -invSqrt2, invSqrt2)
             );
-            float3x3 d = make_diag(1f, 2f, 4f);
-            float3x3 a = mul(mul(v0, d), transpose(v0));
+            double3x3 d = make_diag(1f, 2f, 4f);
+            double3x3 a = mul(mul(v0, d), transpose(v0));
 
-            bool converged = CovarianceDecompositionJacobi3x3(a, out float3 lambda, out float3x3 vectors);
+            bool converged = CovarianceDecompositionJacobi3x3(a, out double3 lambda, out double3x3 vectors);
 
             Assert.IsTrue(converged);
             CloseToMatrix(a, ReconstructEigen(vectors, lambda), "reconstruction V Λ Vᵀ");
-            CloseToMatrix(Unity.Mathematics.float3x3.identity, matmul(transpose(vectors), vectors), "orthonormality Vᵀ V");
-            CloseToVec(new float3(1f, 2f, 4f), Sorted(lambda), "eigenvalues {1, 2, 4}");
+            CloseToMatrix(Unity.Mathematics.double3x3.identity, matmul(transpose(vectors), vectors), "orthonormality Vᵀ V");
+            CloseToVec(new double3(1f, 2f, 4f), Sorted(lambda), "eigenvalues {1, 2, 4}");
 
             // Each returned column is an eigenvector: A · vᵢ = λᵢ · vᵢ.
-            CloseToVec(lambda.x * vectors.c0, matmul(a, float3x1.from_cols(vectors.c0)).c0, "eigenpair 0");
-            CloseToVec(lambda.y * vectors.c1, matmul(a, float3x1.from_cols(vectors.c1)).c0, "eigenpair 1");
-            CloseToVec(lambda.z * vectors.c2, matmul(a, float3x1.from_cols(vectors.c2)).c0, "eigenpair 2");
+            CloseToVec(lambda.x * vectors.c0, matmul(a, double3x1.from_cols(vectors.c0)).c0, "eigenpair 0");
+            CloseToVec(lambda.y * vectors.c1, matmul(a, double3x1.from_cols(vectors.c1)).c0, "eigenpair 1");
+            CloseToVec(lambda.z * vectors.c2, matmul(a, double3x1.from_cols(vectors.c2)).c0, "eigenpair 2");
         }
 
         [Test]
         public void SafeInverseMatchesPlainInverseForWellConditionedCovariance()
         {
-            var cov = new float6x6(
+            var cov = new double6x6(
                 4f,   1f,   0f,   0.5f, 0f,   0f,
                 1f,   3f,   0f,   0f,   0.5f, 0f,
                 0f,   0f,   2f,   0f,   0f,   0.5f,
@@ -678,14 +678,14 @@ namespace Tests.Editor.Mathematics.Kalman
             // Position variance grows with dt⁴, velocity variance with dt²,
             // one diagonal entry per axis, all off-diagonals zero
             // (cross rate is implicitly 0). With dt = 2: dt² = 4, dt⁴ = 16.
-            float6x6 Q = build_Q(
-                new float3(1f, 2f, 4f),
-                new float3(1f, 2f, 4f),
+            double6x6 Q = build_Q(
+                new double3(1f, 2f, 4f),
+                new double3(1f, 2f, 4f),
                 2f
             );
 
             CloseToMatrix(
-                new float6x6(
+                new double6x6(
                     16f, 0f, 0f, 0f, 0f, 0f,
                     0f, 32f, 0f, 0f, 0f, 0f,
                     0f, 0f, 64f, 0f, 0f, 0f,
@@ -698,12 +698,12 @@ namespace Tests.Editor.Mathematics.Kalman
             );
 
             // Zero time step: no prediction, no injected uncertainty.
-            float6x6 Q0 = build_Q(
-                new float3(1f, 2f, 4f),
-                new float3(1f, 2f, 4f),
+            double6x6 Q0 = build_Q(
+                new double3(1f, 2f, 4f),
+                new double3(1f, 2f, 4f),
                 0f
             );
-            Assert.AreEqual(default(float6x6), Q0);
+            Assert.AreEqual(default(double6x6), Q0);
         }
 
         [Test]
@@ -714,8 +714,8 @@ namespace Tests.Editor.Mathematics.Kalman
             // on every axis. With dt = 0.5: dt² = 0.25, dt⁴ = 0.0625, giving
             // position variance 3·0.0625 = 0.1875 and velocity variance
             // 5·0.25 = 1.25 on each axis.
-            float6x6 scalar = build_Q(3f, 5f, 0.5f);
-            float6x6 perAxis = build_Q(new float3(3f, 3f, 3f), new float3(5f, 5f, 5f), 0.5f);
+            double6x6 scalar = build_Q(3f, 5f, 0.5f);
+            double6x6 perAxis = build_Q(new double3(3f, 3f, 3f), new double3(5f, 5f, 5f), 0.5f);
 
             Assert.AreEqual(perAxis, scalar);
             CloseTo(0.1875f, scalar.c0.x, "position variance x");
@@ -727,7 +727,7 @@ namespace Tests.Editor.Mathematics.Kalman
         [Test]
         public void Invert6x6()
         {
-            var a = new float6x6(
+            var a = new double6x6(
                 0.25f, 0.03f, -0.01f, 0.10f, 0.02f, 0.00f,
                 0.03f, 0.20f, 0.02f, -0.01f, 0.08f, 0.01f,
                 -0.01f, 0.02f, 0.36f, 0.00f, -0.01f, 0.12f,
@@ -736,7 +736,7 @@ namespace Tests.Editor.Mathematics.Kalman
                 0.00f, 0.01f, 0.12f, 0.00f, 0.02f, 0.14f
             );
 
-            var expected = new float6x6(
+            var expected = new double6x6(
                 7.778282200e+00f, -2.051907679e+00f, 5.011637253e-01f, -8.983661390e+00f, 1.018222828e+00f, -4.284644771e-01f,
                 -2.051907679e+00f, 7.990365010e+00f, -1.079776244e+00f, 3.846507862e+00f, -6.109128956e+00f, 1.227514845e+00f,
                 5.011637253e-01f, -1.079776244e+00f, 4.149716076e+00f, -8.803473339e-01f, 1.831712508e+00f, -3.741445834e+00f,
@@ -754,7 +754,7 @@ namespace Tests.Editor.Mathematics.Kalman
             );
         }
 
-        private static bool AbsAllLessThan(float6 vector, float value)
+        private static bool AbsAllLessThan(double6 vector, float value)
         {
             var absolute = abs(vector);
 
@@ -762,7 +762,7 @@ namespace Tests.Editor.Mathematics.Kalman
                 && all(absolute.wuv < value);
         }
 
-        private static float3x3 ReconstructEigen(float3x3 v, float3 lambda)
+        private static double3x3 ReconstructEigen(double3x3 v, double3 lambda)
         {
             return matmul(
                 matmul(v, make_diag(lambda.x, lambda.y, lambda.z)),
@@ -770,11 +770,11 @@ namespace Tests.Editor.Mathematics.Kalman
             );
         }
 
-        private static float3 Sorted(float3 a)
+        private static double3 Sorted(double3 a)
         {
             var lo = min(a.x, min(a.y, a.z));
             var hi = max(a.x, max(a.y, a.z));
-            return new float3(lo, a.x + a.y + a.z - lo - hi, hi);
+            return new double3(lo, a.x + a.y + a.z - lo - hi, hi);
         }
     }
 }

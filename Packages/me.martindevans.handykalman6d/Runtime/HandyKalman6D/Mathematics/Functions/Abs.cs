@@ -5,9 +5,9 @@ namespace HandyKalman6D.Mathematics
 {
     public static partial class Mathematics
     {
-        public static float6 abs(float6 value)
+        public static double6 abs(double6 value)
         {
-            return new float6(
+            return new double6(
                 math.abs(value.xyz),
                 math.abs(value.wuv)
             );

@@ -3,36 +3,36 @@ using Unity.Mathematics;
 
 namespace HandyKalman6D.Mathematics.Matrices
 {
-    public struct float4x1
-        : IEquatable<float4x1>
+    public struct double4x1
+        : IEquatable<double4x1>
     {
-        public float4 c0;
+        public double4 c0;
 
         /// <summary>
-        ///   <para>float4x1 zero value.</para>
+        ///   <para>double4x1 zero value.</para>
         /// </summary>
-        public static readonly float4x1 zero = default;
+        public static readonly double4x1 zero = default;
 
-        public float4x1(float m00, float m10, float m20, float m30)
+        public double4x1(double m00, double m10, double m20, double m30)
         {
-            c0 = new float4(m00, m10, m20, m30);
+            c0 = new double4(m00, m10, m20, m30);
         }
 
-        public static float4x1 from_cols(float4 c0)
+        public static double4x1 from_cols(in double4 c0)
         {
-            float4x1 a = default;
+            double4x1 a = default;
             a.c0 = c0;
             return a;
         }
 
-        public static float4x1 operator -(float4x1 a, float4x1 b)
+        public static double4x1 operator -(in double4x1 a, in double4x1 b)
         {
             return from_cols(a.c0 - b.c0);
         }
 
         public override string ToString()
         {
-            return $"float4x1({c0.x}f,  {c0.y}f,  {c0.z}f,  {c0.w}f)";
+            return $"double4x1({c0.x}f,  {c0.y}f,  {c0.z}f,  {c0.w}f)";
         }
 
         /// <summary>
@@ -44,14 +44,14 @@ namespace HandyKalman6D.Mathematics.Matrices
         }
 
         #region equality
-        public bool Equals(float4x1 other)
+        public bool Equals(double4x1 other)
         {
             return c0.Equals(other.c0);
         }
 
         public override bool Equals(object obj)
         {
-            return obj is float4x1 other && Equals(other);
+            return obj is double4x1 other && Equals(other);
         }
 
         public override int GetHashCode()

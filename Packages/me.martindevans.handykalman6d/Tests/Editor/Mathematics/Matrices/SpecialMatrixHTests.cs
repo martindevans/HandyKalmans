@@ -12,14 +12,14 @@ namespace Tests.Editor.Mathematics.Matrices
         static readonly SpecialMatrixH H = default;
         static readonly SpecialMatrixHTranspose HT = default;
 
-        static float6x1 Vec6()
+        static double6x1 Vec6()
         {
-            return from_cols(new float6(1f, 2f, 3f, 4f, 5f, 6f));
+            return from_cols(new double6(1f, 2f, 3f, 4f, 5f, 6f));
         }
 
-        static float6x6 Mat6x6()
+        static double6x6 Mat6x6()
         {
-            return new float6x6(
+            return new double6x6(
                 1f, 2f, 3f, 4f, 5f, 6f,
                 7f, 8f, 9f, 10f, 11f, 12f,
                 13f, 14f, 15f, 16f, 17f, 18f,
@@ -29,18 +29,18 @@ namespace Tests.Editor.Mathematics.Matrices
             );
         }
 
-        static float3x6 Mat3x6()
+        static double3x6 Mat3x6()
         {
-            return new float3x6(
+            return new double3x6(
                 1f, 2f, 3f, 4f, 5f, 6f,
                 7f, 8f, 9f, 10f, 11f, 12f,
                 13f, 14f, 15f, 16f, 17f, 18f
             );
         }
 
-        static float6x3 Mat6x3()
+        static double6x3 Mat6x3()
         {
-            return new float6x3(
+            return new double6x3(
                 1f, 2f, 3f, 4f, 5f, 6f,
                 7f, 8f, 9f, 10f, 11f, 12f,
                 13f, 14f, 15f, 16f, 17f, 18f
@@ -50,48 +50,48 @@ namespace Tests.Editor.Mathematics.Matrices
         [Test]
         public void Matmul_H_Vec6()
         {
-            float3x1 special = matmul(H, Vec6());
-            float3x1 normal = matmul((float3x6)H, Vec6());
+            double3x1 special = matmul(H, Vec6());
+            double3x1 normal = matmul((double3x6)H, Vec6());
             Assert.AreEqual(normal, special);
         }
 
         [Test]
         public void Matmul_H_Mat6x6()
         {
-            float3x6 special = matmul(H, Mat6x6());
-            float3x6 normal = matmul((float3x6)H, Mat6x6());
+            double3x6 special = matmul(H, Mat6x6());
+            double3x6 normal = matmul((double3x6)H, Mat6x6());
             Assert.AreEqual(normal, special);
         }
 
         [Test]
         public void Matmul_H_Mat6x3()
         {
-            float3x3 special = matmul(H, Mat6x3());
-            float3x3 normal = matmul((float3x6)H, Mat6x3());
+            double3x3 special = matmul(H, Mat6x3());
+            double3x3 normal = matmul((double3x6)H, Mat6x3());
             Assert.AreEqual(normal, special);
         }
 
         [Test]
         public void Matmul_Mat6x6_HT()
         {
-            float6x3 special = matmul(Mat6x6(), HT);
-            float6x3 normal = matmul(Mat6x6(), (float6x3)HT);
+            double6x3 special = matmul(Mat6x6(), HT);
+            double6x3 normal = matmul(Mat6x6(), (double6x3)HT);
             Assert.AreEqual(normal, special);
         }
 
         [Test]
         public void Matmul_Mat3x6_HT()
         {
-            float3x3 special = matmul(Mat3x6(), HT);
-            float3x3 normal = matmul(Mat3x6(), (float6x3)HT);
+            double3x3 special = matmul(Mat3x6(), HT);
+            double3x3 normal = matmul(Mat3x6(), (double6x3)HT);
             Assert.AreEqual(normal, special);
         }
 
         [Test]
         public void Matmul_Mat6x3_H()
         {
-            float6x6 special = matmul(Mat6x3(), H);
-            float6x6 normal = matmul(Mat6x3(), (float3x6)H);
+            double6x6 special = matmul(Mat6x3(), H);
+            double6x6 normal = matmul(Mat6x3(), (double3x6)H);
             Assert.AreEqual(normal, special);
         }
 
@@ -99,16 +99,16 @@ namespace Tests.Editor.Mathematics.Matrices
         public void Transpose_H()
         {
             SpecialMatrixHTranspose special = transpose(H);
-            float6x3 normal = transpose((float3x6)H);
-            Assert.AreEqual(normal, (float6x3)special);
+            double6x3 normal = transpose((double3x6)H);
+            Assert.AreEqual(normal, (double6x3)special);
         }
 
         [Test]
         public void Transpose_HT()
         {
             SpecialMatrixH special = transpose(HT);
-            float3x6 normal = transpose((float6x3)HT);
-            Assert.AreEqual(normal, (float3x6)special);
+            double3x6 normal = transpose((double6x3)HT);
+            Assert.AreEqual(normal, (double3x6)special);
         }
     }
 }

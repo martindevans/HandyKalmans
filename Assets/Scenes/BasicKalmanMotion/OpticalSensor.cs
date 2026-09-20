@@ -104,7 +104,7 @@ namespace Scenes.BasicKalmanMotion
             // is exactly "σr radial, σt transverse", in world coordinates.
 
             var rhat = (float3)noisyDirection;
-            var outer = new float3x3(
+            var outer = new double3x3(
                 rhat * rhat.x, // column 0 of rhat·rhatᵀ
                 rhat * rhat.y, // column 1
                 rhat * rhat.z  // column 2
@@ -114,7 +114,7 @@ namespace Scenes.BasicKalmanMotion
             var transverseSigma = trueRange * _directionSigma;
             var transverseVariance = transverseSigma * transverseSigma;
 
-            var R = outer * radialVariance + (float3x3.identity - outer) * transverseVariance;
+            var R = outer * radialVariance + (double3x3.identity - outer) * transverseVariance;
 
             _platform.Observe((float3)observedPosition, R);
         }

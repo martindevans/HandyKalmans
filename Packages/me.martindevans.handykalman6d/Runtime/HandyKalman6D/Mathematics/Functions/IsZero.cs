@@ -6,12 +6,12 @@ namespace HandyKalman6D.Mathematics
 {
     public static partial class Mathematics
     {
-        public static bool iszero(float6 v)
+        public static bool iszero(double6 v)
         {
-            return math.all((v.xyz == float3.zero) & (v.wuv == float3.zero));
+            return math.all((v.xyz == double3.zero) & (v.wuv == double3.zero));
         }
 
-        public static bool iszero(float6x6 m)
+        public static bool iszero(double6x6 m)
         {
             return iszero(m.c0)
                  & iszero(m.c1)

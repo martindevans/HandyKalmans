@@ -97,7 +97,7 @@ namespace Scenes.BasicKalmanMotion
             // R is a single variance (m/s)², not a matrix: there is only one number being
             // measured. Larger _radialVelocitySigma → the filter trusts this reading less.
 
-            var H = new float1x6(0f, 0f, 0f, rhat.x, rhat.y, rhat.z);
+            var H = new double1x6(0f, 0f, 0f, rhat.x, rhat.y, rhat.z);
             var R = _radialVelocitySigma * _radialVelocitySigma;
 
             _platform.Observe(observedRangeRate, H, R);

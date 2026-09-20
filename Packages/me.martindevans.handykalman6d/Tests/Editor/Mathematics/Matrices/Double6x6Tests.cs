@@ -6,11 +6,11 @@ using static HandyKalman6D.Mathematics.Mathematics;
 namespace Tests.Editor.Mathematics.Matrices
 {
     [TestFixture]
-    public class Float6x6Tests
+    public class Double6x6Tests
     {
-        static float6x6 MakeA()
+        static double6x6 MakeA()
         {
-            return new float6x6(
+            return new double6x6(
                 1f, 2f, 3f, 4f, 5f, 6f,
                 7f, 8f, 9f, 10f, 11f, 12f,
                 13f, 14f, 15f, 16f, 17f, 18f,
@@ -20,9 +20,9 @@ namespace Tests.Editor.Mathematics.Matrices
             );
         }
 
-        static float6x6 MakeB()
+        static double6x6 MakeB()
         {
-            return new float6x6(
+            return new double6x6(
                 1f, 2f, 3f, 4f, 5f, 6f,
                 0f, 1f, 2f, 3f, 4f, 5f,
                 0f, 0f, 1f, 2f, 3f, 4f,
@@ -35,31 +35,31 @@ namespace Tests.Editor.Mathematics.Matrices
         [Test]
         public void IdentityIsOnesOnDiagonal()
         {
-            Assert.AreEqual(new float6(1f, 0f, 0f, 0f, 0f, 0f), float6x6.identity.c0);
-            Assert.AreEqual(new float6(0f, 1f, 0f, 0f, 0f, 0f), float6x6.identity.c1);
-            Assert.AreEqual(new float6(0f, 0f, 1f, 0f, 0f, 0f), float6x6.identity.c2);
-            Assert.AreEqual(new float6(0f, 0f, 0f, 1f, 0f, 0f), float6x6.identity.c3);
-            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 1f, 0f), float6x6.identity.c4);
-            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 1f), float6x6.identity.c5);
+            Assert.AreEqual(new double6(1f, 0f, 0f, 0f, 0f, 0f), double6x6.identity.c0);
+            Assert.AreEqual(new double6(0f, 1f, 0f, 0f, 0f, 0f), double6x6.identity.c1);
+            Assert.AreEqual(new double6(0f, 0f, 1f, 0f, 0f, 0f), double6x6.identity.c2);
+            Assert.AreEqual(new double6(0f, 0f, 0f, 1f, 0f, 0f), double6x6.identity.c3);
+            Assert.AreEqual(new double6(0f, 0f, 0f, 0f, 1f, 0f), double6x6.identity.c4);
+            Assert.AreEqual(new double6(0f, 0f, 0f, 0f, 0f, 1f), double6x6.identity.c5);
         }
 
         [Test]
         public void ZeroIsAllZeros()
         {
-            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 0f), float6x6.zero.c0);
-            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 0f), float6x6.zero.c1);
-            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 0f), float6x6.zero.c2);
-            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 0f), float6x6.zero.c3);
-            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 0f), float6x6.zero.c4);
-            Assert.AreEqual(new float6(0f, 0f, 0f, 0f, 0f, 0f), float6x6.zero.c5);
+            Assert.AreEqual(new double6(0f, 0f, 0f, 0f, 0f, 0f), double6x6.zero.c0);
+            Assert.AreEqual(new double6(0f, 0f, 0f, 0f, 0f, 0f), double6x6.zero.c1);
+            Assert.AreEqual(new double6(0f, 0f, 0f, 0f, 0f, 0f), double6x6.zero.c2);
+            Assert.AreEqual(new double6(0f, 0f, 0f, 0f, 0f, 0f), double6x6.zero.c3);
+            Assert.AreEqual(new double6(0f, 0f, 0f, 0f, 0f, 0f), double6x6.zero.c4);
+            Assert.AreEqual(new double6(0f, 0f, 0f, 0f, 0f, 0f), double6x6.zero.c5);
         }
 
         [Test]
         public void OperatorPlus()
         {
-            float6x6 a = MakeA();
-            float6x6 b = MakeB();
-            float6x6 expected = new float6x6(
+            double6x6 a = MakeA();
+            double6x6 b = MakeB();
+            double6x6 expected = new double6x6(
                 2f, 4f, 6f, 8f, 10f, 12f,
                 7f, 9f, 11f, 13f, 15f, 17f,
                 13f, 14f, 16f, 18f, 20f, 22f,
@@ -73,9 +73,9 @@ namespace Tests.Editor.Mathematics.Matrices
         [Test]
         public void OperatorMinus()
         {
-            float6x6 a = MakeA();
-            float6x6 b = MakeB();
-            float6x6 expected = new float6x6(
+            double6x6 a = MakeA();
+            double6x6 b = MakeB();
+            double6x6 expected = new double6x6(
                 0f, 0f, 0f, 0f, 0f, 0f,
                 7f, 7f, 7f, 7f, 7f, 7f,
                 13f, 14f, 14f, 14f, 14f, 14f,
@@ -89,18 +89,18 @@ namespace Tests.Editor.Mathematics.Matrices
         [Test]
         public void MulBy6x1()
         {
-            float6x6 a = MakeA();
-            float6x1 b = from_cols(new float6(1f, 2f, 3f, 4f, 5f, 6f));
-            float6x1 expected = from_cols(new float6(91f, 217f, 343f, 469f, 595f, 721f));
+            double6x6 a = MakeA();
+            double6x1 b = from_cols(new double6(1f, 2f, 3f, 4f, 5f, 6f));
+            double6x1 expected = from_cols(new double6(91f, 217f, 343f, 469f, 595f, 721f));
             Assert.AreEqual(expected, matmul(a, b));
         }
 
         [Test]
         public void OperatorMul()
         {
-            float6x6 a = MakeA();
-            float6x6 b = MakeB();
-            float6x6 expected = new float6x6(
+            double6x6 a = MakeA();
+            double6x6 b = MakeB();
+            double6x6 expected = new double6x6(
                 1f, 4f, 10f, 20f, 35f, 56f,
                 7f, 22f, 46f, 80f, 125f, 182f,
                 13f, 40f, 82f, 140f, 215f, 308f,
@@ -114,8 +114,8 @@ namespace Tests.Editor.Mathematics.Matrices
         [Test]
         public void Transpose()
         {
-            float6x6 a = MakeA();
-            float6x6 expected = new float6x6(
+            double6x6 a = MakeA();
+            double6x6 expected = new double6x6(
                 1f, 7f, 13f, 19f, 25f, 31f,
                 2f, 8f, 14f, 20f, 26f, 32f,
                 3f, 9f, 15f, 21f, 27f, 33f,
@@ -131,7 +131,7 @@ namespace Tests.Editor.Mathematics.Matrices
         {
             MatrixTestHelpers.AutoTestEquality(
                 MakeA(),
-                new float6x6(
+                new double6x6(
                     36f, 35f, 34f, 33f, 32f, 31f,
                     30f, 29f, 28f, 27f, 26f, 25f,
                     24f, 23f, 22f, 21f, 20f, 19f,
@@ -146,7 +146,7 @@ namespace Tests.Editor.Mathematics.Matrices
         public void ToStringTest()
         {
             Assert.AreEqual(
-                "float6x6(1f, 2f, 3f, 4f, 5f, 6f,  7f, 8f, 9f, 10f, 11f, 12f,  13f, 14f, 15f, 16f, 17f, 18f,  19f, 20f, 21f, 22f, 23f, 24f,  25f, 26f, 27f, 28f, 29f, 30f,  31f, 32f, 33f, 34f, 35f, 36f)",
+                "double6x6(1f, 2f, 3f, 4f, 5f, 6f,  7f, 8f, 9f, 10f, 11f, 12f,  13f, 14f, 15f, 16f, 17f, 18f,  19f, 20f, 21f, 22f, 23f, 24f,  25f, 26f, 27f, 28f, 29f, 30f,  31f, 32f, 33f, 34f, 35f, 36f)",
                 MakeA().ToString()
             );
         }
@@ -160,7 +160,7 @@ namespace Tests.Editor.Mathematics.Matrices
         [Test]
         public void IsFiniteFalseWhenNaN()
         {
-            float6x6 m = MakeA();
+            double6x6 m = MakeA();
             m.c0.x = float.NaN;
             Assert.IsFalse(m.IsFinite());
 
@@ -172,7 +172,7 @@ namespace Tests.Editor.Mathematics.Matrices
         [Test]
         public void IsFiniteFalseWhenInfinite()
         {
-            float6x6 m = MakeA();
+            double6x6 m = MakeA();
             m.c5.v = float.PositiveInfinity;
             Assert.IsFalse(m.IsFinite());
 
@@ -184,7 +184,7 @@ namespace Tests.Editor.Mathematics.Matrices
         [Test]
         public void Scale6x6()
         {
-            var a = new float6x6(
+            var a = new double6x6(
                 1f, 2f, 3f, 4f, 5f, 6f,
                 7f, 8f, 9f, 10f, 11f, 12f,
                 13f, 14f, 15f, 16f, 17f, 18f,
@@ -192,7 +192,7 @@ namespace Tests.Editor.Mathematics.Matrices
                 25f, 26f, 27f, 28f, 29f, 30f,
                 31f, 32f, 33f, 34f, 35f, 36f
             );
-            var expected = new float6x6(
+            var expected = new double6x6(
                 2f, 4f, 6f, 8f, 10f, 12f,
                 14f, 16f, 18f, 20f, 22f, 24f,
                 26f, 28f, 30f, 32f, 34f, 36f,
@@ -206,7 +206,7 @@ namespace Tests.Editor.Mathematics.Matrices
         [Test]
         public void Scale6x6ByZeroIsZero()
         {
-            var a = new float6x6(
+            var a = new double6x6(
                 1f, 2f, 3f, 4f, 5f, 6f,
                 7f, 8f, 9f, 10f, 11f, 12f,
                 13f, 14f, 15f, 16f, 17f, 18f,
@@ -214,13 +214,13 @@ namespace Tests.Editor.Mathematics.Matrices
                 25f, 26f, 27f, 28f, 29f, 30f,
                 31f, 32f, 33f, 34f, 35f, 36f
             );
-            Assert.AreEqual(float6x6.zero, a * 0f);
+            Assert.AreEqual(double6x6.zero, a * 0f);
         }
 
         [Test]
         public void Scale6x6ByOneIsUnchanged()
         {
-            Assert.AreEqual(float6x6.identity, float6x6.identity * 1f);
+            Assert.AreEqual(double6x6.identity, double6x6.identity * 1f);
         }
     }
 }

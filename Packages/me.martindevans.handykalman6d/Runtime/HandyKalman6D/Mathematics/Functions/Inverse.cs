@@ -7,7 +7,7 @@ namespace HandyKalman6D.Mathematics
     public static partial class Mathematics
     {
         // Pivot / column magnitude below which we treat the matrix as singular.
-        // 1e-12f is safe for float32 inputs; bump to ~1e-6f if your matrix
+        // 1e-12f is safe for double32 inputs; bump to ~1e-6f if your matrix
         // contains accumulated noise and you want tolerance.
         private const float kInverseEpsilon = 1e-12f;
 
@@ -17,14 +17,14 @@ namespace HandyKalman6D.Mathematics
         /// <param name="m"></param>
         /// <returns></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static unsafe float6x6 inverse(in float6x6 m)
+        public static unsafe double6x6 inverse(in double6x6 m)
         {
-            fixed (float6x6* mmPtr = &m)
+            fixed (double6x6* mmPtr = &m)
             {
-                var mPtr = (float*)mmPtr;
+                var mPtr = (double*)mmPtr;
 
-                var inv = float6x6.identity;
-                var invPtr = (float*)&inv;
+                var inv = double6x6.identity;
+                var invPtr = (double*)&inv;
 
                 for (var i = 0; i < 6; i++)
                 {
@@ -83,7 +83,7 @@ namespace HandyKalman6D.Mathematics
         // A "row" operation therefore walks across all 6 columns at stride 6.
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static unsafe void SwapRows(float* m, int r0, int r1)
+        private static unsafe void SwapRows(double* m, int r0, int r1)
         {
             if (r0 == r1)
                 return;
@@ -96,7 +96,7 @@ namespace HandyKalman6D.Mathematics
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static unsafe void ScaleRow(float* m, int r, float s)
+        private static unsafe void ScaleRow(double* m, int r, double s)
         {
             for (var c = 0; c < 6; c++)
                 m[c * 6 + r] *= s;
@@ -104,7 +104,7 @@ namespace HandyKalman6D.Mathematics
 
         // row[dst] += f * row[src]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static unsafe void AXPYRow(float* m, int dst, int src, float f)
+        private static unsafe void AXPYRow(double* m, int dst, int src, double f)
         {
             for (var c = 0; c < 6; c++)
             {

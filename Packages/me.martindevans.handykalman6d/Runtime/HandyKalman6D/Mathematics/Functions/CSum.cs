@@ -7,7 +7,7 @@ namespace HandyKalman6D.Mathematics
     public static partial class Mathematics
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float csum(float6 value)
+        public static double csum(double6 value)
         {
             return math.csum(value.xyz + value.wuv);
         }
