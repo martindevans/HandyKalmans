@@ -65,23 +65,7 @@
     <Analyzer Include="D:\Unity\6000.6.0f1\Editor\Data\BCLExtensions\TargetingPacks\netstandard2.1\analyzers\dotnet\roslyn4.0\cs\System.Text.Json.SourceGeneration.dll" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Assets\Tests\SpecialMatrixHTests.cs" />
-    <Compile Include="Assets\Tests\Float6x1Tests.cs" />
-    <Compile Include="Assets\Tests\Float1x6Tests.cs" />
-    <Compile Include="Assets\Tests\MatrixFuncsTests.cs" />
-    <Compile Include="Assets\Tests\KalmanCoreTests.cs" />
-    <Compile Include="Assets\Tests\Float4x1Tests.cs" />
-    <Compile Include="Assets\Tests\MatrixTestHelpers.cs" />
-    <Compile Include="Assets\Tests\Float6Tests.cs" />
     <Compile Include="Assets\Tests\ExampleTests.cs" />
-    <Compile Include="Assets\Tests\Float6x4Tests.cs" />
-    <Compile Include="Assets\Tests\Float3x6Tests.cs" />
-    <Compile Include="Assets\Tests\KalmanState6DTests.cs" />
-    <Compile Include="Assets\Tests\Float6x3Tests.cs" />
-    <Compile Include="Assets\Tests\Float6x6Tests.cs" />
-    <Compile Include="Assets\Tests\Float1x3Tests.cs" />
-    <Compile Include="Assets\Tests\Float3x1Tests.cs" />
-    <Compile Include="Assets\Tests\Float4x6Tests.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\Tests\Tests.asmdef" />
