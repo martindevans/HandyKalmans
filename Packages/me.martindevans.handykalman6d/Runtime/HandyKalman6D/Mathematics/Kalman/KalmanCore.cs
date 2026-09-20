@@ -1,10 +1,10 @@
 using System;
+using System.Runtime.CompilerServices;
 using HandyKalman6D.Mathematics.Matrices;
 using HandyKalman6D.Mathematics.Vectors;
 using Unity.Mathematics;
-using static HandyKalman6D.Mathematics.Matrices.MatrixFuncs;
-using static Unity.Mathematics.math;
 using static HandyKalman6D.Mathematics.Mathematics;
+using static Unity.Mathematics.math;
 
 namespace HandyKalman6D.Mathematics.Kalman
 {
@@ -475,115 +475,26 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
 
         /// <summary>
-        /// Exact trace-minimising Covariance Intersection weight.
-        ///
-        /// Minimises trace(P(ω)) where
-        ///   P(ω) = inverse(ω * J0 + (1 - ω) * J1)
-        /// and J0, J1 are the information matrices (inverted covariances).
-        ///
-        /// trace(P(ω)) is convex on [0, 1], so its minimum is either at an
-        /// endpoint or where its derivative is zero. The derivative is
-        ///   -trace(P(ω) * (J0 - J1) * P(ω))
-        /// so we look for the root of g(ω) = trace(P(ω) * D * P(ω)) with
-        /// D = J0 - J1. g is decreasing and monotone, so secant is safe.
+        /// Fast approximation, usually within 1-5% of optimal.
         /// </summary>
-        public static float? choose_omega_info(InformationMatrix firstInformationM, InformationMatrix secondInformationM)
+        /// <param name="firstInformation"></param>
+        /// <param name="secondInformation"></param>
+        /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float? choose_omega(in InformationMatrix firstInformation, in InformationMatrix secondInformation)
         {
-            var firstInformation = firstInformationM.Value;
-            var secondInformation = secondInformationM.Value;
+            var tr1 = trace(firstInformation.Value);
+            var tr2 = trace(secondInformation.Value);
+            var denom = tr1 + tr2;
 
-            // D = J0 - J1. Used to build J(ω) = J1 + ω * D.
-            var informationDifference = firstInformation - secondInformation;
-
-            var signalAtZero = DerivativeSignal(0f);
-            var signalAtOne = DerivativeSignal(1f);
-
-            if (!isfinite(signalAtZero) || !isfinite(signalAtOne))
+            // Both traces should be positive for PD information matrices.
+            if (denom <= 0f || !isfinite(denom))
                 return null;
 
-            // Identical information: any ω works. Keep the symmetric default.
-            if (signalAtZero == 0f && signalAtOne == 0f)
-                return 0.5f;
+            var omega = tr1 / denom;
 
-            // g is decreasing on [0, 1].
-            // If g(0) <= 0, trace(P(ω)) is increasing from the start -> minimum at 0.
-            if (signalAtZero <= 0f)
-                return 0f;
-
-            // If g(1) >= 0, trace(P(ω)) is still decreasing at 1 -> minimum at 1.
-            if (signalAtOne >= 0f)
-                return 1f;
-
-            // Interior root: g(ω) == 0 for some ω in (0, 1). Secant method.
-            // g is monotone decreasing, so secant converges quickly and safely.
-            var omegaLeft = 0f;
-            var signalAtLeft = signalAtZero;
-            var omegaRight = 1f;
-            var signalAtRight = signalAtOne;
-
-            // 3 iterations is generally within 1% of the optimum
-            for (var i = 0; i < 4; i++)
-            {
-                var denominator = signalAtRight - signalAtLeft;
-                if (denominator == 0f)
-                    break;
-
-                // Linear interpolation to the estimated root.
-                var omegaGuess = omegaRight - signalAtRight * (omegaRight - omegaLeft) / denominator;
-
-                // Keep the bracket valid even if secant overshoots.
-                if (!(omegaGuess > omegaLeft && omegaGuess < omegaRight))
-                    omegaGuess = 0.5f * (omegaLeft + omegaRight);
-
-                var signalAtGuess = DerivativeSignal(omegaGuess);
-                if (!isfinite(signalAtGuess))
-                    return null;
-
-                // Have we converged on (almost) exactly the right answer?
-                // Compare against signalAtZero so the tolerance is
-                // relative to the slope scale, not an absolute magnitude.
-                if (abs(signalAtGuess) < 1e-4 * abs(signalAtZero))
-                {
-                    // We found the right answer!
-                    return omegaGuess;
-                }
-
-                if (signalAtGuess > 0f)
-                {
-                    omegaLeft = omegaGuess;
-                    signalAtLeft = signalAtGuess;
-                }
-                else
-                {
-                    omegaRight = omegaGuess;
-                    signalAtRight = signalAtGuess;
-                }
-            }
-
-            return 0.5f * (omegaLeft + omegaRight);
-
-            // g(ω) = trace( P(ω) * D * P(ω) ), with P(ω) = inverse( J1 + ω D ).
-            // The trace-min of trace(P(ω)) is where g(ω) == 0.
-            float DerivativeSignal(float omega)
-            {
-                var fusedInformation = secondInformation + informationDifference * omega;
-
-                if (!try_invert_symmetric_6x6(fusedInformation, out var fusedCovariance))
-                    return float.NaN;
-
-                var pdp = matmul(
-                    matmul(fusedCovariance, informationDifference),
-                    fusedCovariance
-                );
-
-                return trace(pdp);
-            }
-
-            static bool try_invert_symmetric_6x6(float6x6 input, out float6x6 output)
-            {
-                output = safe_inverse(in input, 1e-8f);
-                return isfinite(output);
-            }
+            // Clamp for numerical safety.
+            return clamp(omega, 0f, 1f);
         }
         #endregion
 
@@ -739,20 +650,73 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
         #endregion
 
-        public static float6x6 safe_inverse(in float6x6 cov, float relEps)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float6x6 safe_inverse(in float6x6 cov)
         {
             var sym = symmetrize(cov);
-            var s = frobenius_norm(sym);
 
-            var jitter = relEps * s;
-            sym.c0 += new float6(jitter);
-            sym.c1 += new float6(jitter);
-            sym.c2 += new float6(jitter);
-            sym.c3 += new float6(jitter);
-            sym.c4 += new float6(jitter);
-            sym.c5 += new float6(jitter);
+            // Add some jitter to diagonal elements
+            const float eps = 1e-6f;
+            sym.c0.x += eps * max(abs(sym.c0.x), eps);
+            sym.c1.y += eps * max(abs(sym.c0.y), eps);
+            sym.c2.z += eps * max(abs(sym.c0.z), eps);
+            sym.c3.w += eps * max(abs(sym.c0.w), eps);
+            sym.c4.u += eps * max(abs(sym.c0.u), eps);
+            sym.c5.v += eps * max(abs(sym.c0.v), eps);
 
             return schur_inverse(sym);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static float6x6 schur_inverse(float6x6 a)
+        {
+            // Split a into 3x3 blocks:
+            //   a = [ a11 a12 ]
+            //       [ a21 a22 ]
+            // and invert via the Schur complement, so only 3x3 inverses are needed.
+            // Requires a11 to be invertible, which holds for positive-definite
+            // matrices (e.g. innovation covariances S = H·P·Hᵀ + R with
+            // positive-definite R).
+            var a11 = new float3x3(
+                a.c0.xyz,
+                a.c1.xyz,
+                a.c2.xyz
+            );
+            var a12 = new float3x3(
+                a.c3.xyz,
+                a.c4.xyz,
+                a.c5.xyz
+            );
+            var a21 = new float3x3(
+                a.c0.wuv,
+                a.c1.wuv,
+                a.c2.wuv
+            );
+            var a22 = new float3x3(
+                a.c3.wuv,
+                a.c4.wuv,
+                a.c5.wuv
+            );
+
+            var a11inv = inverse(a11);
+
+            var s = a22 - mul(a21, mul(a11inv, a12));
+            var sinv = inverse(s);
+            var t = mul(mul(a11inv, a12), sinv);
+
+            var top_left = a11inv + mul(t, mul(a21, a11inv));
+            var top_right = -t;
+            var bottom_left = -mul(sinv, mul(a21, a11inv));
+            var bottom_right = sinv;
+
+            return from_cols(
+                new float6(top_left.c0.xyz, bottom_left.c0.xyz),
+                new float6(top_left.c1.xyz, bottom_left.c1.xyz),
+                new float6(top_left.c2.xyz, bottom_left.c2.xyz),
+                new float6(top_right.c0.xyz, bottom_right.c0.xyz),
+                new float6(top_right.c1.xyz, bottom_right.c1.xyz),
+                new float6(top_right.c2.xyz, bottom_right.c2.xyz)
+            );
         }
 
         /// <summary>

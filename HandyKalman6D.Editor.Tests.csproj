@@ -65,23 +65,30 @@
     <Analyzer Include="D:\Unity\6000.6.0f1\Editor\Data\BCLExtensions\TargetingPacks\netstandard2.1\analyzers\dotnet\roslyn4.0\cs\System.Text.Json.SourceGeneration.dll" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Float6x4Tests.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\KalmanCoreTests.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\MatrixFuncsTests.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Float1x3Tests.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Float6x1Tests.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Float6x6Tests.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\KalmanState6DTests.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Float3x1Tests.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\SpecialMatrixHTests.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Float4x6Tests.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Float6Tests.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Float6x3Tests.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Float3x6Tests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\TraceTests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Float6x6Tests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Float1x6Tests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\MakeDiagTests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\NormTests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\MatmulTests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Float4x1Tests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Kalman\KalmanCoreTests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\SpecialMatrixHTests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Kalman\KalmanState6DTests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\CSumTests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\SymmetrizeTests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Float6x1Tests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Float6x3Tests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\TransposeTests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Float6x4Tests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Float3x1Tests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Float1x3Tests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Vectors\Float6Tests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\MatrixTestHelpers.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Float1x6Tests.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Float4x1Tests.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\EditorExampleTest.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Float3x6Tests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Float4x6Tests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\InverseTests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\IsFiniteTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Packages\me.martindevans.handykalman6d\Tests\Editor\HandyKalman6D.Editor.Tests.asmdef" />
@@ -1288,10 +1295,6 @@
     <ProjectReference Include="HandyKalman6D.csproj">
       <Project>{F09996AF-000E-FCCB-28F3-4B08E057AA3F}</Project>
       <Name>HandyKalman6D</Name>
-    </ProjectReference>
-    <ProjectReference Include="HandyKalman6D.Editor.csproj">
-      <Project>{6A21652E-0FE4-1D41-003B-FD543F96A54D}</Project>
-      <Name>HandyKalman6D.Editor</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

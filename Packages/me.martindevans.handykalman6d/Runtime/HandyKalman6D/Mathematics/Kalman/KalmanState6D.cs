@@ -7,8 +7,6 @@ namespace HandyKalman6D.Mathematics.Kalman
 {
     public struct KalmanState6D
     {
-        private const float relEps = 1e-8f;
-
         private float6x1 _state;
         public float6x1 State => _state;
 
@@ -36,7 +34,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         {
             _state = state;
             _covariance = covariance;
-            _inverseCovariance = new(schur_inverse(covariance.Value));
+            _inverseCovariance = new(safe_inverse(covariance.Value));
         }
 
         /// <summary>
@@ -175,21 +173,24 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// share some unaccounted for common information.
         /// </summary>
         /// <param name="other"></param>
-        public void Intersect(KalmanState6D other)
+        public void Intersect(in KalmanState6D other)
         {
             switch (HasInformation, other.HasInformation)
             {
                 // Both have information, merge
                 case (true, true):
                 {
-                    var omega = choose_omega_info(InverseCovariance, other.InverseCovariance) ?? 0.5f;
+                    // Choose blending value, exit if it fails
+                    var omega = choose_omega(InverseCovariance, other.InverseCovariance);
+                    if (!omega.HasValue)
+                        break;
 
                     var (state, covariance, invCov) = intersect_info(
                         _state,
                         InverseCovariance,
                         other.State,
                         other.InverseCovariance,
-                        omega
+                        omega.Value
                     );
 
                     SetState(state, covariance, invCov);
@@ -228,7 +229,7 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             _state = state;
             _covariance = covariance;
-            _inverseCovariance = inverseCovariance ?? new(safe_inverse(covariance.Value, relEps));
+            _inverseCovariance = inverseCovariance ?? new(safe_inverse(covariance.Value));
             return true;
         }
     }
