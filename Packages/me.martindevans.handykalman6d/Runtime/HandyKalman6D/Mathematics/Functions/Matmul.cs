@@ -1,12 +1,14 @@
 ﻿using HandyKalman6D.Mathematics.Matrices;
 using HandyKalman6D.Mathematics.Vectors;
 using System.Runtime.CompilerServices;
+using Unity.Burst;
 using Unity.Mathematics;
 
 using static Unity.Mathematics.math;
 
 namespace HandyKalman6D.Mathematics
 {
+    [BurstCompile]
     public static partial class Mathematics
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -340,58 +342,50 @@ namespace HandyKalman6D.Mathematics
             );
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x6 matmul(in double6x4 a, in double4x6 b)
         {
-            return from_cols(
-                new double6(
-                    a.c0.x * b.c0.x + a.c1.x * b.c0.y + a.c2.x * b.c0.z + a.c3.x * b.c0.w,
-                    a.c0.y * b.c0.x + a.c1.y * b.c0.y + a.c2.y * b.c0.z + a.c3.y * b.c0.w,
-                    a.c0.z * b.c0.x + a.c1.z * b.c0.y + a.c2.z * b.c0.z + a.c3.z * b.c0.w,
-                    a.c0.w * b.c0.x + a.c1.w * b.c0.y + a.c2.w * b.c0.z + a.c3.w * b.c0.w,
-                    a.c0.u * b.c0.x + a.c1.u * b.c0.y + a.c2.u * b.c0.z + a.c3.u * b.c0.w,
-                    a.c0.v * b.c0.x + a.c1.v * b.c0.y + a.c2.v * b.c0.z + a.c3.v * b.c0.w
-                ),
-                new double6(
-                    a.c0.x * b.c1.x + a.c1.x * b.c1.y + a.c2.x * b.c1.z + a.c3.x * b.c1.w,
-                    a.c0.y * b.c1.x + a.c1.y * b.c1.y + a.c2.y * b.c1.z + a.c3.y * b.c1.w,
-                    a.c0.z * b.c1.x + a.c1.z * b.c1.y + a.c2.z * b.c1.z + a.c3.z * b.c1.w,
-                    a.c0.w * b.c1.x + a.c1.w * b.c1.y + a.c2.w * b.c1.z + a.c3.w * b.c1.w,
-                    a.c0.u * b.c1.x + a.c1.u * b.c1.y + a.c2.u * b.c1.z + a.c3.u * b.c1.w,
-                    a.c0.v * b.c1.x + a.c1.v * b.c1.y + a.c2.v * b.c1.z + a.c3.v * b.c1.w
-                ),
-                new double6(
-                    a.c0.x * b.c2.x + a.c1.x * b.c2.y + a.c2.x * b.c2.z + a.c3.x * b.c2.w,
-                    a.c0.y * b.c2.x + a.c1.y * b.c2.y + a.c2.y * b.c2.z + a.c3.y * b.c2.w,
-                    a.c0.z * b.c2.x + a.c1.z * b.c2.y + a.c2.z * b.c2.z + a.c3.z * b.c2.w,
-                    a.c0.w * b.c2.x + a.c1.w * b.c2.y + a.c2.w * b.c2.z + a.c3.w * b.c2.w,
-                    a.c0.u * b.c2.x + a.c1.u * b.c2.y + a.c2.u * b.c2.z + a.c3.u * b.c2.w,
-                    a.c0.v * b.c2.x + a.c1.v * b.c2.y + a.c2.v * b.c2.z + a.c3.v * b.c2.w
-                ),
-                new double6(
-                    a.c0.x * b.c3.x + a.c1.x * b.c3.y + a.c2.x * b.c3.z + a.c3.x * b.c3.w,
-                    a.c0.y * b.c3.x + a.c1.y * b.c3.y + a.c2.y * b.c3.z + a.c3.y * b.c3.w,
-                    a.c0.z * b.c3.x + a.c1.z * b.c3.y + a.c2.z * b.c3.z + a.c3.z * b.c3.w,
-                    a.c0.w * b.c3.x + a.c1.w * b.c3.y + a.c2.w * b.c3.z + a.c3.w * b.c3.w,
-                    a.c0.u * b.c3.x + a.c1.u * b.c3.y + a.c2.u * b.c3.z + a.c3.u * b.c3.w,
-                    a.c0.v * b.c3.x + a.c1.v * b.c3.y + a.c2.v * b.c3.z + a.c3.v * b.c3.w
-                ),
-                new double6(
-                    a.c0.x * b.c4.x + a.c1.x * b.c4.y + a.c2.x * b.c4.z + a.c3.x * b.c4.w,
-                    a.c0.y * b.c4.x + a.c1.y * b.c4.y + a.c2.y * b.c4.z + a.c3.y * b.c4.w,
-                    a.c0.z * b.c4.x + a.c1.z * b.c4.y + a.c2.z * b.c4.z + a.c3.z * b.c4.w,
-                    a.c0.w * b.c4.x + a.c1.w * b.c4.y + a.c2.w * b.c4.z + a.c3.w * b.c4.w,
-                    a.c0.u * b.c4.x + a.c1.u * b.c4.y + a.c2.u * b.c4.z + a.c3.u * b.c4.w,
-                    a.c0.v * b.c4.x + a.c1.v * b.c4.y + a.c2.v * b.c4.z + a.c3.v * b.c4.w
-                ),
-                new double6(
-                    a.c0.x * b.c5.x + a.c1.x * b.c5.y + a.c2.x * b.c5.z + a.c3.x * b.c5.w,
-                    a.c0.y * b.c5.x + a.c1.y * b.c5.y + a.c2.y * b.c5.z + a.c3.y * b.c5.w,
-                    a.c0.z * b.c5.x + a.c1.z * b.c5.y + a.c2.z * b.c5.z + a.c3.z * b.c5.w,
-                    a.c0.w * b.c5.x + a.c1.w * b.c5.y + a.c2.w * b.c5.z + a.c3.w * b.c5.w,
-                    a.c0.u * b.c5.x + a.c1.u * b.c5.y + a.c2.u * b.c5.z + a.c3.u * b.c5.w,
-                    a.c0.v * b.c5.x + a.c1.v * b.c5.y + a.c2.v * b.c5.z + a.c3.v * b.c5.w
-                )
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double6x4 a, in double4x6 b, out double6x6 c)
+        {
+            var ac0_bc0x = a.c0 * b.c0.x;
+            var ac0_bc1x = a.c0 * b.c1.x;
+            var ac0_bc2x = a.c0 * b.c2.x;
+            var ac0_bc3x = a.c0 * b.c3.x;
+            var ac0_bc4x = a.c0 * b.c4.x;
+            var ac0_bc5x = a.c0 * b.c5.x;
+
+            var ac1_bc0y = a.c1 * b.c0.y;
+            var ac1_bc1y = a.c1 * b.c1.y;
+            var ac1_bc2y = a.c1 * b.c2.y;
+            var ac1_bc3y = a.c1 * b.c3.y;
+            var ac1_bc4y = a.c1 * b.c4.y;
+            var ac1_bc5y = a.c1 * b.c5.y;
+
+            var ac2_bc0z = a.c2 * b.c0.z;
+            var ac2_bc1z = a.c2 * b.c1.z;
+            var ac2_bc2z = a.c2 * b.c2.z;
+            var ac2_bc3z = a.c2 * b.c3.z;
+            var ac2_bc4z = a.c2 * b.c4.z;
+            var ac2_bc5z = a.c2 * b.c5.z;
+
+            var ac3_bc0w = a.c3 * b.c0.w;
+            var ac3_bc1w = a.c3 * b.c1.w;
+            var ac3_bc2w = a.c3 * b.c2.w;
+            var ac3_bc3w = a.c3 * b.c3.w;
+            var ac3_bc4w = a.c3 * b.c4.w;
+            var ac3_bc5w = a.c3 * b.c5.w;
+
+            c = from_cols(
+                ac0_bc0x + ac1_bc0y + ac2_bc0z + ac3_bc0w,
+                ac0_bc1x + ac1_bc1y + ac2_bc1z + ac3_bc1w,
+                ac0_bc2x + ac1_bc2y + ac2_bc2z + ac3_bc2w,
+                ac0_bc3x + ac1_bc3y + ac2_bc3z + ac3_bc3w,
+                ac0_bc4x + ac1_bc4y + ac2_bc4z + ac3_bc4w,
+                ac0_bc5x + ac1_bc5y + ac2_bc5z + ac3_bc5w
             );
         }
 
@@ -408,3 +402,4 @@ namespace HandyKalman6D.Mathematics
         }
     }
 }
+

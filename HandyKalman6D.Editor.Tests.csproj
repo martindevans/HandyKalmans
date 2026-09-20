@@ -87,8 +87,8 @@
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Double3x6Tests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Double4x1Tests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\InverseTests.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Double6x3Tests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\IsFiniteTests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Double6x3Tests.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Packages\me.martindevans.handykalman6d\Tests\Editor\HandyKalman6D.Editor.Tests.asmdef" />
