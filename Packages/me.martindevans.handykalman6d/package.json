@@ -1,0 +1,17 @@
+{
+	"name": "me.martindevans.handykalman6d",
+	"displayName":"HandyKalman6D",
+	"version": "0.1.0",
+	"unity": "6000.6",
+	"unityRelease": "0f1",
+	"description": "Handy 6D Kalmans",
+	"dependencies": {
+		"com.unity.test-framework": "1.6.0"
+	},
+	"author": {
+		"name": "Martin Evans",
+		"url": "http://www.example.com",
+		"email": "martindevans@gmail.com"
+	},
+	"hideInEditor": false
+}

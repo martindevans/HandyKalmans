@@ -1,0 +1,39 @@
+﻿using HandyKalman6D.Mathematics.Matrices;
+using HandyKalman6D.Mathematics.Vectors;
+using Unity.Mathematics;
+
+namespace HandyKalman6D.Mathematics
+{
+    public static partial class Mathematics
+    {
+        public static bool isfinite(float6 v)
+        {
+            return math.all(
+                math.isfinite(v.xyz) & math.isfinite(v.wuv)
+            );
+        }
+
+        public static bool isfinite(float3x3 m)
+        {
+            return math.all(
+                math.isfinite(m.c0) & math.isfinite(m.c1) & math.isfinite(m.c2)
+            );
+        }
+
+        public static bool isfinite(float1x6 m)
+        {
+            return isfinite(m.r0);
+        }
+
+        public static bool isfinite(float6x1 v)
+        {
+            return isfinite(v.c0);
+        }
+
+        public static bool isfinite(float6x6 m)
+        {
+            return isfinite(m.c0) & isfinite(m.c1) & isfinite(m.c2)
+                 & isfinite(m.c3) & isfinite(m.c4) & isfinite(m.c5);
+        }
+    }
+}
