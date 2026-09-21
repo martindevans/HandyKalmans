@@ -14,7 +14,14 @@ namespace HandyKalman6D.Mathematics
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x1 matmul(in double6x6 a, in double6x1 b)
         {
-            return double6x1.from_cols(
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double6x6 a, in double6x1 b, out double6x1 c)
+        {
+            c = double6x1.from_cols(
                 a.c0 * b.c0.x
               + a.c1 * b.c0.y
               + a.c2 * b.c0.z
@@ -24,10 +31,18 @@ namespace HandyKalman6D.Mathematics
             );
         }
 
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x6 matmul(in double6x6 a, in double6x6 b)
         {
-            return from_cols(
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double6x6 a, in double6x6 b, out double6x6 c)
+        {
+            c = from_cols(
                 a.c0 * b.c0.x + a.c1 * b.c0.y + a.c2 * b.c0.z + a.c3 * b.c0.w + a.c4 * b.c0.u + a.c5 * b.c0.v,
                 a.c0 * b.c1.x + a.c1 * b.c1.y + a.c2 * b.c1.z + a.c3 * b.c1.w + a.c4 * b.c1.u + a.c5 * b.c1.v,
                 a.c0 * b.c2.x + a.c1 * b.c2.y + a.c2 * b.c2.z + a.c3 * b.c2.w + a.c4 * b.c2.u + a.c5 * b.c2.v,
@@ -37,15 +52,24 @@ namespace HandyKalman6D.Mathematics
             );
         }
 
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double3x1 matmul(in double3x6 a, in double6x1 b)
         {
-            return new double3x1(new double3(
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double3x6 a, in double6x1 b, out double3x1 c)
+        {
+            c = new double3x1(new double3(
                 a.c0.x * b.c0.x + a.c1.x * b.c0.y + a.c2.x * b.c0.z + a.c3.x * b.c0.w + a.c4.x * b.c0.u + a.c5.x * b.c0.v,
                 a.c0.y * b.c0.x + a.c1.y * b.c0.y + a.c2.y * b.c0.z + a.c3.y * b.c0.w + a.c4.y * b.c0.u + a.c5.y * b.c0.v,
                 a.c0.z * b.c0.x + a.c1.z * b.c0.y + a.c2.z * b.c0.z + a.c3.z * b.c0.w + a.c4.z * b.c0.u + a.c5.z * b.c0.v
             ));
         }
+
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double3x1 matmul(in SpecialMatrixH a, in double6x1 b)
@@ -94,10 +118,18 @@ namespace HandyKalman6D.Mathematics
             return from_cols(a.c0, a.c1, a.c2, default, default, default);
         }
 
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double3x6 matmul(in double3x6 a, in double6x6 b)
         {
-            return double3x6.from_cols(
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double3x6 a, in double6x6 b, out double3x6 c)
+        {
+            c = double3x6.from_cols(
                 a.c0 * b.c0.x + a.c1 * b.c0.y + a.c2 * b.c0.z + a.c3 * b.c0.w + a.c4 * b.c0.u + a.c5 * b.c0.v,
                 a.c0 * b.c1.x + a.c1 * b.c1.y + a.c2 * b.c1.z + a.c3 * b.c1.w + a.c4 * b.c1.u + a.c5 * b.c1.v,
                 a.c0 * b.c2.x + a.c1 * b.c2.y + a.c2 * b.c2.z + a.c3 * b.c2.w + a.c4 * b.c2.u + a.c5 * b.c2.v,
@@ -107,30 +139,54 @@ namespace HandyKalman6D.Mathematics
             );
         }
 
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double3x3 matmul(in double3x6 a, in double6x3 b)
         {
-            return new double3x3(
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double3x6 a, in double6x3 b, out double3x3 c)
+        {
+            c = new double3x3(
                 a.c0 * b.c0.x + a.c1 * b.c0.y + a.c2 * b.c0.z + a.c3 * b.c0.w + a.c4 * b.c0.u + a.c5 * b.c0.v,
                 a.c0 * b.c1.x + a.c1 * b.c1.y + a.c2 * b.c1.z + a.c3 * b.c1.w + a.c4 * b.c1.u + a.c5 * b.c1.v,
                 a.c0 * b.c2.x + a.c1 * b.c2.y + a.c2 * b.c2.z + a.c3 * b.c2.w + a.c4 * b.c2.u + a.c5 * b.c2.v
             );
         }
+
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x3 matmul(in double6x6 a, in double6x3 b)
         {
-            return double6x3.from_cols(
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double6x6 a, in double6x3 b, out double6x3 c)
+        {
+            c = double6x3.from_cols(
                 a.c0 * b.c0.x + a.c1 * b.c0.y + a.c2 * b.c0.z + a.c3 * b.c0.w + a.c4 * b.c0.u + a.c5 * b.c0.v,
                 a.c0 * b.c1.x + a.c1 * b.c1.y + a.c2 * b.c1.z + a.c3 * b.c1.w + a.c4 * b.c1.u + a.c5 * b.c1.v,
                 a.c0 * b.c2.x + a.c1 * b.c2.y + a.c2 * b.c2.z + a.c3 * b.c2.w + a.c4 * b.c2.u + a.c5 * b.c2.v
             );
         }
 
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x6 matmul(in double6x3 a, in double3x6 b)
         {
-            return from_cols(
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double6x3 a, in double3x6 b, out double6x6 c)
+        {
+            c = from_cols(
                 a.c0 * b.c0.x + a.c1 * b.c0.y + a.c2 * b.c0.z,
                 a.c0 * b.c1.x + a.c1 * b.c1.y + a.c2 * b.c1.z,
                 a.c0 * b.c2.x + a.c1 * b.c2.y + a.c2 * b.c2.z,
@@ -140,10 +196,18 @@ namespace HandyKalman6D.Mathematics
             );
         }
 
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x1 matmul(in double6x3 a, in double3x1 b)
         {
-            return double6x1.from_cols(new double6(
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double6x3 a, in double3x1 b, out double6x1 c)
+        {
+            c = double6x1.from_cols(new double6(
                 a.c0.x * b.c0.x + a.c1.x * b.c0.y + a.c2.x * b.c0.z,
                 a.c0.y * b.c0.x + a.c1.y * b.c0.y + a.c2.y * b.c0.z,
                 a.c0.z * b.c0.x + a.c1.z * b.c0.y + a.c2.z * b.c0.z,
@@ -153,38 +217,58 @@ namespace HandyKalman6D.Mathematics
             ));
         }
 
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x3 matmul(in double6x3 a, in double3x3 b)
         {
-            return double6x3.from_cols(
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double6x3 a, in double3x3 b, out double6x3 c)
+        {
+            c = double6x3.from_cols(
                 a.c0 * b.c0.x + a.c1 * b.c0.y + a.c2 * b.c0.z,
                 a.c0 * b.c1.x + a.c1 * b.c1.y + a.c2 * b.c1.z,
                 a.c0 * b.c2.x + a.c1 * b.c2.y + a.c2 * b.c2.z
             );
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
         public static double matmul(in double1x6 a, in double6x1 b)
         {
-            return a.r0.x * b.c0.x
-                 + a.r0.y * b.c0.y
-                 + a.r0.z * b.c0.z
-                 + a.r0.w * b.c0.w
-                 + a.r0.u * b.c0.u
-                 + a.r0.v * b.c0.v;
+            return csum(a.r0 * b.c0);
         }
+
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double1x6 matmul(in double1x6 a, in double6x6 b)
         {
-            // (a·b)ᵀ = bᵀ·aᵀ, reusing the existing 6x6/6x1 paths.
-            return transpose(matmul(transpose(b), double6x1.from_cols(a.r0)));
+            matmul(in a, in b, out var c);
+            return c;
         }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double1x6 a, in double6x6 b, out double1x6 c)
+        {
+            // (a·b)ᵀ = bᵀ·aᵀ, reusing the existing 6x6/6x1 paths.
+            c = transpose(matmul(transpose(b), double6x1.from_cols(a.r0)));
+        }
+
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x6 matmul(in double6x1 a, in double1x6 b)
         {
-            return from_cols(
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double6x1 a, in double1x6 b, out double6x6 c)
+        {
+            c = from_cols(
                 a.c0 * b.r0.x,
                 a.c0 * b.r0.y,
                 a.c0 * b.r0.z,
@@ -194,10 +278,18 @@ namespace HandyKalman6D.Mathematics
             );
         }
 
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double4x1 matmul(in double4x6 a, in double6x1 b)
         {
-            return double4x1.from_cols(new double4(
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double4x6 a, in double6x1 b, out double4x1 c)
+        {
+            c = double4x1.from_cols(new double4(
                 a.c0.x * b.c0.x + a.c1.x * b.c0.y + a.c2.x * b.c0.z + a.c3.x * b.c0.w + a.c4.x * b.c0.u + a.c5.x * b.c0.v,
                 a.c0.y * b.c0.x + a.c1.y * b.c0.y + a.c2.y * b.c0.z + a.c3.y * b.c0.w + a.c4.y * b.c0.u + a.c5.y * b.c0.v,
                 a.c0.z * b.c0.x + a.c1.z * b.c0.y + a.c2.z * b.c0.z + a.c3.z * b.c0.w + a.c4.z * b.c0.u + a.c5.z * b.c0.v,
@@ -205,10 +297,18 @@ namespace HandyKalman6D.Mathematics
             ));
         }
 
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double4x6 matmul(in double4x6 a, in double6x6 b)
         {
-            return double4x6.from_cols(
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double4x6 a, in double6x6 b, out double4x6 c)
+        {
+            c = double4x6.from_cols(
                 new double4(
                     a.c0.x * b.c0.x + a.c1.x * b.c0.y + a.c2.x * b.c0.z + a.c3.x * b.c0.w + a.c4.x * b.c0.u + a.c5.x * b.c0.v,
                     a.c0.y * b.c0.x + a.c1.y * b.c0.y + a.c2.y * b.c0.z + a.c3.y * b.c0.w + a.c4.y * b.c0.u + a.c5.y * b.c0.v,
@@ -248,10 +348,18 @@ namespace HandyKalman6D.Mathematics
             );
         }
 
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double4x4 matmul(in double4x6 a, in double6x4 b)
         {
-            return new double4x4(
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double4x6 a, in double6x4 b, out double4x4 c)
+        {
+            c = new double4x4(
                 new double4(
                     a.c0.x * b.c0.x + a.c1.x * b.c0.y + a.c2.x * b.c0.z + a.c3.x * b.c0.w + a.c4.x * b.c0.u + a.c5.x * b.c0.v,
                     a.c0.y * b.c0.x + a.c1.y * b.c0.y + a.c2.y * b.c0.z + a.c3.y * b.c0.w + a.c4.y * b.c0.u + a.c5.y * b.c0.v,
@@ -279,10 +387,18 @@ namespace HandyKalman6D.Mathematics
             );
         }
 
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x4 matmul(in double6x6 a, in double6x4 b)
         {
-            return from_cols(
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double6x6 a, in double6x4 b, out double6x4 c)
+        {
+            c = from_cols(
                 new double6(
                     a.c0.x * b.c0.x + a.c1.x * b.c0.y + a.c2.x * b.c0.z + a.c3.x * b.c0.w + a.c4.x * b.c0.u + a.c5.x * b.c0.v,
                     a.c0.y * b.c0.x + a.c1.y * b.c0.y + a.c2.y * b.c0.z + a.c3.y * b.c0.w + a.c4.y * b.c0.u + a.c5.y * b.c0.v,
@@ -318,23 +434,39 @@ namespace HandyKalman6D.Mathematics
             );
         }
 
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x1 matmul(in double6x4 a, in double4x1 b)
         {
-            return double6x1.from_cols(new double6(
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double6x4 a, in double4x1 b, out double6x1 c)
+        {
+            c = double6x1.from_rows(
                 a.c0.x * b.c0.x + a.c1.x * b.c0.y + a.c2.x * b.c0.z + a.c3.x * b.c0.w,
                 a.c0.y * b.c0.x + a.c1.y * b.c0.y + a.c2.y * b.c0.z + a.c3.y * b.c0.w,
                 a.c0.z * b.c0.x + a.c1.z * b.c0.y + a.c2.z * b.c0.z + a.c3.z * b.c0.w,
                 a.c0.w * b.c0.x + a.c1.w * b.c0.y + a.c2.w * b.c0.z + a.c3.w * b.c0.w,
                 a.c0.u * b.c0.x + a.c1.u * b.c0.y + a.c2.u * b.c0.z + a.c3.u * b.c0.w,
                 a.c0.v * b.c0.x + a.c1.v * b.c0.y + a.c2.v * b.c0.z + a.c3.v * b.c0.w
-            ));
+            );
         }
+
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x4 matmul(in double6x4 a, in double4x4 b)
         {
-            return double6x4.from_cols(
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]
+        public static void matmul(in double6x4 a, in double4x4 b, out double6x4 c)
+        {
+            c = double6x4.from_cols(
                 a.c0 * b.c0.x + a.c1 * b.c0.y + a.c2 * b.c0.z + a.c3 * b.c0.w,
                 a.c0 * b.c1.x + a.c1 * b.c1.y + a.c2 * b.c1.z + a.c3 * b.c1.w,
                 a.c0 * b.c2.x + a.c1 * b.c2.y + a.c2 * b.c2.z + a.c3 * b.c2.w,
@@ -342,6 +474,8 @@ namespace HandyKalman6D.Mathematics
             );
         }
 
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x6 matmul(in double6x4 a, in double4x6 b)
         {
             matmul(in a, in b, out var c);
@@ -388,6 +522,7 @@ namespace HandyKalman6D.Mathematics
                 ac0_bc5x + ac1_bc5y + ac2_bc5z + ac3_bc5w
             );
         }
+
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double3x1 matmul(in double3x3 a, in double3x1 b)

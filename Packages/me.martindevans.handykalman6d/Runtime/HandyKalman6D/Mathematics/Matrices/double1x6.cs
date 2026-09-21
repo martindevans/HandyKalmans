@@ -3,6 +3,9 @@ using HandyKalman6D.Mathematics.Vectors;
 
 namespace HandyKalman6D.Mathematics.Matrices
 {
+    /// <summary>
+    /// Matrix: 6 cols, 1 row
+    /// </summary>
     public struct double1x6
         : IEquatable<double1x6>
     {

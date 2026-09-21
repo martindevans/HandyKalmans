@@ -4,6 +4,9 @@ using Unity.Mathematics;
 
 namespace HandyKalman6D.Mathematics.Matrices
 {
+    /// <summary>
+    /// Matrix: 3 cols, 6 rows
+    /// </summary>
     public struct double6x3
         : IEquatable<double6x3>
     {
