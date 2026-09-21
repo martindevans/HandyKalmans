@@ -99,6 +99,14 @@ namespace HandyKalman6D.Mathematics.Vectors
             );
         }
 
+        public static double6 operator /(in double6 a, double b)
+        {
+            return new double6(
+                a.xyz / b,
+                a.wuv / b
+            );
+        }
+
         public override string ToString()
         {
             return $"double6({x}f, {y}f, {z}f, {w}f, {u}f, {v}f)";
@@ -107,7 +115,7 @@ namespace HandyKalman6D.Mathematics.Vectors
         /// <summary>
         ///   <para>True if all six components are finite (not NaN or ±∞).</para>
         /// </summary>
-        public bool IsFinite()
+        public readonly bool IsFinite()
         {
             return math.all(math.isfinite(xyz) & math.isfinite(wuv));
         }

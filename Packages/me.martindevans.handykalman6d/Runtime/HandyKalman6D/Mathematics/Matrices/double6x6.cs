@@ -81,20 +81,6 @@ namespace HandyKalman6D.Mathematics.Matrices
             c5 = new double6(m05, m15, m25, m35, m45, m55);
         }
 
-        public ref double6 Column(int index)
-        {
-            if ((uint)index >= 6U)
-                throw new ArgumentException("index must be between[0...5]");
-
-            unsafe
-            {
-                fixed (double6x6* double6x6Ptr = &this)
-                {
-                    return ref ((double6*)double6x6Ptr)[index];
-                }
-            }
-        }
-
         /// <summary>
         ///   <para>Creates a double6x6 from 6 column vectors.</para>
         /// </summary>
@@ -169,7 +155,7 @@ namespace HandyKalman6D.Mathematics.Matrices
         /// <summary>
         ///   <para>True if all 36 elements are finite (not NaN or ±∞).</para>
         /// </summary>
-        public bool IsFinite()
+        public readonly bool IsFinite()
         {
             return c0.IsFinite()
                 && c1.IsFinite()
