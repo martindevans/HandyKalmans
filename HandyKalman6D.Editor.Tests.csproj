@@ -85,6 +85,7 @@
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Vectors\Float6Tests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\MatrixTestHelpers.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Double6x1Tests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Kalman\SigmaPointsTests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Double3x6Tests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Double4x1Tests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\InverseTests.cs" />

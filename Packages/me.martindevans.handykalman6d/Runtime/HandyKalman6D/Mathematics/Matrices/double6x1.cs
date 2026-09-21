@@ -35,6 +35,13 @@ namespace HandyKalman6D.Mathematics.Matrices
             return a;
         }
 
+        public static double6x1 operator -(in double6x1 a)
+        {
+            return from_cols(
+                -a.c0
+            );
+        }
+
         public static double6x1 operator +(double6x1 a, double6x1 b)
         {
             return from_cols(a.c0 + b.c0);
@@ -43,6 +50,16 @@ namespace HandyKalman6D.Mathematics.Matrices
         public static double6x1 operator -(double6x1 a, double6x1 b)
         {
             return from_cols(a.c0 - b.c0);
+        }
+
+        public static double6x1 operator *(double6x1 a, double b)
+        {
+            return from_cols(a.c0 * b);
+        }
+
+        public static double6x1 operator *(double a, double6x1 b)
+        {
+            return from_cols(a * b.c0);
         }
 
         public override string ToString()

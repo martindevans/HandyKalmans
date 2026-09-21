@@ -57,6 +57,14 @@ namespace HandyKalman6D.Mathematics.Vectors
             v = wuv.z;
         }
 
+        public static double6 operator -(in double6 a)
+        {
+            return new double6(
+                -a.xyz,
+                -a.wuv
+            );
+        }
+
         public static double6 operator +(in double6 a, in double6 b)
         {
             return new double6(
@@ -123,14 +131,11 @@ namespace HandyKalman6D.Mathematics.Vectors
         #region equality
         public bool Equals(double6 other)
         {
-            var xyz1 = new double3(x, y, z);
-            var wuv1 = new double3(w, u, v);
+            var xyzeq = xyz == other.xyz;
+            var wuveq = wuv == other.wuv;
 
-            var xyz2 = new double3(other.x, other.y, other.z);
-            var wuv2 = new double3(other.w, other.u, other.v);
-
-            return xyz1.Equals(xyz2)
-                && wuv1.Equals(wuv2);
+            var eq = math.all(xyzeq & wuveq);
+            return eq;
         }
 
         public override bool Equals(object obj)

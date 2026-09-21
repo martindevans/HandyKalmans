@@ -35,6 +35,11 @@ namespace Tests.Editor.Mathematics
             );
         }
 
+        public static void CloseToVec(double6x1 expected, double6x1 actual, double tolerance = 1e-4f)
+        {
+            CloseToVec(expected.c0, actual.c0, "CloseToVec", tolerance);
+        }
+
         public static void CloseToVec(double6x1 expected, double6x1 actual, string what, double tolerance = 1e-4f)
         {
             CloseToVec(expected.c0, actual.c0, what, tolerance);
@@ -42,8 +47,8 @@ namespace Tests.Editor.Mathematics
 
         public static void CloseToVec(double6 expected, double6 actual, string what, double tolerance = 1e-4f)
         {
-            var xyz = math.all(math.abs(expected.xyz - actual.xyz) < tolerance);
-            var wuv = math.all(math.abs(expected.wuv - actual.wuv) < tolerance);
+            var xyz = math.all(math.abs(expected.xyz - actual.xyz) <= tolerance);
+            var wuv = math.all(math.abs(expected.wuv - actual.wuv) <= tolerance);
 
             Assert.True(xyz & wuv, $"{what}: expected {expected}, got {actual}");
         }
@@ -51,11 +56,16 @@ namespace Tests.Editor.Mathematics
         public static void CloseToMatrix(double3x3 expected, double3x3 actual, string what)
         {
             Assert.True(
-                math.all(math.abs(expected.c0 - actual.c0) < 1e-4f)
-             && math.all(math.abs(expected.c1 - actual.c1) < 1e-4f)
-             && math.all(math.abs(expected.c2 - actual.c2) < 1e-4f),
+                math.all(math.abs(expected.c0 - actual.c0) <= 1e-4f)
+             && math.all(math.abs(expected.c1 - actual.c1) <= 1e-4f)
+             && math.all(math.abs(expected.c2 - actual.c2) <= 1e-4f),
                 $"{what}: expected {expected}, got {actual}"
             );
+        }
+
+        public static void CloseToMatrix(double6x6 expected, double6x6 actual, double tolerance = 1e-4f)
+        {
+            CloseToMatrix(expected, actual, "CloseToMatrix", tolerance);
         }
 
         public static void CloseToMatrix(double6x6 expected, double6x6 actual, string what, double tolerance = 1e-4f)
@@ -71,7 +81,7 @@ namespace Tests.Editor.Mathematics
         public static void CloseTo(double expected, double actual, string what, double tolerance = 1e-4f)
         {
             Assert.True(
-                math.abs(actual - expected) < tolerance,
+                math.abs(actual - expected) <= tolerance,
                 $"{what}: expected {expected}, got {actual}"
             );
         }

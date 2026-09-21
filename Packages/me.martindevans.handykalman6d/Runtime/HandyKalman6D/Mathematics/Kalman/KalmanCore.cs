@@ -1,7 +1,7 @@
-using System;
-using System.Runtime.CompilerServices;
 using HandyKalman6D.Mathematics.Matrices;
 using HandyKalman6D.Mathematics.Vectors;
+using System;
+using System.Runtime.CompilerServices;
 using Unity.Mathematics;
 using static HandyKalman6D.Mathematics.Mathematics;
 using static Unity.Mathematics.math;
@@ -648,6 +648,95 @@ namespace HandyKalman6D.Mathematics.Kalman
                 sigma_p.z * sigma_p.z
             );
         }
+        #endregion
+
+        #region sigma points
+
+        /// <summary>
+        ///   <para>Builds the 2n+1 sigma points and their weights for the UKF.</para>
+        ///   <para>
+        ///     The sigma points are a deterministic sample set capturing the state
+        ///     distribution: the mean itself, plus one ± pair per state dimension,
+        ///     offset by the columns of the scaled Cholesky factor of P. Propagating
+        ///     them through the (possibly nonlinear) model and re-combining with
+        ///     these weights is how the UKF predicts state and covariance without
+        ///     linearization.
+        ///     <code>
+        ///       λ       = α²(n + κ) − n
+        ///       sqrt_P  = chol((n + λ)·P)   lower triangular, sqrt_P·sqrt_Pᵀ = (n + λ)·P
+        ///       χ₀      = x
+        ///       χ₂ᵢ₊₁   = x + sqrt_P[:, i]
+        ///       χ₂ᵢ₊₂   = x − sqrt_P[:, i]
+        ///     </code>
+        ///   </para>
+        ///   <para>
+        ///     Weights: the mean point carries λ/(n + λ) for the mean and
+        ///     λ/(n + λ) + (1 − α² + β) for the covariance (the β term injects
+        ///     extra information about the true distribution); every other point
+        ///     carries 1/(2(n + λ)) for both.
+        ///   </para>
+        /// </summary>
+        /// <param name="x">Current state column vector [x, y, z, vx, vy, vz].</param>
+        /// <param name="P">
+        ///     <para>
+        ///         Current 6x6 state covariance. Must be positive-definite: its
+        ///         Cholesky factor (scaled by n + λ) is the square root used for the
+        ///         point offsets.
+        ///     </para>
+        /// </param>
+        /// <param name="output">The 13 sigma points, mean first. Wm (mean weights) and Wc (covariance weights)</param>
+        /// <param name="alpha">Spread parameter; small values concentrate the points near the mean. Typical: 1e-3.</param>
+        /// <param name="beta">Distributional parameter; for a Gaussian, 2 is optimal.</param>
+        /// <param name="kappa">Secondary spread parameter; 0 is typical.</param>
+        /// <returns>
+        /// true if it succeeded, false if the matrix could not be decomposed with cholesky (when P is not positive-definite, so no real Cholesky square root exists).
+        /// </returns>
+        public static bool make_sigma_points(in double6x1 x, in CovarianceMatrix P, ref SigmaPointsSet output, double alpha = 1e-3, double beta = 2.0, double kappa = 0.0)
+        {
+            const int n = 6;
+            var lambda = alpha * alpha * (n + kappa) - n;
+
+            ref readonly var p = ref P.Value;
+
+            // Square root of (n + λ)·P via Cholesky (lower triangular L with
+            // L·Lᵀ = (n + λ)·P). Symmetrize first for numerical safety.
+            var scaled = symmetrize(p) * (n + lambda);
+            if (!cholesky(scaled, out var sqrtP))
+                return false;
+
+            // Columns of the Cholesky factor are the ± offsets of the point pairs.
+            Span<double6> offsets = stackalloc double6[]
+            {
+                sqrtP.c0, sqrtP.c1, sqrtP.c2,
+                sqrtP.c3, sqrtP.c4, sqrtP.c5
+            };
+
+            // Initialise directly into output struct
+            var points = output.Points;
+            var Wc = output.CovarianceWeights;
+            var Wm = output.MeanWeights;
+
+            // Point 0 is the mean itself.
+            points[0] = x;
+            Wm[0] = lambda / (n + lambda);
+            Wc[0] = Wm[0] + 1.0 - alpha * alpha + beta;
+
+            // Remaining points: x ± column i of the square root.
+            var w = 1.0 / (2.0 * (n + lambda));
+            for (var i = 0; i < n; i++)
+            {
+                points[2 * i + 1] = from_cols(x.c0 + offsets[i]);
+                points[2 * i + 2] = from_cols(x.c0 - offsets[i]);
+
+                Wm[2 * i + 1] = w;
+                Wc[2 * i + 1] = w;
+                Wm[2 * i + 2] = w;
+                Wc[2 * i + 2] = w;
+            }
+
+            return true;
+        }
+
         #endregion
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
