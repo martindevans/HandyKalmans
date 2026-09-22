@@ -69,6 +69,7 @@
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Double1x6Tests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Double1x3Tests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Double6x4Tests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\CMaxTests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\MakeDiagTests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Double6x6Tests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\NormTests.cs" />
@@ -82,6 +83,7 @@
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\CSumTests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\SymmetrizeTests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\TransposeTests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\IsZeroTests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Vectors\Float6Tests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\MatrixTestHelpers.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Double6x1Tests.cs" />

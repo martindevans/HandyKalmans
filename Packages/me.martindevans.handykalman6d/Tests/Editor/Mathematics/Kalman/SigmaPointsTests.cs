@@ -1,3 +1,4 @@
+using System;
 using HandyKalman6D.Mathematics.Kalman;
 using HandyKalman6D.Mathematics.Matrices;
 using HandyKalman6D.Mathematics.Vectors;
@@ -6,6 +7,7 @@ using NUnit.Framework;
 using static HandyKalman6D.Mathematics.Mathematics;
 using static HandyKalman6D.Mathematics.Kalman.KalmanCore;
 using static Tests.Editor.Mathematics.MatrixTestHelpers;
+// ReSharper disable ObjectCreationAsStatement
 
 namespace Tests.Editor.Mathematics.Kalman
 {
@@ -932,6 +934,50 @@ namespace Tests.Editor.Mathematics.Kalman
 
             Assert.AreEqual(a.GetWeightedMean(), b.GetWeightedMean());
             Assert.AreEqual(a.GetWeightedCovariance(a.GetWeightedMean()), b.GetWeightedCovariance(b.GetWeightedMean()));
+        }
+
+        [Test]
+        public void SigmaPointsSet_Constructor_ThrowsWhenPointsLengthInvalid()
+        {
+            var meanWeights = new double[13];
+            var covarianceWeights = new double[13];
+
+            Assert.Throws<ArgumentException>(() => new SigmaPointsSet(new double6x1[12], meanWeights, covarianceWeights));
+            Assert.Throws<ArgumentException>(() => new SigmaPointsSet(new double6x1[14], meanWeights, covarianceWeights));
+        }
+
+        [Test]
+        public void SigmaPointsSet_Constructor_ThrowsWhenMeanWeightsLengthInvalid()
+        {
+            var points = new double6x1[13];
+            var covarianceWeights = new double[13];
+
+            Assert.Throws<ArgumentException>(() => new SigmaPointsSet(points, new double[12], covarianceWeights));
+            Assert.Throws<ArgumentException>(() => new SigmaPointsSet(points, new double[14], covarianceWeights));
+        }
+
+        [Test]
+        public void SigmaPointsSet_Constructor_ThrowsWhenCovarianceWeightsLengthInvalid()
+        {
+            var points = new double6x1[13];
+            var meanWeights = new double[13];
+
+            Assert.Throws<ArgumentException>(() => new SigmaPointsSet(points, meanWeights, new double[12]));
+            Assert.Throws<ArgumentException>(() => new SigmaPointsSet(points, meanWeights, new double[14]));
+        }
+
+        [Test]
+        public void SigmaPointsSet_Constructor_AcceptsValidLengths()
+        {
+            var points = new double6x1[13];
+            var meanWeights = new double[13];
+            var covarianceWeights = new double[13];
+
+            var output = new SigmaPointsSet(points, meanWeights, covarianceWeights);
+
+            Assert.AreEqual(13, output.Points.Length);
+            Assert.AreEqual(13, output.MeanWeights.Length);
+            Assert.AreEqual(13, output.CovarianceWeights.Length);
         }
     }
 }

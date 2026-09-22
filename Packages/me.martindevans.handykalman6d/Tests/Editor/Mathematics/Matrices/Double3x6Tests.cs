@@ -38,6 +38,35 @@ namespace Tests.Editor.Mathematics.Matrices
         }
 
         [Test]
+        public void FromColsRoundTrip()
+        {
+            double3x6 expected = new double3x6(
+                1f, 2f, 3f, 4f, 5f, 6f,
+                7f, 8f, 9f, 10f, 11f, 12f,
+                13f, 14f, 15f, 16f, 17f, 18f
+            );
+            double3x6 m = from_cols(
+                new double3(1f, 7f, 13f),
+                new double3(2f, 8f, 14f),
+                new double3(3f, 9f, 15f),
+                new double3(4f, 10f, 16f),
+                new double3(5f, 11f, 17f),
+                new double3(6f, 12f, 18f)
+            );
+            Assert.AreEqual(expected, m);
+        }
+
+        [Test]
+        public void FromColsAllZero()
+        {
+            double3x6 m = from_cols(
+                double3.zero, double3.zero, double3.zero,
+                double3.zero, double3.zero, double3.zero
+            );
+            Assert.AreEqual(double3x6.zero, m);
+        }
+
+        [Test]
         public void ZeroIsAllZeros()
         {
             Assert.AreEqual(double3.zero, double3x6.zero.c0);

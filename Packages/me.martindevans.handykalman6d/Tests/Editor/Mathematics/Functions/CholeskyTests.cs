@@ -284,6 +284,63 @@ namespace Tests.Editor.Mathematics.Functions
         }
 
         [Test]
+        public void FailTestVector5()
+        {
+            // ---------------------------------------------------------------
+            // Failure case 5: Non-finite — NaN on the diagonal
+            // ---------------------------------------------------------------
+            var input = double6x6.from_rows(
+                new double6(double.NaN, 0, 0, 0, 0, 0),
+                new double6(0, 1, 0, 0, 0, 0),
+                new double6(0, 0, 1, 0, 0, 0),
+                new double6(0, 0, 0, 1, 0, 0),
+                new double6(0, 0, 0, 0, 1, 0),
+                new double6(0, 0, 0, 0, 0, 1)
+            );
+
+            Assert.IsFalse(cholesky(input, out var actual));
+            Assert.AreEqual(double6x6.zero, actual);
+        }
+
+        [Test]
+        public void FailTestVector6()
+        {
+            // ---------------------------------------------------------------
+            // Failure case 6: Non-finite — positive infinity on the diagonal
+            // ---------------------------------------------------------------
+            var input = double6x6.from_rows(
+                new double6(double.PositiveInfinity, 0, 0, 0, 0, 0),
+                new double6(0, 1, 0, 0, 0, 0),
+                new double6(0, 0, 1, 0, 0, 0),
+                new double6(0, 0, 0, 1, 0, 0),
+                new double6(0, 0, 0, 0, 1, 0),
+                new double6(0, 0, 0, 0, 0, 1)
+            );
+
+            Assert.IsFalse(cholesky(input, out var actual));
+            Assert.AreEqual(double6x6.zero, actual);
+        }
+
+        [Test]
+        public void FailTestVector7()
+        {
+            // ---------------------------------------------------------------
+            // Failure case 7: Non-finite — negative infinity on the diagonal
+            // ---------------------------------------------------------------
+            var input = double6x6.from_rows(
+                new double6(double.NegativeInfinity, 0, 0, 0, 0, 0),
+                new double6(0, 1, 0, 0, 0, 0),
+                new double6(0, 0, 1, 0, 0, 0),
+                new double6(0, 0, 0, 1, 0, 0),
+                new double6(0, 0, 0, 0, 1, 0),
+                new double6(0, 0, 0, 0, 0, 1)
+            );
+
+            Assert.IsFalse(cholesky(input, out var actual));
+            Assert.AreEqual(double6x6.zero, actual);
+        }
+
+        [Test]
         public void ReconstructionTestVector1()
         {
             var input = double6x6.from_rows(

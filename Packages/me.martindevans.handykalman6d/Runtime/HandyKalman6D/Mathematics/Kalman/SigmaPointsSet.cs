@@ -15,7 +15,7 @@ namespace HandyKalman6D.Mathematics.Kalman
                 throw new ArgumentException("Points span must be Length=13");
             if (meanWeights.Length != 13)
                 throw new ArgumentException("MeanWeights span must be Length=13");
-            if (meanWeights.Length != 13)
+            if (covarianceWeights.Length != 13)
                 throw new ArgumentException("CovarianceWeights span must be Length=13");
 
             Points = points;
