@@ -53,13 +53,35 @@ namespace HandyKalman6D.Mathematics
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             static double6 mul_col(double6x6 a, double6 col)
             {
-                var r = a.c0 * col.x;
-                r = mad(a.c1, col.y, r);
-                r = mad(a.c2, col.z, r);
-                r = mad(a.c3, col.w, r);
-                r = mad(a.c4, col.u, r);
-                r = mad(a.c5, col.v, r);
-                return r;
+                // var r = a.c0 * col.x;
+                var xyzw = a.c0.xyzw * col.x;
+                var uv = a.c0.uv * col.x;
+
+                // r = mad(a.c1, col.y, r);
+                xyzw = math.mad(a.c1.xyzw, col.y, xyzw);
+                uv = math.mad(a.c1.uv, col.y, uv);
+
+                //r = mad(a.c2, col.z, r);
+                xyzw = math.mad(a.c2.xyzw, col.z, xyzw);
+                uv = math.mad(a.c2.uv, col.z, uv);
+
+                //r = mad(a.c3, col.w, r);
+                xyzw = math.mad(a.c3.xyzw, col.w, xyzw);
+                uv = math.mad(a.c3.uv, col.w, uv);
+
+                //r = mad(a.c4, col.u, r);
+                xyzw = math.mad(a.c4.xyzw, col.u, xyzw);
+                uv = math.mad(a.c4.uv, col.u, uv);
+
+                //r = mad(a.c5, col.v, r);
+                xyzw = math.mad(a.c5.xyzw, col.v, xyzw);
+                uv = math.mad(a.c5.uv, col.v, uv);
+
+                return new()
+                {
+                    xyzw = xyzw,
+                    uv = uv
+                };
             }
         }
 
