@@ -1,5 +1,6 @@
 ﻿using HandyKalman6D.Mathematics.Vectors;
 using System.Runtime.CompilerServices;
+using Unity.Burst.CompilerServices;
 using Unity.Mathematics;
 
 namespace HandyKalman6D.Mathematics
@@ -16,7 +17,7 @@ namespace HandyKalman6D.Mathematics
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double csum(double6 value)
         {
-            return math.csum(value.xyz + value.wuv);
+            return math.csum(value.xyzw) + math.csum(value.uv);
         }
     }
 }

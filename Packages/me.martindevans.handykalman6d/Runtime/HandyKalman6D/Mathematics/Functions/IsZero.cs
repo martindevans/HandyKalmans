@@ -1,16 +1,20 @@
 ﻿using HandyKalman6D.Mathematics.Matrices;
 using HandyKalman6D.Mathematics.Vectors;
+using System.Runtime.CompilerServices;
 using Unity.Mathematics;
 
 namespace HandyKalman6D.Mathematics
 {
     public static partial class Mathematics
     {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool iszero(double6 v)
         {
-            return math.all((v.xyz == double3.zero) & (v.wuv == double3.zero));
+            return math.all(v.xyzw == double4.zero)
+                 & math.all(v.uv == double2.zero);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool iszero(double6x6 m)
         {
             return iszero(m.c0)

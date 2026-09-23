@@ -1,4 +1,6 @@
 using System;
+using System.Runtime.CompilerServices;
+using Unity.Burst.CompilerServices;
 using Unity.Mathematics;
 
 namespace HandyKalman6D.Mathematics.Matrices
@@ -21,6 +23,8 @@ namespace HandyKalman6D.Mathematics.Matrices
             c0 = new double4(m00, m10, m20, m30);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
         public static double4x1 from_cols(in double4 c0)
         {
             double4x1 a = default;
@@ -28,6 +32,7 @@ namespace HandyKalman6D.Mathematics.Matrices
             return a;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double4x1 operator -(in double4x1 a, in double4x1 b)
         {
             return from_cols(a.c0 - b.c0);
@@ -41,6 +46,7 @@ namespace HandyKalman6D.Mathematics.Matrices
         /// <summary>
         ///   <para>True if all four elements are finite (not NaN or ±∞).</para>
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IsFinite()
         {
             return math.all(math.isfinite(c0));

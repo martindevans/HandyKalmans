@@ -1,4 +1,6 @@
 using System;
+using System.Runtime.CompilerServices;
+using Unity.Burst.CompilerServices;
 using Unity.Mathematics;
 
 namespace HandyKalman6D.Mathematics.Matrices
@@ -26,6 +28,8 @@ namespace HandyKalman6D.Mathematics.Matrices
             c0 = new double3(m00, m10, m20);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
         public static double3x1 from_cols(in double3 c0)
         {
             double3x1 a = default;
@@ -33,6 +37,7 @@ namespace HandyKalman6D.Mathematics.Matrices
             return a;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double3x1 operator -(in double3x1 a, in double3x1 b)
         {
             return from_cols(
@@ -48,6 +53,7 @@ namespace HandyKalman6D.Mathematics.Matrices
         /// <summary>
         ///   <para>True if all three elements are finite (not NaN or ±∞).</para>
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IsFinite()
         {
             return math.all(math.isfinite(c0));

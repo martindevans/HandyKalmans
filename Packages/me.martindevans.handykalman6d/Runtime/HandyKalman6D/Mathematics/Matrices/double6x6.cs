@@ -1,6 +1,8 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using HandyKalman6D.Mathematics.Vectors;
+using Unity.Burst.CompilerServices;
 
 namespace HandyKalman6D.Mathematics.Matrices
 {
@@ -84,9 +86,11 @@ namespace HandyKalman6D.Mathematics.Matrices
         /// <summary>
         ///   <para>Creates a double6x6 from 6 column vectors.</para>
         /// </summary>
-        public static double6x6 from_cols(in double6 c0, in double6 c1, in double6 c2, in double6 c3, in double6 c4, in double6 c5)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
+        public static double6x6 from_cols(double6 c0, double6 c1, double6 c2, double6 c3, double6 c4, double6 c5)
         {
-            double6x6 m = default;
+            double6x6 m;
             m.c0 = c0;
             m.c1 = c1;
             m.c2 = c2;
@@ -99,19 +103,34 @@ namespace HandyKalman6D.Mathematics.Matrices
         /// <summary>
         ///   <para>Creates a double6x6 from 6 row vectors.</para>
         /// </summary>
-        public static double6x6 from_rows(in double6 r0, in double6 r1, in double6 r2, in double6 r3, in double6 r4, in double6 r5)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static double6x6 from_rows(double6 r0, double6 r1, double6 r2, double6 r3, double6 r4, double6 r5)
         {
-            return from_cols(
-                new double6(r0.x, r1.x, r2.x, r3.x, r4.x, r5.x),
-                new double6(r0.y, r1.y, r2.y, r3.y, r4.y, r5.y),
-                new double6(r0.z, r1.z, r2.z, r3.z, r4.z, r5.z),
-                new double6(r0.w, r1.w, r2.w, r3.w, r4.w, r5.w),
-                new double6(r0.u, r1.u, r2.u, r3.u, r4.u, r5.u),
-                new double6(r0.v, r1.v, r2.v, r3.v, r4.v, r5.v)
-            );
+            double6x6 m = default;
+
+            m.c0.xyzw = new(r0.x, r1.x, r2.x, r3.x);
+            m.c0.uv = new(r4.x, r5.x);
+
+            m.c1.xyzw = new(r0.y, r1.y, r2.y, r3.y);
+            m.c1.uv = new(r4.y, r5.y);
+
+            m.c2.xyzw = new(r0.z, r1.z, r2.z, r3.z);
+            m.c2.uv = new(r4.z, r5.z);
+
+            m.c3.xyzw = new(r0.w, r1.w, r2.w, r3.w);
+            m.c3.uv = new(r4.w, r5.w);
+
+            m.c4.xyzw = new(r0.u, r1.u, r2.u, r3.u);
+            m.c4.uv = new(r4.u, r5.u);
+
+            m.c5.xyzw = new(r0.v, r1.v, r2.v, r3.v);
+            m.c5.uv = new(r4.v, r5.v);
+
+            return m;
         }
 
-        public static double6x6 operator +(in double6x6 a, in double6x6 b)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static double6x6 operator +(double6x6 a, double6x6 b)
         {
             return from_cols(
                 a.c0 + b.c0,
@@ -123,7 +142,8 @@ namespace HandyKalman6D.Mathematics.Matrices
             );
         }
 
-        public static double6x6 operator -(in double6x6 a, in double6x6 b)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static double6x6 operator -(double6x6 a, double6x6 b)
         {
             return from_cols(
                 a.c0 - b.c0,
@@ -135,7 +155,8 @@ namespace HandyKalman6D.Mathematics.Matrices
             );
         }
 
-        public static double6x6 operator *(in double6x6 a, double b)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static double6x6 operator *(double6x6 a, double b)
         {
             return from_cols(
                 a.c0 * b,
@@ -147,7 +168,8 @@ namespace HandyKalman6D.Mathematics.Matrices
             );
         }
 
-        public static double6x6 operator *(double b, in double6x6 a)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static double6x6 operator *(double b, double6x6 a)
         {
             return from_cols(
                 a.c0 * b,
@@ -167,6 +189,7 @@ namespace HandyKalman6D.Mathematics.Matrices
         /// <summary>
         ///   <para>True if all 36 elements are finite (not NaN or ±∞).</para>
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool IsFinite()
         {
             return c0.IsFinite()

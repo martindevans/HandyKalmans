@@ -29,7 +29,6 @@ namespace HandyKalman6D.Mathematics
         /// <param name="m"></param>
         /// <param name="inv"></param>
         /// <returns></returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void inverse(in double6x6 m, out double6x6 inv)
         {
             unsafe

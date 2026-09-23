@@ -1,4 +1,6 @@
 ﻿using HandyKalman6D.Mathematics.Vectors;
+using System.Runtime.CompilerServices;
+using Unity.Burst.CompilerServices;
 using Unity.Mathematics;
 
 namespace HandyKalman6D.Mathematics
@@ -12,11 +14,12 @@ namespace HandyKalman6D.Mathematics
         /// <returns>
         ///   <para>The value of the maximum component of the vector.</para>
         /// </returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double cmax(double6 value)
         {
             return math.max(
-                math.cmax(value.xyz),
-                math.cmax(value.wuv)
+                math.cmax(value.xyzw),
+                math.cmax(value.uv)
             );
         }
     }

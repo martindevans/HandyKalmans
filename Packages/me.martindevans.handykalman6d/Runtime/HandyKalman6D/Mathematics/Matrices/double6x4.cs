@@ -1,5 +1,7 @@
-using System;
 using HandyKalman6D.Mathematics.Vectors;
+using System;
+using System.Runtime.CompilerServices;
+using Unity.Burst.CompilerServices;
 using Unity.Mathematics;
 
 namespace HandyKalman6D.Mathematics.Matrices
@@ -55,7 +57,9 @@ namespace HandyKalman6D.Mathematics.Matrices
         /// <summary>
         ///   <para>Creates a double6x4 from 4 column vectors.</para>
         /// </summary>
-        public static double6x4 from_cols(in double6 c0, in double6 c1, in double6 c2, in double6 c3)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
+        public static double6x4 from_cols(double6 c0, double6 c1, double6 c2, double6 c3)
         {
             double6x4 m = default;
             m.c0 = c0;
@@ -68,7 +72,9 @@ namespace HandyKalman6D.Mathematics.Matrices
         /// <summary>
         ///   <para>Creates a double6x4 from 4 row vectors.</para>
         /// </summary>
-        public static double6x4 from_rows(in double4 r0, in double4 r1, in double4 r2, in double4 r3, in double4 r4, in double4 r5)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
+        public static double6x4 from_rows(double4 r0, double4 r1, double4 r2, double4 r3, double4 r4, double4 r5)
         {
             return from_cols(
                 new double6(r0.x, r1.x, r2.x, r3.x, r4.x, r5.x),
@@ -86,6 +92,7 @@ namespace HandyKalman6D.Mathematics.Matrices
         /// <summary>
         ///   <para>True if all 24 elements are finite (not NaN or ±∞).</para>
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IsFinite()
         {
             return c0.IsFinite()

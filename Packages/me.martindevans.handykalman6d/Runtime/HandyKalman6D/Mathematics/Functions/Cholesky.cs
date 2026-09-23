@@ -26,7 +26,8 @@ namespace HandyKalman6D.Mathematics
 
             // Column 1
             var col = a.c1;
-            col -= L0 * L0.y;
+            col.xyzw -= L0.xyzw * L0.y;
+            col.uv -= L0.uv * L0.y;
             col.x = 0.0;
             if (col.y <= 0.0)
                 return false;
@@ -34,8 +35,13 @@ namespace HandyKalman6D.Mathematics
 
             // Column 2
             col = a.c2;
-            col -= L0 * L0.z;
-            col -= L1 * L1.z;
+
+            col.xyzw -= L0.xyzw * L0.z;
+            col.uv -= L0.uv * L0.z;
+
+            col.xyzw -= L1.xyzw * L1.z;
+            col.uv -= L1.uv * L1.z;
+
             col.x = 0.0;
             col.y = 0.0;
             if (col.z <= 0.0)
@@ -44,6 +50,7 @@ namespace HandyKalman6D.Mathematics
 
             // Column 3
             col = a.c3;
+
             col.wuv -= L0.wuv * L0.w;
             col.wuv -= L1.wuv * L1.w;
             col.wuv -= L2.wuv * L2.w;
@@ -58,8 +65,7 @@ namespace HandyKalman6D.Mathematics
             col.wuv -= L1.wuv * L1.u;
             col.wuv -= L2.wuv * L2.u;
             col.wuv -= L3.wuv * L3.u;
-            col.xyz = double3.zero;
-            col.w = 0.0;
+            col.xyzw = double4.zero;
             if (col.u <= 0.0)
                 return false;
             var L4 = col * math.rsqrt(col.u);

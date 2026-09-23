@@ -31,6 +31,13 @@ namespace Scenes.BasicKalmanMotion
     ///     so consumers that don't need the split (drawing, comms links) see the
     ///     same matrix a plain filter would expose.
     ///   </para>
+    ///   <para>
+    ///     When <c>UseOracle</c> is enabled, the state is advanced with
+    ///     <c>PredictAttached</c> instead of <c>Predict</c>: the mean follows the
+    ///     target's true motion (deltas computed from <c>ActualTarget</c>'s exact
+    ///     position each frame), while the covariance still propagates on the
+    ///     linear constant-velocity model.
+    ///   </para>
     /// </summary>
     public class SensorPlatform
         : ImmediateModeShapeDrawer
@@ -58,6 +65,13 @@ namespace Scenes.BasicKalmanMotion
         [SerializeField]
         private float _processNoiseVel = 1f;
 
+        [Header("Oracle")]
+        [SerializeField]
+        private bool _useOracle;
+
+        [SerializeField]
+        private float _oracleSigmaP = 0.01f;
+
         [Header("Draw")]
         [Range(0f, 5f)]
         [SerializeField]
@@ -65,10 +79,25 @@ namespace Scenes.BasicKalmanMotion
 
         private KalmanState6D _state;
 
+        private double3 _lastTruePos;
+        private double3 _lastTrueVel;
+
+        // Set once a frame has recorded the target's true state, so the first
+        // oracle step can compute real deltas instead of a jump from the origin.
+        private bool _oraclePrimed;
+
         public double3 EstimatedPosition => _state.EstimatedPosition;
         public double3 EstimatedVelocity => _state.EstimatedVelocity;
 
         public KalmanState6D State => _state;
+
+        public bool UseOracle
+        {
+            get => _useOracle;
+            set => _useOracle = value;
+        }
+
+        public double3 TrueVelocity => _lastTrueVel;
 
         private void Start()
         {
@@ -83,11 +112,41 @@ namespace Scenes.BasicKalmanMotion
 
         private void Update()
         {
-            // Advance state
             var dt = Time.deltaTime;
-            var F = build_F(dt);
-            var Q = build_Q(_processNoisePos, _processNoiseVel, dt);
-            _state.Predict(F, Q);
+
+            // The target's true state this frame, relative to the last recorded one.
+            var truePos = (float3)ActualTarget.position;
+            var trueVel = dt > 0f ? (truePos - _lastTruePos) / dt : double3.zero;
+
+            if (_useOracle && _oraclePrimed)
+            {
+                // Oracle propagation: the mean follows the target's exact motion
+                // (deltas from its true position), the covariance follows the linear model.
+                _state.PredictAttached(
+                    dt,
+                    truePos - _lastTruePos,
+                    trueVel - _lastTrueVel,
+                    truePos,
+                    build_R(new double3(_oracleSigmaP)),
+                    _processNoisePos,
+                    _processNoiseVel
+                );
+            }
+            else
+            {
+                // Advance state on the linear constant-velocity model. This is also
+                // the priming step when the oracle is (re)enabled: it records the
+                // true state so the next frame's deltas start from here, without
+                // injecting the target's current velocity as a delta.
+                var F = build_F(dt);
+                var Q = build_Q(_processNoisePos, _processNoiseVel, dt);
+                _state.Predict(F, Q);
+
+                _oraclePrimed = _useOracle;
+            }
+
+            _lastTruePos = truePos;
+            _lastTrueVel = trueVel;
 
             // Update out best-guess
             if (EstimatedTarget)

@@ -69,6 +69,7 @@
     <Compile Include="Assets\Scenes\BasicKalmanMotion\CovarianceIntersectionCommsLink.cs" />
     <Compile Include="Assets\Scenes\BasicKalmanMotion\OpticalSensor.cs" />
     <Compile Include="Assets\Scenes\BasicKalmanMotion\DopplerSensor.cs" />
+    <Compile Include="Assets\Scenes\BasicKalmanMotion\OracleStateController.cs" />
     <Compile Include="Assets\Scenes\BasicKalmanMotion\PhasedArrayRadar.cs" />
     <Compile Include="Assets\Scenes\BasicKalmanMotion\SensorPlatform.cs" />
   </ItemGroup>

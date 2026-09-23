@@ -1,18 +1,20 @@
 ﻿using HandyKalman6D.Mathematics.Matrices;
 using HandyKalman6D.Mathematics.Vectors;
+using System.Runtime.CompilerServices;
 using Unity.Mathematics;
 
 namespace HandyKalman6D.Mathematics
 {
     public static partial class Mathematics
     {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool isfinite(double6 v)
         {
-            return math.all(
-                math.isfinite(v.xyz) & math.isfinite(v.wuv)
-            );
+            return math.all(math.isfinite(v.xyzw))
+                 & math.all(math.isfinite(v.uv));
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool isfinite(double3x3 m)
         {
             return math.all(
@@ -20,16 +22,19 @@ namespace HandyKalman6D.Mathematics
             );
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool isfinite(double1x6 m)
         {
             return isfinite(m.r0);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool isfinite(double6x1 v)
         {
             return isfinite(v.c0);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool isfinite(double6x6 m)
         {
             return isfinite(m.c0) & isfinite(m.c1) & isfinite(m.c2)

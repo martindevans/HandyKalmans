@@ -1,5 +1,7 @@
-using System;
 using HandyKalman6D.Mathematics.Vectors;
+using System;
+using System.Runtime.CompilerServices;
+using Unity.Burst.CompilerServices;
 
 namespace HandyKalman6D.Mathematics.Matrices
 {
@@ -21,6 +23,8 @@ namespace HandyKalman6D.Mathematics.Matrices
             c0 = new double6(m00, m10, m20, m30, m40, m50);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
         public static double6x1 from_cols(in double6 c0)
         {
             double6x1 a = default;
@@ -28,6 +32,8 @@ namespace HandyKalman6D.Mathematics.Matrices
             return a;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
         public static double6x1 from_rows(double r0, double r1, double r2, double r3, double r4, double r5)
         {
             double6x1 a = default;
@@ -35,6 +41,7 @@ namespace HandyKalman6D.Mathematics.Matrices
             return a;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x1 operator -(in double6x1 a)
         {
             return from_cols(
@@ -42,21 +49,25 @@ namespace HandyKalman6D.Mathematics.Matrices
             );
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x1 operator +(double6x1 a, double6x1 b)
         {
             return from_cols(a.c0 + b.c0);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x1 operator -(double6x1 a, double6x1 b)
         {
             return from_cols(a.c0 - b.c0);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x1 operator *(double6x1 a, double b)
         {
             return from_cols(a.c0 * b);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x1 operator *(double a, double6x1 b)
         {
             return from_cols(a * b.c0);
@@ -70,6 +81,7 @@ namespace HandyKalman6D.Mathematics.Matrices
         /// <summary>
         ///   <para>True if all six elements are finite (not NaN or ±∞).</para>
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IsFinite()
         {
             return c0.IsFinite();

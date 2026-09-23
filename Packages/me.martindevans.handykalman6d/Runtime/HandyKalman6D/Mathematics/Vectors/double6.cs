@@ -1,118 +1,179 @@
 using System;
-using System.Runtime.InteropServices;
+using System.Runtime.CompilerServices;
+using Unity.Burst.CompilerServices;
 using Unity.Mathematics;
 
 namespace HandyKalman6D.Mathematics.Vectors
 {
-    [StructLayout(LayoutKind.Explicit)]
     public struct double6
         : IEquatable<double6>
     {
-        [FieldOffset(00)] public double x;
-        [FieldOffset(08)] public double y;
-        [FieldOffset(16)] public double z;
-        [FieldOffset(24)] public double w;
-        [FieldOffset(32)] public double u;
-        [FieldOffset(40)] public double v;
+        public double x
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => xyzw.x;
 
-        [FieldOffset(00)] public double3 xyz;
-        [FieldOffset(24)] public double3 wuv;
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => xyzw.x = value;
+        }
+        public double y
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => xyzw.y;
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => xyzw.y = value;
+        }
+        public double z
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => xyzw.z;
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => xyzw.z = value;
+        }
+        public double w
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => xyzw.w;
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => xyzw.w = value;
+        }
+        public double u
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => uv.x;
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => uv.x = value;
+        }
+        public double v
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => uv.y;
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => uv.y = value;
+        }
+
+        public double3 xyz
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => xyzw.xyz;
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => xyzw.xyz = value;
+        }
+        public double3 wuv
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => new(xyzw.w, uv);
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set
+            {
+                xyzw.w = value.x;
+                uv = value.yz;
+            }
+        }
+
+        public double4 xyzw;
+        public double2 uv;
 
         public double6(double value)
         {
-            xyz = default;
-            wuv = default;
-
-            x = value;
-            y = value;
-            z = value;
-            w = value;
-            u = value;
-            v = value;
+            xyzw = value;
+            uv = value;
         }
 
         public double6(double x, double y, double z, double w, double u, double v)
         {
-            xyz = default;
-            wuv = default;
-
-            this.x = x;
-            this.y = y;
-            this.z = z;
-            this.w = w;
-            this.u = u;
-            this.v = v;
+            xyzw = new double4(x, y, z, w);
+            uv = new double2(u, v);
         }
 
-        public double6(in double3 xyz, in double3 wuv)
+        public double6(double3 xyz, double3 wuv)
         {
-            this.xyz = default;
-            this.wuv = default;
-
-            x = xyz.x;
-            y = xyz.y;
-            z = xyz.z;
-            w = wuv.x;
-            u = wuv.y;
-            v = wuv.z;
+            xyzw = new double4(xyz, wuv.x);
+            uv = wuv.yz;
         }
 
-        public static double6 operator -(in double6 a)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
+        public static double6 operator -(double6 a)
         {
-            return new double6(
-                -a.xyz,
-                -a.wuv
-            );
+            return new double6
+            {
+                xyzw = -a.xyzw,
+                uv = -a.uv
+            };
         }
 
-        public static double6 operator +(in double6 a, in double6 b)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
+        public static double6 operator +(double6 a, double6 b)
         {
-            return new double6(
-                a.xyz + b.xyz,
-                a.wuv + b.wuv
-            );
+            return new double6
+            {
+                xyzw = a.xyzw + b.xyzw,
+                uv = a.uv + b.uv
+            };
         }
 
-        public static double6 operator -(in double6 a, in double6 b)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
+        public static double6 operator -(double6 a, double6 b)
         {
-            return new double6(
-                a.xyz - b.xyz,
-                a.wuv - b.wuv
-            );
+            return new double6
+            {
+                xyzw = a.xyzw - b.xyzw,
+                uv = a.uv - b.uv
+            };
         }
 
-        public static double6 operator *(in double6 a, double b)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
+        public static double6 operator *(double6 a, double b)
         {
-            return new double6(
-                a.xyz * b,
-                a.wuv * b
-            );
+            return new double6
+            {
+                xyzw = a.xyzw * b,
+                uv = a.uv * b
+            };
         }
 
-        public static double6 operator *(double a, in double6 b)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
+        public static double6 operator *(double a, double6 b)
         {
-            return new double6(
-                a * b.xyz,
-                a * b.wuv
-            );
+            return new double6
+            {
+                xyzw = a * b.xyzw,
+                uv = a * b.uv
+            };
         }
 
-        public static double6 operator *(in double6 a, in double6 b)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
+        public static double6 operator *(double6 a, double6 b)
         {
-            var xyz = a.xyz * b.xyz;
-            var wuv = a.wuv * b.wuv;
-
-            return new double6(
-                xyz, wuv
-            );
+            return new double6
+            {
+                xyzw = a.xyzw * b.xyzw,
+                uv = a.uv * b.uv
+            };
         }
 
-        public static double6 operator /(in double6 a, double b)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
+        public static double6 operator /(double6 a, double b)
         {
-            return new double6(
-                a.xyz / b,
-                a.wuv / b
-            );
+            return new double6
+            {
+                xyzw = a.xyzw / b,
+                uv = a.uv / b
+            };
         }
 
         public override string ToString()
@@ -123,18 +184,20 @@ namespace HandyKalman6D.Mathematics.Vectors
         /// <summary>
         ///   <para>True if all six components are finite (not NaN or ±∞).</para>
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool IsFinite()
         {
-            return math.all(math.isfinite(xyz) & math.isfinite(wuv));
+            return math.all(math.isfinite(xyzw))
+                 & math.all(math.isfinite(uv));
         }
 
         #region equality
         public bool Equals(double6 other)
         {
-            var xyzeq = xyz == other.xyz;
-            var wuveq = wuv == other.wuv;
+            var xyzweq = xyzw == other.xyzw;
+            var uveq = uv == other.uv;
 
-            var eq = math.all(xyzeq & wuveq);
+            var eq = math.all(xyzweq) & math.all(uveq);
             return eq;
         }
 

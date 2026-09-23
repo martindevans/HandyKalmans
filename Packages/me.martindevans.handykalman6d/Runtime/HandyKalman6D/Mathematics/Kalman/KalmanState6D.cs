@@ -49,6 +49,33 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
 
         /// <summary>
+        /// Advance this state with oracle-provided motion: the mean follows the
+        /// exact position/velocity deltas while the covariance propagates on the
+        /// linear constant-velocity model. See <c>KalmanCore.predict_attached</c>.
+        /// </summary>
+        /// <param name="dt">Time step in seconds.</param>
+        /// <param name="delta_pos">Exact position change over the step, in meters.</param>
+        /// <param name="delta_vel">Exact velocity change over the step, in meters per second.</param>
+        /// <param name="true_pos">Oracle true position at the end of the step.</param>
+        /// <param name="R">3x3 observation noise covariance for the true position.</param>
+        /// <param name="rate_pos">Position process noise rate.</param>
+        /// <param name="rate_vel">Velocity process noise rate.</param>
+        /// <returns>true if the state was updated, false if the inputs were not finite.</returns>
+        public bool PredictAttached(float dt, in double3 delta_pos, in double3 delta_vel, in double3 true_pos, in double3x3 R, float rate_pos, float rate_vel)
+        {
+            // Sanity check inputs
+            if (!math.any(math.isfinite(delta_pos))
+             || !math.any(math.isfinite(delta_vel))
+             || !math.any(math.isfinite(true_pos))
+             || !isfinite(R))
+                return false;
+
+            var (state, covariance) = predict_attached(_state, Covariance, delta_pos, delta_vel, dt, rate_pos, rate_vel);
+            (state, covariance) = pull_toward_truth(state, covariance, true_pos, R);
+            return SetState(state, covariance, null);
+        }
+
+        /// <summary>
         ///   <para>
         ///     Fuses a single position observation into the tracked state. The observation
         ///     noise covariance R is supplied by the calling sensor, because accuracy is a

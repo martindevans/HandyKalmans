@@ -1,5 +1,7 @@
-using System;
 using HandyKalman6D.Mathematics.Vectors;
+using System;
+using System.Runtime.CompilerServices;
+using Unity.Burst.CompilerServices;
 using Unity.Mathematics;
 
 namespace HandyKalman6D.Mathematics.Matrices
@@ -59,6 +61,8 @@ namespace HandyKalman6D.Mathematics.Matrices
         /// <summary>
         ///   <para>Creates a double4x6 from 6 column vectors.</para>
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
         public static double4x6 from_cols(in double4 c0, in double4 c1, in double4 c2, in double4 c3, in double4 c4, in double4 c5)
         {
             double4x6 m = default;
@@ -74,6 +78,7 @@ namespace HandyKalman6D.Mathematics.Matrices
         /// <summary>
         ///   <para>Creates a double4x6 from 4 row vectors.</para>
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double4x6 from_rows(in double6 r0, in double6 r1, in double6 r2, in double6 r3)
         {
             return from_cols(
@@ -94,6 +99,7 @@ namespace HandyKalman6D.Mathematics.Matrices
         /// <summary>
         ///   <para>True if all 24 elements are finite (not NaN or ±∞).</para>
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IsFinite()
         {
             return math.all(math.isfinite(c0))

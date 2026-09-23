@@ -181,6 +181,65 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             return (state, new(covariance));
         }
+
+        /// <summary>
+        ///   <para>
+        ///     Oracle-driven time update. The mean follows exact (oracle) motion -
+        ///     e.g. a propagator's true orbital deltas - while the covariance
+        ///     propagates on the linear constant-velocity model:
+        ///     <code>
+        ///       x' = x + [Δp; Δv]
+        ///       P' = F(dt)·P·F(dt)ᵀ + Q(dt)
+        ///     </code>
+        ///   </para>
+        ///   <para>
+        ///     Use this when external information supplies the exact position and
+        ///     velocity change over the step, so the mean no longer needs the linear
+        ///     model. The covariance still propagates with the linear F (the exact
+        ///     F of the true dynamics is unknown) plus Q to keep it honest.
+        ///   </para>
+        /// </summary>
+        /// <param name="x">Current state column vector [x, y, z, vx, vy, vz].</param>
+        /// <param name="P">Current 6x6 state covariance.</param>
+        /// <param name="delta_pos">Exact position change over the step, in meters, from the oracle.</param>
+        /// <param name="delta_vel">Exact velocity change over the step, in meters per second, from the oracle.</param>
+        /// <param name="dt">Time step in seconds.</param>
+        /// <param name="rate_pos">Position process noise rate; each axis variance is rate·dt⁴.</param>
+        /// <param name="rate_vel">Velocity process noise rate; each axis variance is rate·dt².</param>
+        /// <returns>The updated (state, covariance) after the time step.</returns>
+        public static (double6x1 state, CovarianceMatrix covariance) predict_attached(in double6x1 x, in CovarianceMatrix P, in double3 delta_pos, in double3 delta_vel, float dt, float rate_pos, float rate_vel)
+        {
+            ref readonly var p = ref P.Value;
+
+            // Mean follows the oracle deltas (exact motion).
+            var state = x + from_cols(new double6(delta_pos, delta_vel));
+
+            // Covariance propagates on the linear model.
+            var F = build_F(dt);
+            var Q = build_Q(rate_pos, rate_vel, dt);
+            var Ft = transpose(F);
+            var covariance = matmul(matmul(F, p), Ft) + Q;
+
+            return (state, new(covariance));
+        }
+
+        /// <summary>
+        ///   <para>
+        ///     Pulls the mean toward the oracle true position and shrinks the
+        ///     covariance, like an observation fusion with noise covariance R.
+        ///     Not implemented yet: currently a placeholder that returns its
+        ///     inputs unchanged.
+        ///   </para>
+        /// </summary>
+        /// <param name="x">Current state column vector [x, y, z, vx, vy, vz].</param>
+        /// <param name="P">Current 6x6 state covariance.</param>
+        /// <param name="true_pos">Oracle true position in cartesian meters.</param>
+        /// <param name="R">3x3 observation noise covariance for the true position.</param>
+        /// <returns>The (state, covariance), unchanged for now.</returns>
+        public static (double6x1 state, CovarianceMatrix covariance) pull_toward_truth(in double6x1 x, in CovarianceMatrix P, in double3 true_pos, in double3x3 R)
+        {
+            return (x, P);
+        }
         #endregion
 
         #region update
@@ -746,6 +805,7 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             // Add some jitter to diagonal elements
             const float eps = 1e-6f;
+
             sym.c0.x += eps * max(abs(sym.c0.x), eps);
             sym.c1.y += eps * max(abs(sym.c0.y), eps);
             sym.c2.z += eps * max(abs(sym.c0.z), eps);
@@ -798,14 +858,15 @@ namespace HandyKalman6D.Mathematics.Kalman
             var bottom_left = -mul(sinv, mul(a21, a11inv));
             var bottom_right = sinv;
 
-            return from_cols(
-                new double6(top_left.c0.xyz, bottom_left.c0.xyz),
-                new double6(top_left.c1.xyz, bottom_left.c1.xyz),
-                new double6(top_left.c2.xyz, bottom_left.c2.xyz),
-                new double6(top_right.c0.xyz, bottom_right.c0.xyz),
-                new double6(top_right.c1.xyz, bottom_right.c1.xyz),
-                new double6(top_right.c2.xyz, bottom_right.c2.xyz)
-            );
+            return new double6x6
+            {
+                c0 = new double6(top_left.c0.xyz, bottom_left.c0.xyz),
+                c1 = new double6(top_left.c1.xyz, bottom_left.c1.xyz),
+                c2 = new double6(top_left.c2.xyz, bottom_left.c2.xyz),
+                c3 = new double6(top_right.c0.xyz, bottom_right.c0.xyz),
+                c4 = new double6(top_right.c1.xyz, bottom_right.c1.xyz),
+                c5 = new double6(top_right.c2.xyz, bottom_right.c2.xyz)
+            };
         }
 
         /// <summary>

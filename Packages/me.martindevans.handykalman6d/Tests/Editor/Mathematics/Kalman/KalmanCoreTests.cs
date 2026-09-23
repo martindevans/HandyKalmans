@@ -54,6 +54,63 @@ namespace Tests.Editor.Mathematics.Kalman
         }
 
         [Test]
+        public void PredictAttachedMeanFollowsOracleDeltas()
+        {
+            // The mean must move by exactly the oracle deltas, independent of
+            // the linear model: position += delta_pos, velocity += delta_vel.
+            var (state, P) = init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+
+            var (attachedState, _) = predict_attached(
+                state, P,
+                new double3(0.5f, -0.25f, 0.125f),
+                new double3(1f, -1f, 0.5f),
+                2f,
+                0f,
+                0f
+            );
+
+            Assert.AreEqual(new double6x1(1.5f, 1.75f, 3.125f, 5f, 4f, 6.5f), attachedState);
+        }
+
+        [Test]
+        public void PredictAttachedCovarianceMatchesLinearPredict()
+        {
+            // The covariance must be exactly what the linear model gives:
+            // F·P·Fᵀ + Q with the same dt and noise rates - only the mean
+            // differs between the two propagations.
+            var (state, P) = init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var dt = 0.5f;
+
+            var (attachedState, attachedP) = predict_attached(
+                state, P,
+                new double3(1f, 0f, -1f),
+                new double3(0f, 2f, 0f),
+                dt,
+                3f,
+                5f
+            );
+            var (linearState, linearP) = predict(state, P, build_F(dt), build_Q(3f, 5f, dt));
+
+            Assert.AreEqual(linearP, attachedP);
+            Assert.AreEqual(state + from_cols(new double6(new double3(1f, 0f, -1f), new double3(0f, 2f, 0f))), attachedState);
+            Assert.AreNotEqual(linearState, attachedState);
+        }
+
+        [Test]
+        public void PullTowardTruthIsPlaceholderNoop()
+        {
+            // Not implemented yet: the placeholder must return its inputs
+            // unchanged, so callers can already thread it through.
+            var (state, P) = init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var R = make_diag(4f, 9f, 16f);
+
+            var (s, c) = pull_toward_truth(state, P, new double3(9f, 9f, 9f), R);
+
+            Assert.AreEqual(state, s);
+            Assert.AreEqual(P, c);
+        }
+
+        [Test]
         public void UpdateExplicitHMatchesPositionExtraction()
         {
             // With H = [I₃ 0] (plain position extraction), the explicit-H
