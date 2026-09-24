@@ -1,3 +1,5 @@
+using System;
+using HandyKalman6D.Mathematics.Kalman;
 using Shapes;
 using Unity.Mathematics;
 using UnityEngine;
@@ -9,43 +11,22 @@ namespace Scenes.BasicKalmanMotion
     {
         [SerializeField] public SensorPlatform Target;
 
-        [Range(0f, 1f)]
-        [SerializeField]
-        private float _positionWeight = 1f;
+        [Range(0f, 1f), SerializeField] private float _lockThreshold = 0.5f;
 
-        [Range(0f, 1f)]
-        [SerializeField]
-        private float _velocityWeight = 1f;
+        [SerializeField] private float _reticleRadius = 14f;
+        [SerializeField] private int BlobCount = 10;
+        [SerializeField] private float _blobRadius = 8f;
 
-        // The distance over which the lock quality decays: quality = e^(-dist/decay),
-        // smoothly falling from 1 at dist = 0 towards 0 as dist grows.
-        [SerializeField]
-        private float _decay = 55f;
+        [SerializeField] private double _lockVariance;
+        [SerializeField] private bool _hardLock;
+        [SerializeField] private double _smoothedScore = double.PositiveInfinity;
 
-        [Range(0f, 1f)]
-        [SerializeField]
-        private float _lockThreshold = 0.5f;
+        // tau in seconds. Larger = smoother + laggier.
+        // Rule of thumb: slow tau ~ 1.0s, fast tau ~ 0.05s
+        private const double TauSlow = 1.0;   // when score is improving
+        private const double TauFast = 0.05;  // when score is worsening
 
-        [SerializeField]
-        private float _reticleRadius = 14f;
-
-        // Blob size, in pixels, for the lock-progress ring of blobs.
-        [SerializeField]
-        private float _blobRadius = 8f;
-
-        [SerializeField]
-        private float _lockQuality;
-
-        [SerializeField]
-        private bool _hardLock;
-
-        [SerializeField]
-        private int _filledBlobs;
-
-        private const int BlobCount = 10;
-
-        public float LockQuality => _lockQuality;
-
+        public double LockVariance => _lockVariance;
         public bool HardLock => _hardLock;
 
         private void Update()
@@ -53,28 +34,40 @@ namespace Scenes.BasicKalmanMotion
             if (!Target)
                 return;
 
-            // Weighted euclidean distance
-            var posDist = math.distance((float3)Target.ActualTarget.position, Target.EstimatedPosition);
-            var velDist = math.distance((float3)Target.TrueVelocity, Target.EstimatedVelocity);
-            var dist = posDist * _positionWeight + velDist * _velocityWeight;
+            _lockVariance = LockScore((float3)Target.ActualTarget.position, Target.EstimatedPosition, Target.State.Covariance);
+            _smoothedScore = SmoothLockScore(_lockVariance, Time.deltaTime);
 
-            _lockQuality = (float)math.exp(-dist / _decay);
-
-            // Enable/disable hard lock mode
-            if (_lockQuality < _lockThreshold)
-                _hardLock = false;
-            else if (_lockQuality >= _lockThreshold * 1.05f)
+            if (_smoothedScore < _lockThreshold * 0.9)
                 _hardLock = true;
+            else if (_smoothedScore > _lockThreshold)
+                _hardLock = false;
+        }
 
-            // Lock quality as a percentage of the way to hardlock, clamped to
-            // 0-100 (0% with no info at infinity, 100% at the moment of
-            // hardlock).
-            var pct = _lockThreshold > 0f ? math.min(1f, _lockQuality / _lockThreshold) * 100f : 100f;
+        private static double LockScore(double3 truePos, double3 estPos, in CovarianceMatrix cov)
+        {
+            var e = truePos - estPos;
+            var errorSq = math.lengthsq(e);
 
-            // Blob hysteresis: a tiny score bias keeps the number of lit blobs
-            // from flickering when the score hovers at a blob boundary. The bias
-            // is positive while blobs are lit, negative while they are unlit.
-            _filledBlobs = Mathf.Clamp(Mathf.FloorToInt(pct / 100f * BlobCount), 0, BlobCount);
+            var c = cov.Value;
+            var varianceSum = c.c0.x + c.c1.y + c.c2.z;
+
+            return math.sqrt(errorSq + varianceSum);   // expected RMS position error, in meters
+        }
+
+        private double SmoothLockScore(double raw, double dt)
+        {
+            if (double.IsPositiveInfinity(_smoothedScore))
+            {
+                _smoothedScore = raw;   // initialize on first sample
+                return raw;
+            }
+
+            // Time-based EMA coefficient (framerate independent)
+            var tau = (raw < _smoothedScore) ? TauSlow : TauFast;
+            var alpha = 1.0 - math.exp(-dt / tau);
+
+            _smoothedScore += alpha * (raw - _smoothedScore);
+            return _smoothedScore;
         }
 
         public override void DrawShapes(Camera cam)
@@ -95,7 +88,9 @@ namespace Scenes.BasicKalmanMotion
                 }
 
                 var pos = (float3)Target.EstimatedPosition;
-                var filled = _filledBlobs;
+
+                var pct = (float)math.min(1f, _lockThreshold / _smoothedScore) * 100f;
+                var filled = Mathf.Clamp(Mathf.FloorToInt(pct / 100f * BlobCount), 0, BlobCount);
 
                 // Ring of blobs around the estimated position. The blobs are
                 // semi-transparent and turn opaque one by one, clockwise from
