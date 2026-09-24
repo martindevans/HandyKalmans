@@ -65,6 +65,7 @@
     <Analyzer Include="D:\Unity\6000.6.0f1\Editor\Data\BCLExtensions\TargetingPacks\netstandard2.1\analyzers\dotnet\roslyn4.0\cs\System.Text.Json.SourceGeneration.dll" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Assets\Scenes\BasicKalmanMotion\TrailController.cs" />
     <Compile Include="Assets\Scenes\BasicKalmanMotion\MovingObject.cs" />
     <Compile Include="Assets\Scenes\BasicKalmanMotion\CovarianceIntersectionCommsLink.cs" />
     <Compile Include="Assets\Scenes\BasicKalmanMotion\OpticalSensor.cs" />

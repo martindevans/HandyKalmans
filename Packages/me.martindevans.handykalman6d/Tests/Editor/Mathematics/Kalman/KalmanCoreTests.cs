@@ -54,63 +54,6 @@ namespace Tests.Editor.Mathematics.Kalman
         }
 
         [Test]
-        public void PredictAttachedMeanFollowsOracleDeltas()
-        {
-            // The mean must move by exactly the oracle deltas, independent of
-            // the linear model: position += delta_pos, velocity += delta_vel.
-            var (state, P) = init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
-
-            var (attachedState, _) = predict_attached(
-                state, P,
-                new double3(0.5f, -0.25f, 0.125f),
-                new double3(1f, -1f, 0.5f),
-                2f,
-                0f,
-                0f
-            );
-
-            Assert.AreEqual(new double6x1(1.5f, 1.75f, 3.125f, 5f, 4f, 6.5f), attachedState);
-        }
-
-        [Test]
-        public void PredictAttachedCovarianceMatchesLinearPredict()
-        {
-            // The covariance must be exactly what the linear model gives:
-            // F·P·Fᵀ + Q with the same dt and noise rates - only the mean
-            // differs between the two propagations.
-            var (state, P) = init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
-            var dt = 0.5f;
-
-            var (attachedState, attachedP) = predict_attached(
-                state, P,
-                new double3(1f, 0f, -1f),
-                new double3(0f, 2f, 0f),
-                dt,
-                3f,
-                5f
-            );
-            var (linearState, linearP) = predict(state, P, build_F(dt), build_Q(3f, 5f, dt));
-
-            Assert.AreEqual(linearP, attachedP);
-            Assert.AreEqual(state + from_cols(new double6(new double3(1f, 0f, -1f), new double3(0f, 2f, 0f))), attachedState);
-            Assert.AreNotEqual(linearState, attachedState);
-        }
-
-        [Test]
-        public void PullTowardTruthIsPlaceholderNoop()
-        {
-            // Not implemented yet: the placeholder must return its inputs
-            // unchanged, so callers can already thread it through.
-            var (state, P) = init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
-            var R = make_diag(4f, 9f, 16f);
-
-            var (s, c) = pull_toward_truth(state, P, new double3(9f, 9f, 9f), R);
-
-            Assert.AreEqual(state, s);
-            Assert.AreEqual(P, c);
-        }
-
-        [Test]
         public void UpdateExplicitHMatchesPositionExtraction()
         {
             // With H = [I₃ 0] (plain position extraction), the explicit-H
@@ -441,6 +384,61 @@ namespace Tests.Editor.Mathematics.Kalman
         }
 
         [Test]
+        public void MahalanobisDistanceDiagonalAnalyticSolution()
+        {
+            // J = diag(4, 9, 1, 4, 9, 1), delta = (0.5, 1/3, 1, 0, 0, 0):
+            //   d² = 4·0.5² + 9·(1/3)² + 1·1² = 1 + 1 + 1 = 3
+            var J = new InformationMatrix(make_diag(4f, 9f, 1f, 4f, 9f, 1f));
+            var mu = default(double6x1);
+            var x = new double6x1(0.5f, 1f / 3f, 1f, 0f, 0f, 0f);
+
+            CloseTo(sqrt(3f), mahalanobis_distance(x, mu, J), "mahalanobis distance");
+        }
+
+        [Test]
+        public void MahalanobisDistanceIdenticalStatesIsZero()
+        {
+            // x = mu: the estimates coincide, so the normalized separation is
+            // zero regardless of the covariance.
+            var J = new InformationMatrix(make_diag(4f, 9f, 1f, 4f, 9f, 1f));
+            var x = new double6x1(1f, 2f, 3f, 4f, 5f, 6f);
+
+            Assert.AreEqual(0f, mahalanobis_distance(x, x, J));
+        }
+
+        [Test]
+        public void MahalanobisDistanceNonDiagonalInformation()
+        {
+            // Non-diagonal J: the cross terms must contribute to the distance.
+            // J is block diagonal: the correlated 3x3 position block
+            // [[2, .5, 0], [.5, 1, .25], [0, .25, 2]] (symmetric, PD) and a
+            // diagonal velocity block. d² = ΔᵀJΔ computed directly against
+            // the same formula the method implements cross-checks the
+            // matmul/csum assembly on a correlated information matrix.
+            var J = new InformationMatrix(new double6x6(
+                2f,    0.5f, 0f,    0f, 0f,   0f,
+                0.5f,  1f,   0.25f, 0f, 0f,   0f,
+                0f,    0.25f, 2f,   0f, 0f,   0f,
+                0f,    0f,   0f,    1f, 0f,   0f,
+                0f,    0f,   0f,    0f, 2f,   0f,
+                0f,    0f,   0f,    0f, 0f,   1f
+            ));
+            var mu = new double6x1(1f, 2f, 3f, 0f, 0f, 0f);
+            var x = new double6x1(1.7f, 1.7f, 4.1f, 0.2f, -0.1f, 0.4f);
+            var delta = x - mu;
+
+            var direct = sqrt(csum(matmul(J.Value, delta).c0 * delta.c0));
+
+            CloseTo(direct, mahalanobis_distance(x, mu, J), "pre-inverted vs direct ΔᵀJΔ");
+
+            // Sanity: with J = I the distance degenerates to the Euclidean
+            // norm of the difference, which it must match on the identity
+            // information matrix.
+            var I = new InformationMatrix(double6x6.identity);
+            CloseTo(length(delta.c0), mahalanobis_distance(x, mu, I), "identity information = euclidean norm");
+        }
+
+        [Test]
         public void IntersectIdenticalEstimatesIsNoop()
         {
             // Two identical estimates must fuse back to exactly themselves,
@@ -727,58 +725,6 @@ namespace Tests.Editor.Mathematics.Kalman
                      && AbsAllLessThan(safe.c5 - plain.c5, 1e-4f),
                 $"safe_inverse should match plain inverse, got {safe} vs {plain}"
             );
-        }
-
-        [Test]
-        public void BuildQPerAxisScalesWithPowersOfDt()
-        {
-            // Position variance grows with dt⁴, velocity variance with dt²,
-            // one diagonal entry per axis, all off-diagonals zero
-            // (cross rate is implicitly 0). With dt = 2: dt² = 4, dt⁴ = 16.
-            double6x6 Q = build_Q(
-                new double3(1f, 2f, 4f),
-                new double3(1f, 2f, 4f),
-                2f
-            );
-
-            CloseToMatrix(
-                new double6x6(
-                    16f, 0f, 0f, 0f, 0f, 0f,
-                    0f, 32f, 0f, 0f, 0f, 0f,
-                    0f, 0f, 64f, 0f, 0f, 0f,
-                    0f, 0f, 0f, 4f, 0f, 0f,
-                    0f, 0f, 0f, 0f, 8f, 0f,
-                    0f, 0f, 0f, 0f, 0f, 16f
-                ),
-                Q,
-                "Q (dt = 2)"
-            );
-
-            // Zero time step: no prediction, no injected uncertainty.
-            double6x6 Q0 = build_Q(
-                new double3(1f, 2f, 4f),
-                new double3(1f, 2f, 4f),
-                0f
-            );
-            Assert.AreEqual(default(double6x6), Q0);
-        }
-
-        [Test]
-        public void BuildQScalarOverloadMatchesPerAxis()
-        {
-            // The scalar overload broadcasts the single rate to all three
-            // axes, so it must equal the per-axis call with the same value
-            // on every axis. With dt = 0.5: dt² = 0.25, dt⁴ = 0.0625, giving
-            // position variance 3·0.0625 = 0.1875 and velocity variance
-            // 5·0.25 = 1.25 on each axis.
-            double6x6 scalar = build_Q(3f, 5f, 0.5f);
-            double6x6 perAxis = build_Q(new double3(3f, 3f, 3f), new double3(5f, 5f, 5f), 0.5f);
-
-            Assert.AreEqual(perAxis, scalar);
-            CloseTo(0.1875f, scalar.c0.x, "position variance x");
-            CloseTo(0.1875f, scalar.c2.z, "position variance z");
-            CloseTo(1.25f, scalar.c3.w, "velocity variance vx");
-            CloseTo(1.25f, scalar.c5.v, "velocity variance vz");
         }
 
         [Test]

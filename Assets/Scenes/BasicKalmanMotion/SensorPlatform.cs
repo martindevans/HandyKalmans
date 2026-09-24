@@ -1,10 +1,13 @@
+using System.Collections.Generic;
 using Drawing;
 using HandyKalman6D.Mathematics.Kalman;
 using HandyKalman6D.Mathematics.Matrices;
+using HandyKalman6D.Mathematics.Vectors;
 using Shapes;
 using Unity.Mathematics;
 using UnityEngine;
 using static HandyKalman6D.Mathematics.Kalman.KalmanCore;
+using static HandyKalman6D.Mathematics.Mathematics;
 
 namespace Scenes.BasicKalmanMotion
 {
@@ -60,17 +63,11 @@ namespace Scenes.BasicKalmanMotion
 
         [Header("Process noise")]
         [SerializeField]
-        private float _processNoisePos = 1f;
-
-        [SerializeField]
-        private float _processNoiseVel = 1f;
+        private float _processNoise = 1f;
 
         [Header("Oracle")]
         [SerializeField]
         private bool _useOracle;
-
-        [SerializeField]
-        private float _oracleSigmaP = 0.01f;
 
         [Header("Draw")]
         [Range(0f, 5f)]
@@ -86,6 +83,9 @@ namespace Scenes.BasicKalmanMotion
         // oracle step can compute real deltas instead of a jump from the origin.
         private bool _oraclePrimed;
 
+        private readonly List<double3> _positionDiffs = new();
+        private readonly List<double3> _velocityDiffs = new();
+
         public double3 EstimatedPosition => _state.EstimatedPosition;
         public double3 EstimatedVelocity => _state.EstimatedVelocity;
 
@@ -98,6 +98,20 @@ namespace Scenes.BasicKalmanMotion
         }
 
         public double3 TrueVelocity => _lastTrueVel;
+
+        public float NEES { get; private set; }
+
+        public float NEESPos { get; private set; }
+
+        public float NEESVel { get; private set; }
+
+        public double3 MeanPositionDiff => MeanDiff(_positionDiffs);
+
+        public double3 MeanVelocityDiff => MeanDiff(_velocityDiffs);
+
+        public double3 StdPositionDiff => StdDiff(_positionDiffs);
+
+        public double3 StdVelocityDiff => StdDiff(_velocityDiffs);
 
         private void Start()
         {
@@ -127,9 +141,7 @@ namespace Scenes.BasicKalmanMotion
                     truePos - _lastTruePos,
                     trueVel - _lastTrueVel,
                     truePos,
-                    build_R(new double3(_oracleSigmaP)),
-                    _processNoisePos,
-                    _processNoiseVel
+                    build_Q(_processNoise, dt)
                 );
             }
             else
@@ -139,7 +151,7 @@ namespace Scenes.BasicKalmanMotion
                 // true state so the next frame's deltas start from here, without
                 // injecting the target's current velocity as a delta.
                 var F = build_F(dt);
-                var Q = build_Q(_processNoisePos, _processNoiseVel, dt);
+                var Q = build_Q(_processNoise, dt);
                 _state.Predict(F, Q);
 
                 _oraclePrimed = _useOracle;
@@ -150,7 +162,60 @@ namespace Scenes.BasicKalmanMotion
 
             // Update out best-guess
             if (EstimatedTarget)
+            {
                 EstimatedTarget.position = (float3)EstimatedPosition;
+
+                if (EstimatedTarget.TryGetComponent<TrailController>(out var tc))
+                    tc.SetTrailType(UseOracle);
+            }
+
+            var r = new double6(truePos, trueVel) - _state.State.c0;
+            var Jr = matmul(_state.InverseCovariance.Value, from_cols(r)).c0;
+            var nees = (float)csum(r * Jr);
+            var neesPos = (float)math.csum(r.xyz * Jr.xyz);
+            var neesVel = (float)math.csum(r.wuv * Jr.wuv);
+
+            float alpha = 1f - math.exp(-0.25f * dt);
+            NEES = math.lerp(NEES, nees, alpha);
+            NEESPos = math.lerp(NEESPos, neesPos, alpha);
+            NEESVel = math.lerp(NEESVel, neesVel, alpha);
+
+            // Rolling window of estimate-minus-true differences (position and
+            // velocity), capped at 128 samples by dropping the oldest.
+            _positionDiffs.Add(EstimatedPosition - truePos);
+            _velocityDiffs.Add(EstimatedVelocity - trueVel);
+            while (_positionDiffs.Count > 128)
+                _positionDiffs.RemoveAt(0);
+            while (_velocityDiffs.Count > 128)
+                _velocityDiffs.RemoveAt(0);
+        }
+
+        private static double3 MeanDiff(List<double3> diffs)
+        {
+            if (diffs.Count == 0)
+                return double3.zero;
+
+            var sum = double3.zero;
+            foreach (var d in diffs)
+                sum += d;
+
+            return sum / diffs.Count;
+        }
+
+        private static double3 StdDiff(List<double3> diffs)
+        {
+            if (diffs.Count < 2)
+                return double3.zero;
+
+            var mean = MeanDiff(diffs);
+            var sumSq = double3.zero;
+            foreach (var d in diffs)
+            {
+                var e = d - mean;
+                sumSq += e * e;
+            }
+
+            return math.sqrt(sumSq / diffs.Count);
         }
 
         /// <summary>

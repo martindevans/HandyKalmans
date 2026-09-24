@@ -103,7 +103,7 @@ namespace Scenes.BasicKalmanMotion
             //     + (I − outer)·σt²    → σt² spread in the plane perpendicular to it
             // is exactly "σr radial, σt transverse", in world coordinates.
 
-            var rhat = (float3)noisyDirection;
+            var rhat = (float3)trueDirection;
             var outer = new double3x3(
                 rhat * rhat.x, // column 0 of rhat·rhatᵀ
                 rhat * rhat.y, // column 1

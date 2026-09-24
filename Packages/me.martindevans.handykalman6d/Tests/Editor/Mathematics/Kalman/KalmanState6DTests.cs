@@ -294,6 +294,68 @@ namespace Tests.Editor.Mathematics.Kalman
             Assert.AreEqual(default(double6x6), b.Covariance.Value);
         }
 
+        // MahalanobisDistance measures a candidate point's separation from the
+        // mean, normalized by the estimate's own uncertainty.
+
+        [Test]
+        public void MahalanobisDistanceDiagonalAnalyticSolution()
+        {
+            // P = diag(4, 1, 4, 9, 1, 9) -> J ≈ diag(1/4, 1, 1/4, 1/9, 1, 1/9).
+            // point − state = (2, 1, 2, 3, 1, 3):
+            //   d² = 4/4 + 1/1 + 4/4 + 9/9 + 1/1 + 9/9 = 6
+            var kalman = new KalmanState6D(default, new(make_diag(4f, 1f, 4f, 9f, 1f, 9f)));
+
+            CloseTo(sqrt(6f), kalman.MahalanobisDistance(new double6x1(2f, 1f, 2f, 3f, 1f, 3f)), "mahalanobis distance");
+        }
+
+        [Test]
+        public void MahalanobisDistanceOfMeanIsZero()
+        {
+            // The mean is zero from itself, whatever the covariance.
+            var state = new double6x1(1f, 2f, 3f, 4f, 5f, 6f);
+            var kalman = new KalmanState6D(state, new(make_diag(4f, 1f, 4f, 9f, 1f, 9f)));
+
+            Assert.AreEqual(0f, kalman.MahalanobisDistance(kalman.State));
+        }
+
+        [Test]
+        public void MahalanobisDistanceMatchesCore()
+        {
+            // The wrapper must be exactly the core function applied to the
+            // state's mean and information matrix.
+            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var kalman = new KalmanState6D(state, P);
+            var point = new double6x1(2f, 2.5f, 3f, 4f, 5f, 6.5f);
+
+            var core = KalmanCore.mahalanobis_distance(state, point, kalman.InverseCovariance);
+
+            Assert.AreEqual(core, kalman.MahalanobisDistance(point));
+        }
+
+        [Test]
+        public void PositionMahalanobisDistanceDiagonalAnalyticSolution()
+        {
+            // The overload splices the candidate position with the estimated
+            // velocity, so only the position difference (2, 1, 2) contributes:
+            //   d² = 4/4 + 1/1 + 4/4 = 3
+            var kalman = new KalmanState6D(new double6x1(1f, 2f, 3f, 4f, 5f, 6f), new(make_diag(4f, 1f, 4f, 9f, 1f, 9f)));
+
+            CloseTo(sqrt(3f), kalman.MahalanobisDistance(new double3(3f, 3f, 5f)), "position mahalanobis distance");
+        }
+
+        [Test]
+        public void PositionMahalanobisDistanceMatchesStateOverload()
+        {
+            // Must equal the 6D overload called with the position spliced
+            // into the estimated velocity.
+            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var kalman = new KalmanState6D(state, P);
+            var position = new double3(2f, 2.5f, 3f);
+            var full = from_cols(new double6(position, kalman.EstimatedVelocity));
+
+            Assert.AreEqual(kalman.MahalanobisDistance(full), kalman.MahalanobisDistance(position));
+        }
+
         private static void CloseTo(double expected, double actual, string what)
         {
             Assert.True(

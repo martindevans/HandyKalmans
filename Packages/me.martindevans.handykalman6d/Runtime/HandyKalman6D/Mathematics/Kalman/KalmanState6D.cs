@@ -1,4 +1,5 @@
 ﻿using HandyKalman6D.Mathematics.Matrices;
+using HandyKalman6D.Mathematics.Vectors;
 using Unity.Mathematics;
 using static HandyKalman6D.Mathematics.Kalman.KalmanCore;
 using static HandyKalman6D.Mathematics.Mathematics;
@@ -8,18 +9,18 @@ namespace HandyKalman6D.Mathematics.Kalman
     public struct KalmanState6D
     {
         private double6x1 _state;
-        public double6x1 State => _state;
+        public readonly double6x1 State => _state;
 
         private CovarianceMatrix _covariance;
-        public CovarianceMatrix Covariance => _covariance;
+        public readonly CovarianceMatrix Covariance => _covariance;
 
         private InformationMatrix _inverseCovariance;
-        public InformationMatrix InverseCovariance => _inverseCovariance;
+        public readonly InformationMatrix InverseCovariance => _inverseCovariance;
 
-        public double3 EstimatedPosition => _state.c0.xyz;
-        public double3 EstimatedVelocity => _state.c0.wuv;
+        public readonly double3 EstimatedPosition => _state.c0.xyz;
+        public readonly double3 EstimatedVelocity => _state.c0.wuv;
 
-        public bool HasInformation
+        public readonly bool HasInformation
         {
             get
             {
@@ -28,7 +29,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             }
         }
 
-        public double InformationContent => math.max(0, trace(_inverseCovariance.Value));
+        public readonly double InformationContent => math.max(0, trace(_inverseCovariance.Value));
 
         public KalmanState6D(double6x1 state, CovarianceMatrix covariance)
         {
@@ -57,21 +58,17 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="delta_pos">Exact position change over the step, in meters.</param>
         /// <param name="delta_vel">Exact velocity change over the step, in meters per second.</param>
         /// <param name="true_pos">Oracle true position at the end of the step.</param>
-        /// <param name="R">3x3 observation noise covariance for the true position.</param>
-        /// <param name="rate_pos">Position process noise rate.</param>
-        /// <param name="rate_vel">Velocity process noise rate.</param>
+        /// <param name="Q">Process noise matrix.</param>
         /// <returns>true if the state was updated, false if the inputs were not finite.</returns>
-        public bool PredictAttached(float dt, in double3 delta_pos, in double3 delta_vel, in double3 true_pos, in double3x3 R, float rate_pos, float rate_vel)
+        public bool PredictAttached(float dt, in double3 delta_pos, in double3 delta_vel, in double3 true_pos, double6x6 Q)
         {
             // Sanity check inputs
             if (!math.any(math.isfinite(delta_pos))
              || !math.any(math.isfinite(delta_vel))
-             || !math.any(math.isfinite(true_pos))
-             || !isfinite(R))
+             || !math.any(math.isfinite(true_pos)))
                 return false;
 
-            var (state, covariance) = predict_attached(_state, Covariance, delta_pos, delta_vel, dt, rate_pos, rate_vel);
-            (state, covariance) = pull_toward_truth(state, covariance, true_pos, R);
+            var (state, covariance) = predict_attached(_state, Covariance, delta_pos, delta_vel, dt, Q);
             return SetState(state, covariance, null);
         }
 
@@ -244,6 +241,48 @@ namespace HandyKalman6D.Mathematics.Kalman
                     break;
                 }
             }
+        }
+
+        /// <summary>
+        /// Mahalanobis distance of a candidate state point from the estimated
+        /// mean, in units of the estimate's own uncertainty:
+        /// <code>d = sqrt((point − state)ᵀ · P⁻¹ · (point − state))</code>
+        /// with P⁻¹ the current information matrix. Zero means the point
+        /// coincides with the mean; a point k σ away along an independent
+        /// axis returns k. The point is treated as a deterministic candidate -
+        /// if it were itself a random estimate with covariance P₂, the
+        /// distance should be measured under P + P₂ instead.
+        /// </summary>
+        /// <param name="point">Candidate state vector [x, y, z, vx, vy, vz] (6x1).</param>
+        /// <returns>Mahalanobis distance from the point to the mean, in σ units.</returns>
+        public readonly float MahalanobisDistance(in double6x1 point)
+        {
+            return mahalanobis_distance(_state, point, InverseCovariance);
+        }
+
+        /// <summary>
+        /// Mahalanobis distance, biased with per-axis weights
+        /// </summary>
+        /// <param name="point"></param>
+        /// <param name="weights"></param>
+        /// <returns></returns>
+        public readonly float MahalanobisDistance(in double6x1 point, in double6 weights)
+        {
+            return mahalanobis_distance(_state, point, InverseCovariance, weights);
+        }
+
+        /// <summary>
+        /// Mahalanobis distance of a candidate position from the estimated
+        /// position, in units of the estimate's own uncertainty. The position
+        /// is spliced with the current velocity estimate into a full 6D
+        /// point, so only the position components differ from the mean and
+        /// the distance is measured under the full 6D information matrix.
+        /// </summary>
+        /// <param name="position">Candidate position in cartesian meters (3D).</param>
+        /// <returns>Mahalanobis distance from the candidate position to the estimated position, in σ units.</returns>
+        public readonly float MahalanobisDistance(double3 position)
+        {
+            return MahalanobisDistance(from_cols(new double6(position, EstimatedVelocity)));
         }
 
         /// <summary>

@@ -204,10 +204,9 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="delta_pos">Exact position change over the step, in meters, from the oracle.</param>
         /// <param name="delta_vel">Exact velocity change over the step, in meters per second, from the oracle.</param>
         /// <param name="dt">Time step in seconds.</param>
-        /// <param name="rate_pos">Position process noise rate; each axis variance is rate·dt⁴.</param>
-        /// <param name="rate_vel">Velocity process noise rate; each axis variance is rate·dt².</param>
+        /// <param name="Q">Process noise matrix</param>
         /// <returns>The updated (state, covariance) after the time step.</returns>
-        public static (double6x1 state, CovarianceMatrix covariance) predict_attached(in double6x1 x, in CovarianceMatrix P, in double3 delta_pos, in double3 delta_vel, float dt, float rate_pos, float rate_vel)
+        public static (double6x1 state, CovarianceMatrix covariance) predict_attached(in double6x1 x, in CovarianceMatrix P, in double3 delta_pos, in double3 delta_vel, float dt, double6x6 Q)
         {
             ref readonly var p = ref P.Value;
 
@@ -216,29 +215,10 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             // Covariance propagates on the linear model.
             var F = build_F(dt);
-            var Q = build_Q(rate_pos, rate_vel, dt);
             var Ft = transpose(F);
             var covariance = matmul(matmul(F, p), Ft) + Q;
 
             return (state, new(covariance));
-        }
-
-        /// <summary>
-        ///   <para>
-        ///     Pulls the mean toward the oracle true position and shrinks the
-        ///     covariance, like an observation fusion with noise covariance R.
-        ///     Not implemented yet: currently a placeholder that returns its
-        ///     inputs unchanged.
-        ///   </para>
-        /// </summary>
-        /// <param name="x">Current state column vector [x, y, z, vx, vy, vz].</param>
-        /// <param name="P">Current 6x6 state covariance.</param>
-        /// <param name="true_pos">Oracle true position in cartesian meters.</param>
-        /// <param name="R">3x3 observation noise covariance for the true position.</param>
-        /// <returns>The (state, covariance), unchanged for now.</returns>
-        public static (double6x1 state, CovarianceMatrix covariance) pull_toward_truth(in double6x1 x, in CovarianceMatrix P, in double3 true_pos, in double3x3 R)
-        {
-            return (x, P);
         }
         #endregion
 
@@ -496,6 +476,59 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
         #endregion
 
+        #region mahalanobis
+        /// <summary>
+        ///   <para>Mahalanobis distance between two 6D state estimates,
+        ///     measured with a pre-inverted covariance:
+        ///     <code>
+        ///       d = sqrt(Δᵀ · J · Δ),   Δ = x − μ,   J = Σ⁻¹
+        ///     </code>
+        ///   </para>
+        ///   <para>
+        ///     The distance is in normalized (σ) units: d = 0 means the two
+        ///     estimates coincide, and d grows as their disagreement becomes
+        ///     large relative to the covariance. It answers "how many sigma
+        ///     apart are these two state estimates?" - useful for judging
+        ///     whether two tracks refer to the same target, or how far an
+        ///     estimate has drifted from a reference state.
+        ///   </para>
+        ///   <para>
+        ///     The covariance inverse J is passed in rather than computed
+        ///     here, so callers that already carry an information matrix
+        ///     (e.g. from intersect_info) can reuse it without a 6x6
+        ///     inversion on the hot path. J must be the inverse of the
+        ///     covariance of the difference x − μ.
+        ///   </para>
+        /// </summary>
+        /// <param name="x">First state column vector [x, y, z, vx, vy, vz] (6x1).</param>
+        /// <param name="mu">Reference state column vector [x, y, z, vx, vy, vz] (6x1).</param>
+        /// <param name="info">Pre-inverted 6x6 covariance (information matrix) J = Σ⁻¹ of the difference x − mu.</param>
+        /// <returns>Mahalanobis distance d = sqrt((x−mu)ᵀ·J·(x−mu)), in σ units.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float mahalanobis_distance(in double6x1 x, in double6x1 mu, in InformationMatrix info)
+        {
+            var delta = x - mu;
+            var Jd = matmul(info.Value, delta);
+            return (float)sqrt(csum(Jd.c0 * delta.c0));
+        }
+
+        /// <summary>
+        /// Mahalanobis distance between two 6D state estimates, with per-axis weights
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="mu"></param>
+        /// <param name="info"></param>
+        /// <param name="weight"></param>
+        /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float mahalanobis_distance(in double6x1 x, in double6x1 mu, in InformationMatrix info, in double6 weight)
+        {
+            var delta = from_cols((x - mu).c0 * weight);
+            var Jd = matmul(info.Value, delta);
+            return (float)sqrt(csum(Jd.c0 * delta.c0));
+        }
+        #endregion
+
         #region intersection
         /// <summary>
         /// Perform intersection with per-inverted matrices
@@ -612,17 +645,29 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///     model less and leans more on the observations.
         ///   </para>
         ///   <para>
-        ///     The inputs are per-axis noise rates (x, y, z); the variances are
-        ///     computed internally, scaled by the length of the prediction step:
+        ///     The input is a per-axis acceleration noise rate q; the individual
+        ///     variances are derived from it using the standard integrated
+        ///     white-noise-acceleration structure:
         ///     <code>
-        ///       q_pos   = rate_pos * dt⁴    (per axis)
-        ///       q_vel   = rate_vel * dt²    (per axis)
-        ///       q_cross = 0                 (implicit rate_cross = 0)
+        ///       q_pos   = q * dt⁴ / 4   (per axis)
+        ///       q_vel   = q * dt²       (per axis)
+        ///       q_cross = q * dt³ / 2   (per axis)
         ///     </code>
         ///     The powers of dt express how far the state drifts the longer we
         ///     predict without an observation: position error grows with dt⁴,
-        ///     velocity error with dt².
-        ///     <code>
+        ///     velocity error with dt², and the cross term with dt³.
+        ///   </para>
+        ///   <para>
+        ///     Note that q_pos, q_vel and q_cross all come from the <b>same</b> q.
+        ///     In a constant-velocity model there is only one physical quantity
+        ///     being modeled - unmodeled acceleration - and position, velocity and
+        ///     cross uncertainty are all consequences of it. They are not
+        ///     independent knobs and must not be tuned separately. The cross term
+        ///     is what lets a position update inform velocity (and vice versa),
+        ///     so it must be present and consistent with the diagonals.
+        ///   </para>
+        ///   <para>
+        ///   <code>
         ///       Q = [ q_pos    0        0        q_cross  0        0       ]
         ///           [ 0        q_pos    0        0        q_cross  0       ]
         ///           [ 0        0        q_pos    0        0        q_cross ]
@@ -630,50 +675,35 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///           [ 0        q_cross  0        0        q_vel    0       ]
         ///           [ 0        0        q_cross  0        0        q_vel   ]
         ///     </code>
-        ///     (q_pos / q_vel above are the per-axis values, one row per axis.)
+        ///     (q_pos / q_vel / q_cross above are the per-axis values, one row per axis.)
         ///   </para>
         /// </summary>
-        /// <param name="rate_pos">Per-axis position noise rates; each axis variance is rate·dt⁴.</param>
-        /// <param name="rate_vel">Per-axis velocity noise rates; each axis variance is rate·dt².</param>
+        /// <param name="q">
+        ///   Per-axis acceleration noise rates. For a target accelerating at
+        ///   a_max (e.g. centripetal + manoeuvre), a reasonable scale is q ≈ a_max².
+        /// </param>
         /// <param name="dt">Time step in seconds.</param>
-        public static double6x6 build_Q(in double3 rate_pos, in double3 rate_vel, float dt)
+        public static double6x6 build_Q(in double3 q, float dt)
         {
-            // Inputs are rates; the variances grow with the prediction step length.
             var dt2 = dt * dt;
-            var q_pos_x = rate_pos.x * dt2 * dt2;
-            var q_pos_y = rate_pos.y * dt2 * dt2;
-            var q_pos_z = rate_pos.z * dt2 * dt2;
-            var q_vel_x = rate_vel.x * dt2;
-            var q_vel_y = rate_vel.y * dt2;
-            var q_vel_z = rate_vel.z * dt2;
+            var dt3 = dt2 * dt;
+            var dt4 = dt2 * dt2;
 
-            // q_cross would be rate_cross * dt³, but rate_cross is implicitly zero.
-            var q_cross = 0f;
-
-            // Rows of Q, matching the layout in the docs above.
             return from_rows(
-                new double6(q_pos_x, 0f, 0f, q_cross, 0f, 0f),
-                new double6(0f, q_pos_y, 0f, 0f, q_cross, 0f),
-                new double6(0f, 0f, q_pos_z, 0f, 0f, q_cross),
-                new double6(q_cross, 0f, 0f, q_vel_x, 0f, 0f),
-                new double6(0f, q_cross, 0f, 0f, q_vel_y, 0f),
-                new double6(0f, 0f, q_cross, 0f, 0f, q_vel_z)
+                new double6(qpp(q.x), 0, 0, qpv(q.x), 0, 0),
+                new double6(0, qpp(q.y), 0, 0, qpv(q.y), 0),
+                new double6(0, 0, qpp(q.z), 0, 0, qpv(q.z)),
+                new double6(qpv(q.x), 0, 0, qvv(q.x), 0, 0),
+                new double6(0, qpv(q.y), 0, 0, qvv(q.y), 0),
+                new double6(0, 0, qpv(q.z), 0, 0, qvv(q.z))
             );
-        }
 
-        /// <summary>
-        ///   <para>build_Q overload: applies the same noise rate to all three axes.</para>
-        /// </summary>
-        /// <param name="rate_pos">Position noise rate, applied to x, y and z.</param>
-        /// <param name="rate_vel">Velocity noise rate, applied to x, y and z.</param>
-        /// <param name="dt">Time step in seconds.</param>
-        public static double6x6 build_Q(float rate_pos, float rate_vel, float dt)
-        {
-            return build_Q(
-                new double3(rate_pos, rate_pos, rate_pos),
-                new double3(rate_vel, rate_vel, rate_vel),
-                dt
-            );
+            // Per-axis 2x2 block for [p, v]:
+            //   [ q*dt^4/4   q*dt^3/2 ]
+            //   [ q*dt^3/2   q*dt^2   ]
+            double qpp(double qi) => qi * dt4 * 0.25;
+            double qpv(double qi) => qi * dt3 * 0.5;
+            double qvv(double qi) => qi * dt2;
         }
 
         /// <summary>
