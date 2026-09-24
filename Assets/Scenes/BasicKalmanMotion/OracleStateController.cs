@@ -1,7 +1,5 @@
-using HandyKalman6D.Mathematics.Vectors;
 using Unity.Mathematics;
 using UnityEngine;
-using static HandyKalman6D.Mathematics.Mathematics;
 
 namespace Scenes.BasicKalmanMotion
 {
@@ -33,12 +31,12 @@ namespace Scenes.BasicKalmanMotion
             if (!Target)
                 return;
 
-            // Calculate distance of true state from estimate
-            var trueState = new double6((float3)Target.ActualTarget.position, Target.TrueVelocity);
-            var weights = new double6(_positionWeight, _positionWeight, _positionWeight, _velocityWeight, _velocityWeight, _velocityWeight);
-            var dist = Target.State.MahalanobisDistance(from_cols(trueState), weights);
+            // Weighted euclidean distance
+            var posDist = math.distance((float3)Target.ActualTarget.position, Target.EstimatedPosition);
+            var velDist = math.distance((float3)Target.TrueVelocity, Target.EstimatedVelocity);
+            var dist = posDist * _positionWeight + velDist * _velocityWeight;
 
-            _score = dist - _threshold;
+            _score = (float)dist - _threshold;
             var deadband = _threshold * _deadband * 0.5f;
 
             // Set oracle mode

@@ -1,3 +1,4 @@
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace Scenes.BasicKalmanMotion
@@ -25,30 +26,66 @@ namespace Scenes.BasicKalmanMotion
 
         public Vector3 Velocity => _velocity;
 
+        // The radial (centripetal) acceleration, as the second partial difference of Position().
+        public float3 RadialAcceleration
+        {
+            get
+            {
+                var t = Time.time;
+                const float h = 0.001f;
+
+                var pos0 = Position(t - h);
+                var pos1 = Position(t);
+                var pos2 = Position(t + h);
+
+                return (pos2 - pos1 * 2f + pos0) / (h * h);
+            }
+        }
+
+        // The vertical acceleration, as the second partial difference of Altitude().
+        public float3 VerticalAcceleration
+        {
+            get
+            {
+                var t = Time.time;
+                const float h = 0.001f;
+
+                var vertical = (Altitude(t + h) - Altitude(t) * 2f + Altitude(t - h)) / (h * h);
+                return new Vector3(0f, vertical, 0f);
+            }
+        }
+
         private void Update()
         {
-            _angle += _radialSpeed * Time.deltaTime;
+            var pos = Position(Time.time);
+            pos.y = Altitude(Time.time);
 
-            // Set position
-            var x = Mathf.Cos(_angle) * _radius;
-            var z = Mathf.Sin(_angle) * _radius;
-            var y = Altitude();
-            var position = new Vector3(x, y, z);
-            transform.position = position;
+            transform.position = pos;
 
             // Update velocity
             if (_previousPosition.HasValue)
             {
                 var dt = Time.deltaTime;
                 if (dt > 0.0001f)
-                    _velocity = (position - _previousPosition.Value) / dt;
+                    _velocity = (pos - _previousPosition.Value) / dt;
             }
-            _previousPosition = position;
+            _previousPosition = pos;
         }
 
-        private float Altitude()
+        private Vector3 Position(float time)
         {
-            var t = Time.time * _verticalFrequency * 2f * Mathf.PI;
+            var angle = (_radialSpeed * time) % math.PI2;
+
+            // Set position
+            var x = Mathf.Cos(angle) * _radius;
+            var z = Mathf.Sin(angle) * _radius;
+
+            return new float3(x, 0, z);
+        }
+
+        private float Altitude(float time)
+        {
+            var t = time * _verticalFrequency * 2f * Mathf.PI;
             return Mathf.Sin(t) * _verticalDistance * 0.7f
                  + Mathf.Sin(t * 3f + Mathf.PI / 2f) * _verticalDistance * 0.3f;
         }

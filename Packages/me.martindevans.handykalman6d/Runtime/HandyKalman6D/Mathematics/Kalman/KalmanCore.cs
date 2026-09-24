@@ -183,6 +183,55 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
 
         /// <summary>
+        ///   <para>Time update with a known control input.</para>
+        ///   <para>
+        ///     Same as the plain <c>predict</c>, but the state model includes the
+        ///     control term B·u, which the caller pre-computes:
+        ///     <code>
+        ///       x' = F · x + B·u
+        ///       P' = F · P · Fᵀ + Q
+        ///     </code>
+        ///   </para>
+        ///   <para>
+        ///     B (6x3) maps the 3D control input u into the 6D state; the caller
+        ///     passes the product B·u as <paramref name="Bu"/>. For the
+        ///     constant-velocity model driven by a per-axis acceleration u:
+        ///     <code>
+        ///       B = [ ½dt²  0      0      ]
+        ///           [ 0     ½dt²   0      ]
+        ///           [ 0     0      ½dt²   ]
+        ///           [ dt    0      0      ]
+        ///           [ 0     dt     0      ]
+        ///           [ 0     0      dt     ]
+        ///     </code>
+        ///     (rows 0-2 position, rows 3-5 velocity).
+        ///     Since u is assumed known exactly, it shifts the mean but adds no
+        ///     uncertainty: P propagates exactly as in <c>predict</c>.
+        ///   </para>
+        /// </summary>
+        /// <param name="x">Current state column vector [x, y, z, vx, vy, vz].</param>
+        /// <param name="P">Current 6x6 state covariance.</param>
+        /// <param name="F">6x6 state transition matrix for the time step.</param>
+        /// <param name="Bu">Pre-computed control term B·u (6x1), e.g. from a per-axis acceleration u.</param>
+        /// <param name="Q">6x6 process noise covariance for the time step.</param>
+        /// <returns>The updated (state, covariance) after the time step.</returns>
+        public static (double6x1 state, CovarianceMatrix covariance) predict(in double6x1 x, in CovarianceMatrix P, in double6x6 F, in double6x1 Bu, in double6x6 Q)
+        {
+            ref readonly var p = ref P.Value;
+
+            // Fᵀ is needed once for the covariance update.
+            var Ft = transpose(F);
+
+            // x' = F·x + B·u
+            var state = matmul(F, x) + Bu;
+
+            // P' = F·P·Fᵀ + Q (u is known exactly, so it adds no uncertainty)
+            var covariance = matmul(matmul(F, p), Ft) + Q;
+
+            return (state, new(covariance));
+        }
+
+        /// <summary>
         ///   <para>
         ///     Oracle-driven time update. The mean follows exact (oracle) motion -
         ///     e.g. a propagator's true orbital deltas - while the covariance

@@ -50,6 +50,19 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
 
         /// <summary>
+        /// Advance this state forwards in time using dynamics model (f), process noise (q)
+        /// and a pre-computed control term (bu)
+        /// </summary>
+        /// <param name="f">Dynamics model</param>
+        /// <param name="q">Process noise</param>
+        /// <param name="bu">Pre-computed control term B·u (6x1)</param>
+        public void Predict(double6x6 f, double6x6 q, double6x1 bu)
+        {
+            var (state, covariance) = predict(_state, Covariance, f, bu, q);
+            SetState(state, covariance, null);
+        }
+
+        /// <summary>
         /// Advance this state with oracle-provided motion: the mean follows the
         /// exact position/velocity deltas while the covariance propagates on the
         /// linear constant-velocity model. See <c>KalmanCore.predict_attached</c>.

@@ -1,7 +1,4 @@
-using System;
-using Drawing;
 using Shapes;
-using Unity.Mathematics;
 using UnityEngine;
 
 namespace Scenes.BasicKalmanMotion
@@ -21,12 +18,15 @@ namespace Scenes.BasicKalmanMotion
         {
             _path.AddPoint(transform.position, _oracle ? Color.green : Color.red);
 
-            while (_path.Count > 4096)
+            while (_path.Count > 1024)
                 _path.RemovePointAt(0);
         }
 
         public override void DrawShapes(Camera cam)
         {
+            if (_path.Count <= 1)
+                return;
+
             using (Draw.Command(cam))
             {
                 Draw.Polyline(_path);

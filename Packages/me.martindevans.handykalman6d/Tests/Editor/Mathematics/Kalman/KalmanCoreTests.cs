@@ -54,6 +54,47 @@ namespace Tests.Editor.Mathematics.Kalman
         }
 
         [Test]
+        public void PredictWithControlInput()
+        {
+            // Constant-velocity model with per-axis acceleration input u, dt = 2 s,
+            // Q = 0. F·x moves position by v·dt = (2, 2, 2); B·u adds
+            // (½·dt²·u, dt·u) = (4, 0, 0, 4, 0, 0), so the state lands on
+            // (6, 2, 2, 5, 1, 1).
+            // Covariance: F·P·Fᵀ on the diagonal P gives position variance
+            // σp² + dt²·σv² = 4 + 4·9 = 40, position↔velocity cross term
+            // dt·σv² = 18, and velocity variance unchanged at 9.
+            var x = new double6x1(0f, 0f, 0f, 1f, 1f, 1f);
+            var P = new CovarianceMatrix(make_diag(4f, 4f, 4f, 9f, 9f, 9f));
+            var F = build_F(2f);
+            var B = from_rows(
+                new double3(2f, 0f, 0f),
+                new double3(0f, 2f, 0f),
+                new double3(0f, 0f, 2f),
+                new double3(2f, 0f, 0f),
+                new double3(0f, 2f, 0f),
+                new double3(0f, 0f, 2f)
+            );
+            var u = new double3(2f, 0f, 0f);
+            var Bu = matmul(B, new double3x1(u));
+
+            var (state, covariance) = predict(x, P, F, Bu, default);
+
+            CloseToVec(new double6x1(6f, 2f, 2f, 5f, 1f, 1f), state, "state");
+            CloseToMatrix(
+                new double6x6(
+                    40f, 0f,  0f,  18f, 0f,  0f,
+                    0f,  40f, 0f,  0f,  18f, 0f,
+                    0f,  0f,  40f, 0f,  0f,  18f,
+                    18f, 0f,  0f,  9f,  0f,  0f,
+                    0f,  18f, 0f,  0f,  9f,  0f,
+                    0f,  0f,  18f, 0f,  0f,  9f
+                ),
+                covariance.Value,
+                "covariance"
+            );
+        }
+
+        [Test]
         public void UpdateExplicitHMatchesPositionExtraction()
         {
             // With H = [I₃ 0] (plain position extraction), the explicit-H

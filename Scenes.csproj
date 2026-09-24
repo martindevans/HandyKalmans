@@ -65,6 +65,7 @@
     <Analyzer Include="D:\Unity\6000.6.0f1\Editor\Data\BCLExtensions\TargetingPacks\netstandard2.1\analyzers\dotnet\roslyn4.0\cs\System.Text.Json.SourceGeneration.dll" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Assets\Scenes\BasicKalmanMotion\HardlockDecision.cs" />
     <Compile Include="Assets\Scenes\BasicKalmanMotion\TrailController.cs" />
     <Compile Include="Assets\Scenes\BasicKalmanMotion\MovingObject.cs" />
     <Compile Include="Assets\Scenes\BasicKalmanMotion\CovarianceIntersectionCommsLink.cs" />
@@ -1244,6 +1245,10 @@
     </Reference>
     <Reference Include="System.Text.Json">
       <HintPath>D:\Unity\6000.6.0f1\Editor\Data\BCLExtensions\TargetingPacks\netstandard2.1\ref\System.Text.Json.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.TextMeshPro">
+      <HintPath>Library\ScriptAssemblies\Unity.TextMeshPro.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="UnityEditor.UI">

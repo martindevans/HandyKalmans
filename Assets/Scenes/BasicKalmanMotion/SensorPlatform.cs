@@ -61,13 +61,18 @@ namespace Scenes.BasicKalmanMotion
         [SerializeField]
         private float _initialSigmaV = 50f;
 
-        [Header("Process noise")]
+        [Header("Update")]
         [SerializeField]
         private float _processNoise = 1f;
 
-        [Header("Oracle")]
         [SerializeField]
         private bool _useOracle;
+
+        [SerializeField]
+        private bool _useRadialAcceleration;
+
+        [SerializeField]
+        private bool _useVerticalAcceleration;
 
         [Header("Draw")]
         [Range(0f, 5f)]
@@ -146,13 +151,26 @@ namespace Scenes.BasicKalmanMotion
             }
             else
             {
-                // Advance state on the linear constant-velocity model. This is also
-                // the priming step when the oracle is (re)enabled: it records the
-                // true state so the next frame's deltas start from here, without
-                // injecting the target's current velocity as a delta.
-                var F = build_F(dt);
-                var Q = build_Q(_processNoise, dt);
-                _state.Predict(F, Q);
+                if ((_useRadialAcceleration || _useVerticalAcceleration) && ActualTarget.TryGetComponent(out MovingObject movObj))
+                {
+                    var accel = float3.zero;
+                    if (_useRadialAcceleration)
+                        accel += movObj.RadialAcceleration;
+                    if (_useVerticalAcceleration)
+                        accel += movObj.VerticalAcceleration;
+
+                    var F = build_F(dt);
+                    var Q = build_Q(_processNoise, dt);
+                    var dt2 = dt * dt;
+                    var Bu = from_cols(new double6(0.5f * dt2 * accel, dt * accel));
+                    _state.Predict(F, Q, Bu);
+                }
+                else
+                {
+                    var F = build_F(dt);
+                    var Q = build_Q(_processNoise, dt);
+                    _state.Predict(F, Q);
+                }
 
                 _oraclePrimed = _useOracle;
             }
