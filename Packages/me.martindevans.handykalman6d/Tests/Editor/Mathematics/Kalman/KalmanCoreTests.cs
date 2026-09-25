@@ -430,7 +430,7 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // J = diag(4, 9, 1, 4, 9, 1), delta = (0.5, 1/3, 1, 0, 0, 0):
             //   d² = 4·0.5² + 9·(1/3)² + 1·1² = 1 + 1 + 1 = 3
-            var J = new InformationMatrix((double6x6)make_diag(4f, 9f, 1f, 4f, 9f, 1f));
+            var J = new InformationMatrix(make_diag(4f, 9f, 1f, 4f, 9f, 1f));
             var mu = default(double6x1);
             var x = new double6x1(0.5f, 1f / 3f, 1f, 0f, 0f, 0f);
 
@@ -442,7 +442,7 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // x = mu: the estimates coincide, so the normalized separation is
             // zero regardless of the covariance.
-            var J = new InformationMatrix((double6x6)make_diag(4f, 9f, 1f, 4f, 9f, 1f));
+            var J = new InformationMatrix(make_diag(4f, 9f, 1f, 4f, 9f, 1f));
             var x = new double6x1(1f, 2f, 3f, 4f, 5f, 6f);
 
             Assert.AreEqual(0f, mahalanobis_distance(x, x, J));
@@ -457,12 +457,12 @@ namespace Tests.Editor.Mathematics.Kalman
             // diagonal velocity block. d² = ΔᵀJΔ computed directly against
             // the same formula the method implements cross-checks the
             // matmul/csum assembly on a correlated information matrix.
-            var J = new InformationMatrix(new double6x6(
-                2f,    0.5f, 0f,    0f, 0f,   0f,
-                0.5f,  1f,   0.25f, 0f, 0f,   0f,
-                0f,    0.25f, 2f,   0f, 0f,   0f,
-                0f,    0f,   0f,    1f, 0f,   0f,
-                0f,    0f,   0f,    0f, 2f,   0f,
+            var J = new InformationMatrix(new doubleSymmetric6x6(
+                2f,    
+                0.5f,  1f,   
+                0f,    0.25f, 2f,   
+                0f,    0f,   0f,    1f, 
+                0f,    0f,   0f,    0f, 2f,  
                 0f,    0f,   0f,    0f, 0f,   1f
             ));
             var mu = new double6x1(1f, 2f, 3f, 0f, 0f, 0f);
@@ -476,7 +476,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // Sanity: with J = I the distance degenerates to the Euclidean
             // norm of the difference, which it must match on the identity
             // information matrix.
-            var I = new InformationMatrix(double6x6.identity);
+            var I = new InformationMatrix(doubleSymmetric6x6.identity);
             CloseTo(length(delta.c0), mahalanobis_distance(x, mu, I), "identity information = euclidean norm");
         }
 
@@ -485,10 +485,16 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // Two identical estimates must fuse back to exactly themselves,
             // whatever the weight - there is no new information to add.
-            var P = new CovarianceMatrix((doubleSymmetric6x6)make_diag(2f, 2f, 2f, 2f, 2f, 2f));
+            var P = new CovarianceMatrix(make_diag(2f, 2f, 2f, 2f, 2f, 2f));
             var x = new double6x1(1f, 1f, 1f, 0f, 0f, 0f);
 
-            var (state, covariance, _) = intersect_info(x, new(cholesky_inverse(P.Value)), x, new(cholesky_inverse(P.Value)), 0.5f);
+            var (state, covariance, _) = intersect_info(
+                x,
+                new(cholesky_inverse(P.Value)),
+                x,
+                new(cholesky_inverse(P.Value)),
+                0.5f
+            );
 
             CloseToVec(x, state, "state");
             CloseToMatrix(P.Value, covariance.Value, "covariance");
@@ -500,11 +506,17 @@ namespace Tests.Editor.Mathematics.Kalman
             // Zero means, different diagonal covariances. In the information
             // domain each axis fuses as 0.5·(1/4) + 0.5·(1/1) = 0.625, so the
             // fused variance is 1/0.625 = 1.6 - a harmonic-mean-style blend.
-            double6x6 P0 = (double6x6)make_diag(4f, 4f, 4f, 4f, 4f, 4f);
-            double6x6 P1 = (double6x6)make_diag(1f, 1f, 1f, 1f, 1f, 1f);
+            doubleSymmetric6x6 P0 = make_diag(4f, 4f, 4f, 4f, 4f, 4f);
+            doubleSymmetric6x6 P1 = make_diag(1f, 1f, 1f, 1f, 1f, 1f);
             double6x1 zero = default;
 
-            var (state, covariance, _) = intersect_info(zero, new(cholesky_inverse(P0)), zero, new(cholesky_inverse(P1)), 0.5f);
+            var (state, covariance, _) = intersect_info(
+                zero,
+                new(cholesky_inverse(P0)),
+                zero,
+                new(cholesky_inverse(P1)),
+                0.5f
+            );
 
             CloseTo(1.6f, covariance.PositionVariance.x, "fused variance x");
             CloseTo(1.6f, covariance.VelocityVariance.x, "fused variance vx");
@@ -594,8 +606,8 @@ namespace Tests.Editor.Mathematics.Kalman
         [Test]
         public void ChooseOmegaFavorsMoreConfidentEstimate()
         {
-            double6x6 tight = (double6x6)make_diag(1f, 1f, 1f, 1f, 1f, 1f);
-            double6x6 loose = (double6x6)make_diag(99f, 99f, 99f, 99f, 99f, 99f);
+            doubleSymmetric6x6 tight = make_diag(1f, 1f, 1f, 1f, 1f, 1f);
+            doubleSymmetric6x6 loose = make_diag(99f, 99f, 99f, 99f, 99f, 99f);
 
             var tightInv = new InformationMatrix(cholesky_inverse(tight));   // diag(1, 1, 1, 1, 1, 1)
             var looseInv = new InformationMatrix(cholesky_inverse(loose));   // diag(0.25, ..., 0.25)
@@ -628,8 +640,8 @@ namespace Tests.Editor.Mathematics.Kalman
             //
             // Tolerance is 0.05 to accommodate a reduced secant iteration count.
             // With the g ≈ 0 early-out in place, the actual error here is ~0.
-            var first = new InformationMatrix((double6x6)make_diag(4f, 4f, 4f, 1f, 1f, 1f));
-            var second = new InformationMatrix((double6x6)make_diag(1f, 1f, 1f, 4f, 4f, 4f));
+            var first = new InformationMatrix(make_diag(4f, 4f, 4f, 1f, 1f, 1f));
+            var second = new InformationMatrix(make_diag(1f, 1f, 1f, 4f, 4f, 4f));
 
             var forward = choose_omega(first, second);
             var reverse = choose_omega(second, first);
@@ -650,8 +662,8 @@ namespace Tests.Editor.Mathematics.Kalman
             //
             // The first term falls with ω, the second rises. They cross by symmetry
             // at ω = 0.5, and both endpoints give trace = 3.75 vs. 2.4 at the centre.
-            var firstInv = new InformationMatrix((double6x6)make_diag(4f, 4f, 4f, 1f, 1f, 1f));
-            var secondInv = new InformationMatrix((double6x6)make_diag(1f, 1f, 1f, 4f, 4f, 4f));
+            var firstInv = new InformationMatrix(make_diag(4f, 4f, 4f, 1f, 1f, 1f));
+            var secondInv = new InformationMatrix(make_diag(1f, 1f, 1f, 4f, 4f, 4f));
 
             CloseTo(0.5f, choose_omega(firstInv, secondInv)!.Value, "omega (complementary diagonal)");
         }
@@ -745,31 +757,6 @@ namespace Tests.Editor.Mathematics.Kalman
         }
 
         [Test]
-        public void SafeInverseMatchesPlainInverseForWellConditionedCovariance()
-        {
-            var cov = new double6x6(
-                4f,   1f,   0f,   0.5f, 0f,   0f,
-                1f,   3f,   0f,   0f,   0.5f, 0f,
-                0f,   0f,   2f,   0f,   0f,   0.5f,
-                0.5f, 0f,   0f,   1f,   0f,   0f,
-                0f,   0.5f, 0f,   0f,   1f,   0f,
-                0f,   0f,   0.5f, 0f,   0f,   1f
-            );
-
-            var plain = cholesky_inverse(cov);
-            var safe = cholesky_inverse(cov);
-
-            Assert.True(AbsAllLessThan(safe.c0 - plain.c0, 1e-4f)
-                     && AbsAllLessThan(safe.c1 - plain.c1, 1e-4f)
-                     && AbsAllLessThan(safe.c2 - plain.c2, 1e-4f)
-                     && AbsAllLessThan(safe.c3 - plain.c3, 1e-4f)
-                     && AbsAllLessThan(safe.c4 - plain.c4, 1e-4f)
-                     && AbsAllLessThan(safe.c5 - plain.c5, 1e-4f),
-                $"cholesky_inverse should match plain inverse, got {safe} vs {plain}"
-            );
-        }
-
-        [Test]
         public void Invert6x6()
         {
             var a = new double6x6(
@@ -806,7 +793,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // rounding is introduced anywhere along the way.
             var sigma = double6x6.identity;
 
-            var info = cholesky_inverse(sigma);
+            var info = (double6x6)cholesky_inverse(sigma);
 
             Assert.AreEqual(sigma, info);
         }
@@ -886,7 +873,7 @@ namespace Tests.Editor.Mathematics.Kalman
 
             CloseToMatrix(full, chol, "cholesky vs full inverse", 1e-6f);
             CloseToMatrix(double6x6.identity, matmul(sigma, chol), "σ · σ⁻¹ = I", 1e-10f);
-            CloseToMatrix(chol, transpose(chol), "symmetry", 1e-10f);
+            CloseToMatrix(chol, transpose((double6x6)chol), "symmetry", 1e-10f);
         }
 
         [Test]

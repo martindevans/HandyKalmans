@@ -612,7 +612,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             );
             var state = matmul(covariance, info);
 
-            return (state, new(symmetrize(covariance)), new(J));
+            return (state, new(covariance), new(J));
         }
 
         /// <summary>
@@ -879,7 +879,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///   Σ = L·Lᵀ,  M = L⁻¹ (forward substitution),  Σ⁻¹ = Mᵀ·M.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double6x6 cholesky_inverse(in doubleDiagonal6x6 input)
+        public static doubleSymmetric6x6 cholesky_inverse(in doubleDiagonal6x6 input)
         {
             var full = (double6x6)input;
             return cholesky_inverse(full);
@@ -890,17 +890,19 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///   Σ = L·Lᵀ,  M = L⁻¹ (forward substitution),  Σ⁻¹ = Mᵀ·M.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double6x6 cholesky_inverse(in doubleSymmetric6x6 input)
+        public static doubleSymmetric6x6 cholesky_inverse(in doubleSymmetric6x6 input)
         {
             var full = (double6x6)input;
             return cholesky_inverse(full);
+
+
         }
 
         /// <summary>
         /// Inverts a symmetric positive-definite 6x6 via Cholesky:
         ///   Σ = L·Lᵀ,  M = L⁻¹ (forward substitution),  Σ⁻¹ = Mᵀ·M.
         /// </summary>
-        public static double6x6 cholesky_inverse(in double6x6 input)
+        public static doubleSymmetric6x6 cholesky_inverse(in double6x6 input)
         {
             var L = cholesky(input);
 
@@ -981,15 +983,14 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             var d55 = m55 * m55;
 
-            return new double6x6
-            {
-                c0 = new double6(d00, d01, d02, d03, d04, d05),
-                c1 = new double6(d01, d11, d12, d13, d14, d15),
-                c2 = new double6(d02, d12, d22, d23, d24, d25),
-                c3 = new double6(d03, d13, d23, d33, d34, d35),
-                c4 = new double6(d04, d14, d24, d34, d44, d45),
-                c5 = new double6(d05, d15, d25, d35, d45, d55)
-            };
+            return new doubleSymmetric6x6(
+                d00, 
+                d01, d11, 
+                d02, d12, d22, 
+                d03, d13, d23, d33,
+                d04, d14, d24, d34, d44, 
+                d05, d15, d25, d35, d45, d55
+            );
         }
 
         /// <summary>

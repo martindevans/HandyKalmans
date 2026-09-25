@@ -104,13 +104,13 @@ namespace HandyKalman6D.Mathematics
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static unsafe void SwapRows(double* m, int r0, int r1)
         {
-            if (r0 == r1)
-                return;
-
-            for (var c = 0; c < 6; c++)
+            if (r0 != r1)
             {
-                var col = m + c * 6;
-                (col[r0], col[r1]) = (col[r1], col[r0]);
+                for (var c = 0; c < 6; c++)
+                {
+                    var col = m + c * 6;
+                    (col[r0], col[r1]) = (col[r1], col[r0]);
+                }
             }
         }
 

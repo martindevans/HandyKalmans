@@ -112,6 +112,17 @@ namespace HandyKalman6D.Mathematics.Matrices
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static doubleSymmetric6x6 operator +(doubleSymmetric6x6 a, doubleSymmetric6x6 b)
+        {
+            return new doubleSymmetric6x6(
+                a.s00 + b.s00, a.s10 + b.s10, a.s11 + b.s11, a.s20 + b.s20, a.s21 + b.s21, a.s22 + b.s22,
+                a.s30 + b.s30, a.s31 + b.s31, a.s32 + b.s32, a.s33 + b.s33, a.s40 + b.s40, a.s41 + b.s41,
+                a.s42 + b.s42, a.s43 + b.s43, a.s44 + b.s44, a.s50 + b.s50, a.s51 + b.s51, a.s52 + b.s52,
+                a.s53 + b.s53, a.s54 + b.s54, a.s55 + b.s55
+            );
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static doubleSymmetric6x6 operator *(doubleSymmetric6x6 a, double b)
         {
             return new doubleSymmetric6x6(

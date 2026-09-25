@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Unity.Mathematics;
 using static HandyKalman6D.Mathematics.Mathematics;
 using static Unity.Mathematics.math;
+using static Tests.Editor.Mathematics.MatrixTestHelpers;
 
 namespace Tests.Editor.Mathematics.Kalman
 {
@@ -25,7 +26,12 @@ namespace Tests.Editor.Mathematics.Kalman
             Assert.AreEqual(covariance, kalman.Covariance);
             Assert.AreEqual(new double3(1f, 2f, 3f), kalman.EstimatedPosition);
             Assert.AreEqual(new double3(4f, 5f, 6f), kalman.EstimatedVelocity);
-            CloseTo6x6((double6x6)make_diag(0.25f, 0.25f, 0.25f, 1f, 1f, 1f), kalman.InverseCovariance.Value, "inverse covariance");
+
+            CloseToMatrix(
+                (double6x6)make_diag(0.25f, 0.25f, 0.25f, 1f, 1f, 1f),
+                kalman.InverseCovariance.Value,
+                "inverse covariance"
+            );
         }
 
         [Test]
@@ -91,7 +97,7 @@ namespace Tests.Editor.Mathematics.Kalman
 
             var info = KalmanCore.cholesky_inverse(kalman.Covariance.Value);
 
-            CloseTo6x6(
+            CloseToMatrix(
                 info,
                 kalman.InverseCovariance.Value,
                 "inverse covariance"
@@ -248,8 +254,16 @@ namespace Tests.Editor.Mathematics.Kalman
 
             a.Intersect(new KalmanState6D(state, P));
 
-            CloseTo6x1(savedState, a.State, "state");
-            CloseTo6x6((double6x6)savedCovariance.Value, (double6x6)a.Covariance.Value, "covariance");
+            CloseToVec(
+                savedState,
+                a.State,
+                "state"
+            );
+            CloseToMatrix(
+                (double6x6)savedCovariance.Value,
+                (double6x6)a.Covariance.Value,
+                "covariance"
+            );
         }
 
         [Test]
@@ -302,27 +316,6 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             Assert.True(
                 abs(actual - expected) < 1e-4f,
-                $"{what}: expected {expected}, got {actual}"
-            );
-        }
-
-        private static void CloseTo6x1(double6x1 expected, double6x1 actual, string what)
-        {
-            Assert.True(
-                AbsAllLessThan(expected.c0 - actual.c0, 1e-4f),
-                $"{what}: expected {expected}, got {actual}"
-            );
-        }
-
-        private static void CloseTo6x6(double6x6 expected, double6x6 actual, string what)
-        {
-            Assert.True(
-                AbsAllLessThan(expected.c0 - actual.c0, 1e-4f)
-                    && AbsAllLessThan(expected.c1 - actual.c1, 1e-4f)
-                    && AbsAllLessThan(expected.c2 - actual.c2, 1e-4f)
-                    && AbsAllLessThan(expected.c3 - actual.c3, 1e-4f)
-                    && AbsAllLessThan(expected.c4 - actual.c4, 1e-4f)
-                    && AbsAllLessThan(expected.c5 - actual.c5, 1e-4f),
                 $"{what}: expected {expected}, got {actual}"
             );
         }

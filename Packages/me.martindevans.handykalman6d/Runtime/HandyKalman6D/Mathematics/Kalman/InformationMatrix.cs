@@ -4,9 +4,9 @@ namespace HandyKalman6D.Mathematics.Kalman
 {
     public struct InformationMatrix
     {
-        public double6x6 Value;
+        public doubleSymmetric6x6 Value;
 
-        public InformationMatrix(double6x6 value)
+        public InformationMatrix(doubleSymmetric6x6 value)
         {
             Value = value;
         }
