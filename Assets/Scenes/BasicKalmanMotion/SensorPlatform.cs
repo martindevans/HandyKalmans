@@ -363,8 +363,6 @@ namespace Scenes.BasicKalmanMotion
 
         public override void DrawShapes(Camera cam)
         {
-            var covariance = _state.Covariance.Value;
-
             using (Draw.Command(cam))
             {
                 Draw.LineGeometry = LineGeometry.Volumetric3D;
@@ -382,11 +380,7 @@ namespace Scenes.BasicKalmanMotion
                 // true uncertainty region. The proper covariance ellipsoid comes from the
                 // upper-left 3x3 position block's eigendecomposition P = V Λ Vᵀ: the columns
                 // of V are the principal-axis directions and λ the variance along each.
-                var Ppos = new double3x3(
-                    new double3(covariance.c0.x, covariance.c0.y, covariance.c0.z),
-                    new double3(covariance.c1.x, covariance.c1.y, covariance.c1.z),
-                    new double3(covariance.c2.x, covariance.c2.y, covariance.c2.z)
-                );
+                var Ppos = _state.Covariance.PositionCovariance();
                 CovarianceDecompositionJacobi3x3(Ppos, out var lambda, out var vectors);
 
                 // The three principal semi-axes are k·√λᵢ along each eigenvector (k = the

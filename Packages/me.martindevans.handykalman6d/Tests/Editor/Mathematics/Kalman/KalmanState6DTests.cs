@@ -17,7 +17,7 @@ namespace Tests.Editor.Mathematics.Kalman
         public void ConstructorStoresStateCovarianceAndInverse()
         {
             var state = new double6x1(1f, 2f, 3f, 4f, 5f, 6f);
-            var covariance = new CovarianceMatrix(make_diag(4f, 4f, 4f, 1f, 1f, 1f));
+            var covariance = new CovarianceMatrix((doubleSymmetric6x6)make_diag(4f, 4f, 4f, 1f, 1f, 1f));
 
             var kalman = new KalmanState6D(state, covariance);
 
@@ -25,14 +25,14 @@ namespace Tests.Editor.Mathematics.Kalman
             Assert.AreEqual(covariance, kalman.Covariance);
             Assert.AreEqual(new double3(1f, 2f, 3f), kalman.EstimatedPosition);
             Assert.AreEqual(new double3(4f, 5f, 6f), kalman.EstimatedVelocity);
-            CloseTo6x6(make_diag(0.25f, 0.25f, 0.25f, 1f, 1f, 1f), kalman.InverseCovariance.Value, "inverse covariance");
+            CloseTo6x6((double6x6)make_diag(0.25f, 0.25f, 0.25f, 1f, 1f, 1f), kalman.InverseCovariance.Value, "inverse covariance");
         }
 
         [Test]
         public void InformationContentIsTraceOfInverseCovariance()
         {
             // P = 4·I on every axis -> J = 0.25·I, so trace(J) = 6·0.25 = 1.5.
-            var kalman = new KalmanState6D(default, new(make_diag(4f, 4f, 4f, 4f, 4f, 4f)));
+            var kalman = new KalmanState6D(default, new((doubleSymmetric6x6)make_diag(4f, 4f, 4f, 4f, 4f, 4f)));
 
             Assert.IsTrue(kalman.HasInformation);
             Assert.AreEqual(1.5f, kalman.InformationContent, delta:0.001f);
@@ -55,7 +55,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // A negative-definite covariance inverts to a negative information
             // matrix; the max(0, trace) clamp must drop that to 0, leaving no
             // usable information.
-            var kalman = new KalmanState6D(default, new(make_diag(-1f, -1f, -1f, -1f, -1f, -1f)));
+            var kalman = new KalmanState6D(default, new((doubleSymmetric6x6)make_diag(-1f, -1f, -1f, -1f, -1f, -1f)));
 
             Assert.IsFalse(kalman.HasInformation);
             Assert.AreEqual(0f, kalman.InformationContent);
@@ -68,7 +68,7 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // P = I, one second ahead with no process noise: position gains
             // v·dt, and P' = F·Fᵀ couples position to velocity (cross term 1).
-            var kalman = new KalmanState6D(new double6x1(0f, 0f, 0f, 1f, 0f, 0f), new(double6x6.identity));
+            var kalman = new KalmanState6D(new double6x1(0f, 0f, 0f, 1f, 0f, 0f), new(doubleSymmetric6x6.identity));
             var F = KalmanCore.build_F(1f);
 
             kalman.Predict(F, default);
@@ -85,7 +85,7 @@ namespace Tests.Editor.Mathematics.Kalman
                 new double6(0f, 1f, 0f, 0f, 1f, 0f),
                 new double6(0f, 0f, 1f, 0f, 0f, 1f)
             );
-            Assert.AreEqual(expectedP, kalman.Covariance.Value);
+            Assert.AreEqual(expectedP, (double6x6)kalman.Covariance.Value);
 
             // The inverse covariance is recomputed from the new covariance.
 
@@ -105,10 +105,10 @@ namespace Tests.Editor.Mathematics.Kalman
             var F = KalmanCore.build_F(0.5f);
             var Q = make_diag(0.5f, 0.5f, 0.5f, 0.1f, 0.1f, 0.1f);
 
-            var (coreState, coreP) = KalmanCore.predict(state, P, F, Q);
+            var (coreState, coreP) = KalmanCore.predict(state, P, F, (double6x6)Q);
 
             var kalman = new KalmanState6D(state, P);
-            kalman.Predict(F, Q);
+            kalman.Predict(F, (double6x6)Q);
 
             Assert.AreEqual(coreState, kalman.State);
             Assert.AreEqual(coreP, kalman.Covariance);
@@ -144,11 +144,11 @@ namespace Tests.Editor.Mathematics.Kalman
             // P = I and R = I: the gain is exactly 0.5 per axis, so each
             // position variance halves (1 -> 0.5) while the untouched
             // velocity variances stay at 1.
-            var kalman = new KalmanState6D(default, new(double6x6.identity));
+            var kalman = new KalmanState6D(default, new(doubleSymmetric6x6.identity));
 
             Assert.IsTrue(kalman.Observe(default, make_diag(1f, 1f, 1f)));
 
-            Assert.AreEqual(make_diag(0.5f, 0.5f, 0.5f, 1f, 1f, 1f), kalman.Covariance.Value);
+            Assert.AreEqual((double6x6)make_diag(0.5f, 0.5f, 0.5f, 1f, 1f, 1f), (double6x6)kalman.Covariance.Value);
         }
 
         [Test]
@@ -169,7 +169,7 @@ namespace Tests.Editor.Mathematics.Kalman
         [Test]
         public void ObserveRejectsNonFiniteInputs()
         {
-            var kalman = new KalmanState6D(default, new(double6x6.identity));
+            var kalman = new KalmanState6D(default, new(doubleSymmetric6x6.identity));
             var savedState = kalman.State;
             var savedCovariance = kalman.Covariance;
 
@@ -190,7 +190,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // Position variance is zero and R is zero, so S = H·P·Hᵀ + R = 0
             // cannot be inverted: the update produces NaN, SetState rejects
             // it, and the previous state is kept.
-            var kalman = new KalmanState6D(default, new(make_diag(0f, 0f, 0f, 1f, 1f, 1f)));
+            var kalman = new KalmanState6D(default, new((doubleSymmetric6x6)make_diag(0f, 0f, 0f, 1f, 1f, 1f)));
             var savedState = kalman.State;
             var savedCovariance = kalman.Covariance;
 
@@ -208,19 +208,19 @@ namespace Tests.Editor.Mathematics.Kalman
             // Doppler-like: H measures vx only. P = I, R = 1 -> gain 0.5,
             // so vx moves halfway toward the measurement (1 -> 1.5) and its
             // variance halves (1 -> 0.5); everything else is untouched.
-            var kalman = new KalmanState6D(new double6x1(0f, 0f, 0f, 1f, 0f, 0f), new(double6x6.identity));
+            var kalman = new KalmanState6D(new double6x1(0f, 0f, 0f, 1f, 0f, 0f), new(doubleSymmetric6x6.identity));
             var H = new double1x6(0f, 0f, 0f, 1f, 0f, 0f);
 
             Assert.IsTrue(kalman.Observe(2f, H, 1f));
 
             Assert.AreEqual(new double6x1(0f, 0f, 0f, 1.5f, 0f, 0f), kalman.State);
-            Assert.AreEqual(make_diag(1f, 1f, 1f, 0.5f, 1f, 1f), kalman.Covariance.Value);
+            Assert.AreEqual((double6x6)make_diag(1f, 1f, 1f, 0.5f, 1f, 1f), (double6x6)kalman.Covariance.Value);
         }
 
         [Test]
         public void ScalarObserveRejectsNonFiniteInputs()
         {
-            var kalman = new KalmanState6D(new double6x1(0f, 0f, 0f, 1f, 0f, 0f), new(double6x6.identity));
+            var kalman = new KalmanState6D(new double6x1(0f, 0f, 0f, 1f, 0f, 0f), new(doubleSymmetric6x6.identity));
             var savedState = kalman.State;
             var savedCovariance = kalman.Covariance;
             var H = new double1x6(0f, 0f, 0f, 1f, 0f, 0f);
@@ -249,7 +249,7 @@ namespace Tests.Editor.Mathematics.Kalman
             a.Intersect(new KalmanState6D(state, P));
 
             CloseTo6x1(savedState, a.State, "state");
-            CloseTo6x6(savedCovariance.Value, a.Covariance.Value, "covariance");
+            CloseTo6x6((double6x6)savedCovariance.Value, (double6x6)a.Covariance.Value, "covariance");
         }
 
         [Test]
@@ -293,9 +293,9 @@ namespace Tests.Editor.Mathematics.Kalman
             a.Intersect(b);
 
             Assert.AreEqual(default(double6x1), a.State);
-            Assert.AreEqual(default(double6x6), a.Covariance.Value);
+            Assert.AreEqual(default(double6x6), (double6x6)a.Covariance.Value);
             Assert.AreEqual(default(double6x1), b.State);
-            Assert.AreEqual(default(double6x6), b.Covariance.Value);
+            Assert.AreEqual(default(double6x6), (double6x6)b.Covariance.Value);
         }
 
         private static void CloseTo(double expected, double actual, string what)

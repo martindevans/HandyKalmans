@@ -36,7 +36,8 @@ namespace Tests.Editor.Mathematics.Functions
         [Test]
         public void MakeDiag6x6()
         {
-            var m = make_diag(1f, 2f, 3f, 4f, 5f, 6f);
+            var m = (double6x6)make_diag(1f, 2f, 3f, 4f, 5f, 6f);
+
             var expected = double6x6.from_cols(
                 new double6(1f, 0f, 0f, 0f, 0f, 0f),
                 new double6(0f, 2f, 0f, 0f, 0f, 0f),

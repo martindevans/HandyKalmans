@@ -46,7 +46,7 @@ namespace Scenes.BasicKalmanMotion
             var errorSq = math.lengthsq(e);
 
             var c = cov.Value;
-            var varianceSum = c.c0.x + c.c1.y + c.c2.z;
+            var varianceSum = c.s00 + c.s11 + c.s22;
 
             return math.sqrt(errorSq + varianceSum);   // expected RMS position error, in meters
         }

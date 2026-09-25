@@ -113,7 +113,7 @@ namespace HandyKalman6D.Mathematics.Kalman
                 sigma_v2.z
             );
 
-            return (state, new(covariance));
+            return (state, new((doubleSymmetric6x6)covariance));
         }
 
         /// <summary>
@@ -179,7 +179,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             // P' = F · P · Fᵀ + Q
             var covariance = matmul(matmul(F, p), Ft) + Q;
 
-            return (state, new(covariance));
+            return (state, new(symmetrize(covariance)));
         }
 
         /// <summary>
@@ -228,7 +228,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             // P' = F·P·Fᵀ + Q (u is known exactly, so it adds no uncertainty)
             var covariance = matmul(matmul(F, p), Ft) + Q;
 
-            return (state, new(covariance));
+            return (state, new(symmetrize(covariance)));
         }
 
         /// <summary>
@@ -267,7 +267,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var Ft = transpose(F);
             var covariance = matmul(matmul(F, p), Ft) + Q;
 
-            return (state, new(covariance));
+            return (state, new(symmetrize(covariance)));
         }
         #endregion
 
@@ -360,7 +360,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var I_KH = double6x6.identity - matmul(K, H);
             var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R_cart), transpose(K));
 
-            return (state, new(covariance));
+            return (state, new(symmetrize(covariance)));
         }
 
         /// <summary>
@@ -399,7 +399,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var I_KH = double6x6.identity - matmul(K, H);
             var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
 
-            return (state, new(covariance));
+            return (state, new(symmetrize(covariance)));
         }
 
         /// <summary>
@@ -438,7 +438,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var I_KH = double6x6.identity - matmul(K, H);
             var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(K, transpose(K)) * R;
 
-            return (state, new(covariance));
+            return (state, new(symmetrize(covariance)));
         }
 
         /// <summary>
@@ -482,7 +482,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var I_KH = double6x6.identity - matmul(K, H);
             var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
 
-            return (state, new(covariance));
+            return (state, new(symmetrize(covariance)));
         }
 
         /// <summary>
@@ -521,7 +521,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var I_KH = double6x6.identity - matmul(K, H);
             var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
 
-            return (state, new(covariance));
+            return (state, new(symmetrize(covariance)));
         }
         #endregion
 
@@ -612,7 +612,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             );
             var state = matmul(covariance, info);
 
-            return (state, new(covariance), new(J));
+            return (state, new(symmetrize(covariance)), new(J));
         }
 
         /// <summary>
@@ -836,8 +836,8 @@ namespace HandyKalman6D.Mathematics.Kalman
             ref readonly var p = ref P.Value;
 
             // Square root of (n + λ)·P via Cholesky (lower triangular L with
-            // L·Lᵀ = (n + λ)·P). Symmetrize first for numerical safety.
-            var scaled = symmetrize(p) * (n + lambda);
+            // L·Lᵀ = (n + λ)·P).
+            var scaled = p * (n + lambda);
             var sqrtP = cholesky(scaled);
 
             // Columns of the Cholesky factor are the ± offsets of the point pairs.
@@ -877,11 +877,32 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <summary>
         /// Inverts a symmetric positive-definite 6x6 via Cholesky:
         ///   Σ = L·Lᵀ,  M = L⁻¹ (forward substitution),  Σ⁻¹ = Mᵀ·M.
-        /// Returns false if the Cholesky factorization fails (matrix not PD).
         /// </summary>
-        public static double6x6 cholesky_inverse(in double6x6 sigma)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static double6x6 cholesky_inverse(in doubleDiagonal6x6 input)
         {
-            var L = cholesky(sigma);
+            var full = (double6x6)input;
+            return cholesky_inverse(full);
+        }
+
+        /// <summary>
+        /// Inverts a symmetric positive-definite 6x6 via Cholesky:
+        ///   Σ = L·Lᵀ,  M = L⁻¹ (forward substitution),  Σ⁻¹ = Mᵀ·M.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static double6x6 cholesky_inverse(in doubleSymmetric6x6 input)
+        {
+            var full = (double6x6)input;
+            return cholesky_inverse(full);
+        }
+
+        /// <summary>
+        /// Inverts a symmetric positive-definite 6x6 via Cholesky:
+        ///   Σ = L·Lᵀ,  M = L⁻¹ (forward substitution),  Σ⁻¹ = Mᵀ·M.
+        /// </summary>
+        public static double6x6 cholesky_inverse(in double6x6 input)
+        {
+            var L = cholesky(input);
 
             // ---- M = L⁻¹ via forward substitution (L·M = I), column by column ----
             // M is lower triangular; M[i,j] = 0 for i < j.

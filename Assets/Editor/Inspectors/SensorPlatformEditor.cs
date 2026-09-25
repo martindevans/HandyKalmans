@@ -56,8 +56,8 @@ namespace Inspectors
 
                     // Diagonals, column-major: c0.x/c1.y/c2.z are the position block,
                     // c3.w/c4.u/c5.v the velocity block (same pattern as choose_omega).
-                    var posTrace = math.max(0f, cov.c0.x + cov.c1.y + cov.c2.z);
-                    var velTrace = math.max(0f, cov.c3.w + cov.c4.u + cov.c5.v);
+                    var posTrace = math.max(0f, cov.s00 + cov.s11 + cov.s22);
+                    var velTrace = math.max(0f, cov.s33 + cov.s44 + cov.s55);
 
                     EditorGUILayout.LabelField("pos RMS", $"{math.sqrt(posTrace):0.##} m");
                     EditorGUILayout.LabelField("vel RMS", $"{math.sqrt(velTrace):0.##} m/s");

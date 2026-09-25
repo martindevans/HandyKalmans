@@ -124,7 +124,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // K = Hᵀ·S⁻¹. With x = (1,2,0,0,0,0) and z = (0,2,0) the
             // innovation is y = (1,0,0), pulling x up to 1.4 and y down to 1.8.
             var x = new double6x1(1f, 2f, 0f, 0f, 0f, 0f);
-            var P = new CovarianceMatrix(double6x6.identity);
+            var P = new CovarianceMatrix(doubleSymmetric6x6.identity);
             var H = from_rows(
                 new double6(1f, -1f, 0f, 0f, 0f, 0f),
                 new double6(0f, 1f, 0f, 0f, 0f, 0f),
@@ -141,11 +141,12 @@ namespace Tests.Editor.Mathematics.Kalman
             // The fused position block is (I − K·H)·P·(I − K·H)ᵀ + K·R·Kᵀ:
             // diag(0.6, ·, 0.5) with a 0.08 x↔y cross term, and the
             // unmeasured velocity variances stay at 1.
-            CloseTo(covariance.Value.c0.x, 0.6f, "variance x");
-            CloseTo(covariance.Value.c0.y, 0.2f, "covariance x·y");
-            CloseTo(covariance.Value.c1.y, 0.4f, "variance y");
-            CloseTo(covariance.Value.c2.z, 0.5f, "variance z");
-            Assert.AreEqual(1f, covariance.Value.c3.w);
+            CloseTo(covariance.PositionVariance.x, 0.6f, "variance x");
+            CloseTo(covariance.PositionCovarianceX.y, 0.2f, "covariance x·y");
+            CloseTo(covariance.PositionVariance.y, 0.4f, "variance y");
+            CloseTo(covariance.PositionVariance.z, 0.5f, "variance z");
+
+            Assert.AreEqual(1f, covariance.VelocityVariance.x);
 
             // An observation always removes uncertainty.
             Assert.Less(trace(covariance.Value), trace(P.Value));
@@ -197,7 +198,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var (state, covariance) = update(x, P, H, z, R);
 
             CloseToVec(new double6x1(2f, 0.5f, 2f, 2f, 3f, 5f), state, "state");
-            CloseToMatrix(make_diag(2f, 2f, 2f, 4.5f, 9f, 9f), covariance.Value, "covariance");
+            CloseToMatrix((double6x6)make_diag(2f, 2f, 2f, 4.5f, 9f, 9f), covariance.Value, "covariance");
             Assert.Less(trace(covariance.Value), trace(P.Value));
         }
 
@@ -214,7 +215,7 @@ namespace Tests.Editor.Mathematics.Kalman
             //        = diag(0.5, 0.5, 0.5, 0.6875, 0.6875, 1)
             var invSqrt2 = 1f / sqrt(2f);
             var x = new double6x1(0f, 0f, 0f, 1f, 1f, 0f);
-            var P = new CovarianceMatrix(double6x6.identity);
+            var P = new CovarianceMatrix(doubleSymmetric6x6.identity);
             var H = from_rows(
                 new double6(1f, 0f, 0f, 0f, 0f, 0f),
                 new double6(0f, 1f, 0f, 0f, 0f, 0f),
@@ -318,7 +319,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var (state, covariance) = update(x, P, H, z, R);
 
             CloseToVec(new double6x1(2f, 1.2f, 2f, 3.6f, 2f, 5f), state, "state");
-            CloseToMatrix(make_diag(2f, 0.8f, 2f, 0.9f, 4.5f, 4.5f), covariance.Value, "covariance");
+            CloseToMatrix((double6x6)make_diag(2f, 0.8f, 2f, 0.9f, 4.5f, 4.5f), covariance.Value, "covariance");
             Assert.Less(trace(covariance.Value), trace(P.Value));
         }
 
@@ -355,7 +356,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var (state, covariance) = update(x, P, H, z, R);
 
             CloseToVec(new double6x1(1.25f, 1.75f, 3.125f, 4f, 4.8585787f, 6.25f), state, "state");
-            CloseToMatrix(make_diag(2f, 2f, 2f, 4.5f, 0.9f, 4.5f), covariance.Value, "covariance");
+            CloseToMatrix((double6x6)make_diag(2f, 2f, 2f, 4.5f, 0.9f, 4.5f), covariance.Value, "covariance");
             Assert.Less(trace(covariance.Value), trace(P.Value));
         }
 
@@ -382,7 +383,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var (state, covariance) = update(x, P, H, z, R);
 
             Assert.AreEqual(x, state);
-            CloseToMatrix(make_diag(0.8f, 0.9f, 0.5f, 4f / 3f, 4f / 3f, 4f / 3f), covariance.Value, "covariance");
+            CloseToMatrix((double6x6)make_diag(0.8f, 0.9f, 0.5f, 4f / 3f, 4f / 3f, 4f / 3f), covariance.Value, "covariance");
             Assert.Less(trace(covariance.Value), trace(P.Value));
         }
 
@@ -398,7 +399,7 @@ namespace Tests.Editor.Mathematics.Kalman
             float[] rc = { 4f, 4f, 4f, 1f, 9f, 9f };
 
             var x = new double6x1(0f, 1f, 2f, 0f, 3f, 5f);
-            var P = new CovarianceMatrix(make_diag(rc[0], rc[1], rc[2], rc[3], rc[4], rc[5]));
+            var P = new CovarianceMatrix((doubleSymmetric6x6)make_diag(rc[0], rc[1], rc[2], rc[3], rc[4], rc[5]));
             var H = double6x6.identity;
             var z = new double6x1(zc[0], zc[1], zc[2], zc[3], zc[4], zc[5]);
             var R = make_diag(rc[0], rc[1], rc[2], rc[3], rc[4], rc[5]);
@@ -429,7 +430,7 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // J = diag(4, 9, 1, 4, 9, 1), delta = (0.5, 1/3, 1, 0, 0, 0):
             //   d² = 4·0.5² + 9·(1/3)² + 1·1² = 1 + 1 + 1 = 3
-            var J = new InformationMatrix(make_diag(4f, 9f, 1f, 4f, 9f, 1f));
+            var J = new InformationMatrix((double6x6)make_diag(4f, 9f, 1f, 4f, 9f, 1f));
             var mu = default(double6x1);
             var x = new double6x1(0.5f, 1f / 3f, 1f, 0f, 0f, 0f);
 
@@ -441,7 +442,7 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // x = mu: the estimates coincide, so the normalized separation is
             // zero regardless of the covariance.
-            var J = new InformationMatrix(make_diag(4f, 9f, 1f, 4f, 9f, 1f));
+            var J = new InformationMatrix((double6x6)make_diag(4f, 9f, 1f, 4f, 9f, 1f));
             var x = new double6x1(1f, 2f, 3f, 4f, 5f, 6f);
 
             Assert.AreEqual(0f, mahalanobis_distance(x, x, J));
@@ -484,7 +485,7 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // Two identical estimates must fuse back to exactly themselves,
             // whatever the weight - there is no new information to add.
-            var P = new CovarianceMatrix(make_diag(2f, 2f, 2f, 2f, 2f, 2f));
+            var P = new CovarianceMatrix((doubleSymmetric6x6)make_diag(2f, 2f, 2f, 2f, 2f, 2f));
             var x = new double6x1(1f, 1f, 1f, 0f, 0f, 0f);
 
             var (state, covariance, _) = intersect_info(x, new(cholesky_inverse(P.Value)), x, new(cholesky_inverse(P.Value)), 0.5f);
@@ -499,14 +500,14 @@ namespace Tests.Editor.Mathematics.Kalman
             // Zero means, different diagonal covariances. In the information
             // domain each axis fuses as 0.5·(1/4) + 0.5·(1/1) = 0.625, so the
             // fused variance is 1/0.625 = 1.6 - a harmonic-mean-style blend.
-            double6x6 P0 = make_diag(4f, 4f, 4f, 4f, 4f, 4f);
-            double6x6 P1 = make_diag(1f, 1f, 1f, 1f, 1f, 1f);
+            double6x6 P0 = (double6x6)make_diag(4f, 4f, 4f, 4f, 4f, 4f);
+            double6x6 P1 = (double6x6)make_diag(1f, 1f, 1f, 1f, 1f, 1f);
             double6x1 zero = default;
 
             var (state, covariance, _) = intersect_info(zero, new(cholesky_inverse(P0)), zero, new(cholesky_inverse(P1)), 0.5f);
 
-            CloseTo(1.6f, covariance.Value.c0.x, "fused variance x");
-            CloseTo(1.6f, covariance.Value.c3.w, "fused variance vx");
+            CloseTo(1.6f, covariance.PositionVariance.x, "fused variance x");
+            CloseTo(1.6f, covariance.VelocityVariance.x, "fused variance vx");
             CloseTo(0f, state.c0.x, "fused state x");
         }
 
@@ -536,7 +537,7 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // With equal covariances the fused mean is ω·x0 + (1−ω)·x1.
             // ω = 0.25 leans on estimate 0, so x lands at 0.25·0 + 0.75·10 = 7.5.
-            var I = new CovarianceMatrix(double6x6.identity);
+            var I = new CovarianceMatrix(doubleSymmetric6x6.identity);
             var x0 = new double6x1(0f, 0f, 0f, 0f, 0f, 0f);
             var x1 = new double6x1(10f, 0f, 0f, 0f, 0f, 0f);
 
@@ -552,8 +553,8 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // ω = 0 discards estimate 0 entirely (result = estimate 1);
             // ω = 1 discards estimate 1 entirely (result = estimate 0).
-            var P0 = new CovarianceMatrix(make_diag(2f, 2f, 2f, 2f, 2f, 2f));
-            var P1 = new CovarianceMatrix(make_diag(1f, 1f, 1f, 1f, 1f, 1f));
+            var P0 = new CovarianceMatrix((doubleSymmetric6x6)make_diag(2f, 2f, 2f, 2f, 2f, 2f));
+            var P1 = new CovarianceMatrix((doubleSymmetric6x6)make_diag(1f, 1f, 1f, 1f, 1f, 1f));
             var x0 = new double6x1(1f, 2f, 3f, 4f, 5f, 6f);
             var x1 = new double6x1(10f, 20f, 30f, 40f, 50f, 60f);
 
@@ -575,7 +576,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // omega is a convex weight on [0, 1]; outside that range the fused
             // information matrix is no longer a convex combination of the two,
             // so the method refuses to fuse.
-            var P = new CovarianceMatrix(make_diag(2f, 2f, 2f, 2f, 2f, 2f));
+            var P = new CovarianceMatrix((doubleSymmetric6x6)make_diag(2f, 2f, 2f, 2f, 2f, 2f));
             var x = new double6x1(1f, 1f, 1f, 0f, 0f, 0f);
             var J = new InformationMatrix(cholesky_inverse(P.Value));
 
@@ -593,8 +594,8 @@ namespace Tests.Editor.Mathematics.Kalman
         [Test]
         public void ChooseOmegaFavorsMoreConfidentEstimate()
         {
-            double6x6 tight = make_diag(1f, 1f, 1f, 1f, 1f, 1f);
-            double6x6 loose = make_diag(99f, 99f, 99f, 99f, 99f, 99f);
+            double6x6 tight = (double6x6)make_diag(1f, 1f, 1f, 1f, 1f, 1f);
+            double6x6 loose = (double6x6)make_diag(99f, 99f, 99f, 99f, 99f, 99f);
 
             var tightInv = new InformationMatrix(cholesky_inverse(tight));   // diag(1, 1, 1, 1, 1, 1)
             var looseInv = new InformationMatrix(cholesky_inverse(loose));   // diag(0.25, ..., 0.25)
@@ -627,8 +628,8 @@ namespace Tests.Editor.Mathematics.Kalman
             //
             // Tolerance is 0.05 to accommodate a reduced secant iteration count.
             // With the g ≈ 0 early-out in place, the actual error here is ~0.
-            var first = new InformationMatrix(make_diag(4f, 4f, 4f, 1f, 1f, 1f));
-            var second = new InformationMatrix(make_diag(1f, 1f, 1f, 4f, 4f, 4f));
+            var first = new InformationMatrix((double6x6)make_diag(4f, 4f, 4f, 1f, 1f, 1f));
+            var second = new InformationMatrix((double6x6)make_diag(1f, 1f, 1f, 4f, 4f, 4f));
 
             var forward = choose_omega(first, second);
             var reverse = choose_omega(second, first);
@@ -649,8 +650,8 @@ namespace Tests.Editor.Mathematics.Kalman
             //
             // The first term falls with ω, the second rises. They cross by symmetry
             // at ω = 0.5, and both endpoints give trace = 3.75 vs. 2.4 at the centre.
-            var firstInv = new InformationMatrix(make_diag(4f, 4f, 4f, 1f, 1f, 1f));
-            var secondInv = new InformationMatrix(make_diag(1f, 1f, 1f, 4f, 4f, 4f));
+            var firstInv = new InformationMatrix((double6x6)make_diag(4f, 4f, 4f, 1f, 1f, 1f));
+            var secondInv = new InformationMatrix((double6x6)make_diag(1f, 1f, 1f, 4f, 4f, 4f));
 
             CloseTo(0.5f, choose_omega(firstInv, secondInv)!.Value, "omega (complementary diagonal)");
         }
@@ -818,7 +819,11 @@ namespace Tests.Editor.Mathematics.Kalman
 
             var info = cholesky_inverse(sigma);
 
-            CloseToMatrix(make_diag(0.25f, 1f / 9f, 1f, 0.25f, 1f / 9f, 1f), info, "diagonal inverse");
+            CloseToMatrix(
+                (double6x6)make_diag(0.25f, 1f / 9f, 1f, 0.25f, 1f / 9f, 1f),
+                info,
+                "diagonal inverse"
+            );
         }
 
         [Test]
@@ -920,7 +925,7 @@ namespace Tests.Editor.Mathematics.Kalman
                 new double6(0f, 0f, 0f, 0f, 1f, 0f),
                 new double6(0f, 0f, 0f, 0f, 0f, 1f)
             );
-            var D = make_diag(4f, 1f, 2f, 9f, 1f, 3f);
+            var D = (double6x6)make_diag(4f, 1f, 2f, 9f, 1f, 3f);
             var sigma = matmul(matmul(V, D), transpose(V));
 
             var full = inverse(sigma);

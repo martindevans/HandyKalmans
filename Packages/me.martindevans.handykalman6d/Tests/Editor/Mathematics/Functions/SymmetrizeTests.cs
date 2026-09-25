@@ -26,7 +26,7 @@ namespace Tests.Editor.Mathematics.Functions
                 15f, 18.5f, 22f, 25.5f, 29f, 32.5f,
                 18.5f, 22f, 25.5f, 29f, 32.5f, 36f
             );
-            Assert.AreEqual(expected, symmetrize(m));
+            Assert.AreEqual(expected, (double6x6)symmetrize(m));
         }
 
         [Test]
@@ -40,7 +40,7 @@ namespace Tests.Editor.Mathematics.Functions
                 5f, 11f, 17f, 23f, 29f, 30f,
                 6f, 12f, 18f, 24f, 30f, 36f
             );
-            Assert.AreEqual(m, symmetrize(m));
+            Assert.AreEqual(m, (double6x6)symmetrize(m));
         }
     }
 }

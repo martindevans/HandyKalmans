@@ -37,8 +37,13 @@ namespace HandyKalman6D.Mathematics
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool isfinite(double6x6 m)
         {
-            return isfinite(m.c0) & isfinite(m.c1) & isfinite(m.c2)
-                 & isfinite(m.c3) & isfinite(m.c4) & isfinite(m.c5);
+            return m.IsFinite();
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static bool isfinite(doubleSymmetric6x6 m)
+        {
+            return m.IsFinite();
         }
     }
 }

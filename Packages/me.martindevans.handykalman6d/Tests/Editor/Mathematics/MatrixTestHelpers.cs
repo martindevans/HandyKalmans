@@ -68,6 +68,46 @@ namespace Tests.Editor.Mathematics
             CloseToMatrix(expected, actual, "CloseToMatrix", tolerance);
         }
 
+        public static void CloseToMatrix(doubleSymmetric6x6 expected, double6x6 actual, string what, double tolerance = 1e-4f)
+        {
+            CloseToMatrix(
+                (double6x6)expected,
+                actual,
+                what,
+                tolerance
+            );
+        }
+
+        public static void CloseToMatrix(doubleSymmetric6x6 expected, doubleSymmetric6x6 actual, string what, double tolerance = 1e-4f)
+        {
+            CloseToMatrix(
+                (double6x6)expected,
+                (double6x6)actual,
+                what,
+                tolerance
+            );
+        }
+
+        public static void CloseToMatrix(double6x6 expected, doubleSymmetric6x6 actual, string what, double tolerance = 1e-4f)
+        {
+            CloseToMatrix(
+                expected,
+                (double6x6)actual,
+                what,
+                tolerance
+            );
+        }
+
+        public static void CloseToMatrix(double6x6 expected, doubleSymmetric6x6 actual, double tolerance = 1e-4f)
+        {
+            CloseToMatrix(
+                expected,
+                (double6x6)actual,
+                "CloseToMatrix",
+                tolerance
+            );
+        }
+
         public static void CloseToMatrix(double6x6 expected, double6x6 actual, string what, double tolerance = 1e-4f)
         {
             CloseToVec(expected.c0, actual.c0, what, tolerance);

@@ -23,16 +23,9 @@ namespace HandyKalman6D.Mathematics
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double6x6 make_diag(double a, double b, double c, double d, double e, double f)
+        public static doubleDiagonal6x6 make_diag(double a, double b, double c, double d, double e, double f)
         {
-            return new double6x6(
-                a, 0f, 0f, 0f, 0f, 0f,
-                0f, b, 0f, 0f, 0f, 0f,
-                0f, 0f, c, 0f, 0f, 0f,
-                0f, 0f, 0f, d, 0f, 0f,
-                0f, 0f, 0f, 0f, e, 0f,
-                0f, 0f, 0f, 0f, 0f, f
-            );
+            return new doubleDiagonal6x6(a, b, c, d, e, f);
         }
     }
 }
