@@ -512,7 +512,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var S = matmul(HP, transpose(H)) + R;
 
             // K = P·Hᵀ · S⁻¹
-            var K = matmul(matmul(p, transpose(H)), schur_inverse(S));
+            var K = matmul(matmul(p, transpose(H)), cholesky_inverse(S));
 
             // x' = x + K·y
             var state = x + matmul(K, y);
@@ -600,7 +600,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             // Fused information is the convex combination of the two information
             // matrices; inverting it yields the fused covariance.
             var J = J0 * omega + J1 * (1f - omega);
-            var covariance = schur_inverse(J);
+            var covariance = cholesky_inverse(J);
 
             // Fused state: weight each estimate by its own information, sum the
             // weighted information vectors, then map back to the state domain
@@ -789,7 +789,6 @@ namespace HandyKalman6D.Mathematics.Kalman
         #endregion
 
         #region sigma points
-
         /// <summary>
         ///   <para>Builds the 2n+1 sigma points and their weights for the UKF.</para>
         ///   <para>
@@ -839,8 +838,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             // Square root of (n + λ)·P via Cholesky (lower triangular L with
             // L·Lᵀ = (n + λ)·P). Symmetrize first for numerical safety.
             var scaled = symmetrize(p) * (n + lambda);
-            if (!cholesky(scaled, out var sqrtP))
-                return false;
+            var sqrtP = cholesky(scaled);
 
             // Columns of the Cholesky factor are the ± offsets of the point pairs.
             Span<double6> offsets = stackalloc double6[]
@@ -874,77 +872,102 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             return true;
         }
-
         #endregion
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double6x6 safe_inverse(in double6x6 cov)
+        /// <summary>
+        /// Inverts a symmetric positive-definite 6x6 via Cholesky:
+        ///   Σ = L·Lᵀ,  M = L⁻¹ (forward substitution),  Σ⁻¹ = Mᵀ·M.
+        /// Returns false if the Cholesky factorization fails (matrix not PD).
+        /// </summary>
+        public static double6x6 cholesky_inverse(in double6x6 sigma)
         {
-            var sym = symmetrize(cov);
+            var L = cholesky(sigma);
 
-            // Add some jitter to diagonal elements
-            const float eps = 1e-6f;
+            // ---- M = L⁻¹ via forward substitution (L·M = I), column by column ----
+            // M is lower triangular; M[i,j] = 0 for i < j.
+            // Recall L[i,j] = L.c_j[i], so e.g. L[2,1] = L.c1.z.
 
-            sym.c0.x += eps * max(abs(sym.c0.x), eps);
-            sym.c1.y += eps * max(abs(sym.c0.y), eps);
-            sym.c2.z += eps * max(abs(sym.c0.z), eps);
-            sym.c3.w += eps * max(abs(sym.c0.w), eps);
-            sym.c4.u += eps * max(abs(sym.c0.u), eps);
-            sym.c5.v += eps * max(abs(sym.c0.v), eps);
+            // Reciprocals
+            var rcpLc0x = rcp(L.c0.x);
+            var rcpLc1y = rcp(L.c1.y);
+            var rcpLc2z = rcp(L.c2.z);
+            var rcpLc3w = rcp(L.c3.w);
+            var rcpLc4u = rcp(L.c4.u);
+            var rcpLc5v = rcp(L.c5.v);
 
-            return schur_inverse(sym);
-        }
+            // Column 0
+            var m00 = rcpLc0x;
+            var m10 = -(L.c0.y * m00) * rcpLc1y;
+            var m20 = -(L.c0.z * m00 + L.c1.z * m10) * rcpLc2z;
+            var m30 = -(L.c0.w * m00 + L.c1.w * m10 + L.c2.w * m20) * rcpLc3w;
+            var m40 = -(L.c0.u * m00 + L.c1.u * m10 + L.c2.u * m20 + L.c3.u * m30) * rcpLc4u;
+            var m50 = -(L.c0.v * m00 + L.c1.v * m10 + L.c2.v * m20 + L.c3.v * m30 + L.c4.v * m40) * rcpLc5v;
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static double6x6 schur_inverse(double6x6 a)
-        {
-            // Split a into 3x3 blocks:
-            //   a = [ a11 a12 ]
-            //       [ a21 a22 ]
-            // and invert via the Schur complement, so only 3x3 inverses are needed.
-            // Requires a11 to be invertible, which holds for positive-definite
-            // matrices (e.g. innovation covariances S = H·P·Hᵀ + R with
-            // positive-definite R).
-            var a11 = new double3x3(
-                a.c0.xyz,
-                a.c1.xyz,
-                a.c2.xyz
-            );
-            var a12 = new double3x3(
-                a.c3.xyz,
-                a.c4.xyz,
-                a.c5.xyz
-            );
-            var a21 = new double3x3(
-                a.c0.wuv,
-                a.c1.wuv,
-                a.c2.wuv
-            );
-            var a22 = new double3x3(
-                a.c3.wuv,
-                a.c4.wuv,
-                a.c5.wuv
-            );
+            // Column 1
+            var m11 = rcpLc1y;
+            var m21 = -(L.c1.z * m11) * rcpLc2z;
+            var m31 = -(L.c1.w * m11 + L.c2.w * m21) * rcpLc3w;
+            var m41 = -(L.c1.u * m11 + L.c2.u * m21 + L.c3.u * m31) * rcpLc4u;
+            var m51 = -(L.c1.v * m11 + L.c2.v * m21 + L.c3.v * m31 + L.c4.v * m41) * rcpLc5v;
 
-            var a11inv = inverse(a11);
+            // Column 2
+            var m22 = rcpLc2z;
+            var m32 = -(L.c2.w * m22) * rcpLc3w;
+            var m42 = -(L.c2.u * m22 + L.c3.u * m32) * rcpLc4u;
+            var m52 = -(L.c2.v * m22 + L.c3.v * m32 + L.c4.v * m42) * rcpLc5v;
 
-            var s = a22 - mul(a21, mul(a11inv, a12));
-            var sinv = inverse(s);
-            var t = mul(mul(a11inv, a12), sinv);
+            // Column 3
+            var m33 = rcpLc3w;
+            var m43 = -(L.c3.u * m33) * rcpLc4u;
+            var m53 = -(L.c3.v * m33 + L.c4.v * m43) * rcpLc5v;
 
-            var top_left = a11inv + mul(t, mul(a21, a11inv));
-            var top_right = -t;
-            var bottom_left = -mul(sinv, mul(a21, a11inv));
-            var bottom_right = sinv;
+            // Column 4
+            var m44 = rcp(L.c4.u);
+            var m54 = -(L.c4.v * m44) * rcpLc5v;
+
+            // Column 5
+            var m55 = rcp(L.c5.v);
+
+            // ---- Σ⁻¹ = Mᵀ·M.  M is lower triangular, so use symmetry ----
+            // (Mᵀ M)[i,j] = Σ_k M[k,i]·M[k,j] = Σ_k M.c_i[k]·M.c_j[k],
+            // with the sum starting at k = max(i,j).  Only the upper triangle is
+            // computed; the lower triangle is the mirror.
+
+            var d00 = m00 * m00 + m10 * m10 + m20 * m20 + m30 * m30 + m40 * m40 + m50 * m50;
+            var d01 = m10 * m11 + m20 * m21 + m30 * m31 + m40 * m41 + m50 * m51;
+            var d02 = m20 * m22 + m30 * m32 + m40 * m42 + m50 * m52;
+            var d03 = m30 * m33 + m40 * m43 + m50 * m53;
+            var d04 = m40 * m44 + m50 * m54;
+            var d05 = m50 * m55;
+
+            var d11 = m11 * m11 + m21 * m21 + m31 * m31 + m41 * m41 + m51 * m51;
+            var d12 = m21 * m22 + m31 * m32 + m41 * m42 + m51 * m52;
+            var d13 = m31 * m33 + m41 * m43 + m51 * m53;
+            var d14 = m41 * m44 + m51 * m54;
+            var d15 = m51 * m55;
+
+            var d22 = m22 * m22 + m32 * m32 + m42 * m42 + m52 * m52;
+            var d23 = m32 * m33 + m42 * m43 + m52 * m53;
+            var d24 = m42 * m44 + m52 * m54;
+            var d25 = m52 * m55;
+
+            var d33 = m33 * m33 + m43 * m43 + m53 * m53;
+            var d34 = m43 * m44 + m53 * m54;
+            var d35 = m53 * m55;
+
+            var d44 = m44 * m44 + m54 * m54;
+            var d45 = m54 * m55;
+
+            var d55 = m55 * m55;
 
             return new double6x6
             {
-                c0 = new double6(top_left.c0.xyz, bottom_left.c0.xyz),
-                c1 = new double6(top_left.c1.xyz, bottom_left.c1.xyz),
-                c2 = new double6(top_left.c2.xyz, bottom_left.c2.xyz),
-                c3 = new double6(top_right.c0.xyz, bottom_right.c0.xyz),
-                c4 = new double6(top_right.c1.xyz, bottom_right.c1.xyz),
-                c5 = new double6(top_right.c2.xyz, bottom_right.c2.xyz)
+                c0 = new double6(d00, d01, d02, d03, d04, d05),
+                c1 = new double6(d01, d11, d12, d13, d14, d15),
+                c2 = new double6(d02, d12, d22, d23, d24, d25),
+                c3 = new double6(d03, d13, d23, d33, d34, d35),
+                c4 = new double6(d04, d14, d24, d34, d44, d45),
+                c5 = new double6(d05, d15, d25, d35, d45, d55)
             };
         }
 

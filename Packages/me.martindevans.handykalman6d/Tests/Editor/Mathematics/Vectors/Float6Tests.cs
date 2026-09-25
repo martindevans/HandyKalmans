@@ -52,6 +52,13 @@ namespace Tests.Editor.Mathematics.Vectors
         }
 
         [Test]
+        public void DivideByScalar()
+        {
+            double6 a = new double6(2f, 4f, 6f, 8f, 10f, 12f);
+            Assert.AreEqual(new double6(1f, 2f, 3f, 4f, 5f, 6f), a / 2f);
+        }
+
+        [Test]
         public void OperatorMul()
         {
             double6 a = new double6(1f, 2f, 3f, 4f, 5f, 6f);

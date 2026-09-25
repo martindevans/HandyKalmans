@@ -26,77 +26,77 @@ namespace HandyKalman6D.Mathematics
         /// <summary>
         /// General purpose 6x6 inverse
         /// </summary>
-        /// <param name="m"></param>
+        /// <param name="input"></param>
         /// <param name="inv"></param>
         /// <returns></returns>
-        public static void inverse(in double6x6 m, out double6x6 inv)
+        public static void inverse(in double6x6 input, out double6x6 inv)
         {
+            var work = input;
+
             unsafe
             {
-                fixed (double6x6* mmPtr = &m)
+                var workPtr = &work;
+                var workDblPtr = (double*)workPtr;
+
+                inv = double6x6.identity;
+                fixed (double6x6* invMatPtr = &inv)
                 {
-                    var mPtr = (double*)mmPtr;
+                    var invPtr = (double*)invMatPtr;
 
-                    inv = double6x6.identity;
-                    fixed (double6x6* invMatPtr = &inv)
+                    for (var i = 0; i < 6; i++)
                     {
-                        var invPtr = (double*)invMatPtr;
+                        // Get pointer to column i
+                        var coliPtr = workDblPtr + i * 6;
 
-                        for (var i = 0; i < 6; i++)
+                        // Partial pivoting: largest |a[r][i]| for r >= i.
+                        var pivot = i;
+                        var best = math.abs(coliPtr[i]);
+                        for (var r = i + 1; r < 6; r++)
                         {
-                            // Get pointer to column i
-                            var coliPtr = mPtr + i * 6;
-
-                            // Partial pivoting: largest |a[r][i]| for r >= i.
-                            var pivot = i;
-                            var best = math.abs(coliPtr[i]);
-
-                            if (best <= kInverseEpsilon)
+                            var v = math.abs(coliPtr[r]);
+                            if (v > best)
                             {
-                                inv = default;
-                                return;
+                                best = v;
+                                pivot = r;
                             }
+                        }
 
-                            for (var r = i + 1; r < 6; r++)
-                            {
-                                var v = math.abs(coliPtr[r]);
-                                if (v > best)
-                                {
-                                    best = v;
-                                    pivot = r;
-                                }
-                            }
+                        if (best <= kInverseEpsilon)
+                        {
+                            inv = default;
+                            return;
+                        }
 
-                            if (pivot != i)
-                            {
-                                SwapRows(mPtr, i, pivot);
-                                SwapRows(invPtr, i, pivot);
-                            }
+                        if (pivot != i)
+                        {
+                            SwapRows(workDblPtr, i, pivot);
+                            SwapRows(invPtr, i, pivot);
+                        }
 
-                            // Normalize the pivot row so a[i][i] == 1.
-                            var invPivot = 1f / coliPtr[i];
-                            ScaleRow(mPtr, i, invPivot);
-                            ScaleRow(invPtr, i, invPivot);
+                        // Normalize the pivot row so a[i][i] == 1.
+                        var invPivot = 1f / coliPtr[i];
+                        ScaleRow(workDblPtr, i, invPivot);
+                        ScaleRow(invPtr, i, invPivot);
 
-                            // Eliminate column i from every other row.
-                            for (var r = 0; r < 6; r++)
-                            {
-                                if (r == i)
-                                    continue;
+                        // Eliminate column i from every other row.
+                        for (var r = 0; r < 6; r++)
+                        {
+                            if (r == i)
+                                continue;
 
-                                var f = coliPtr[r];
-                                if (f == 0f)
-                                    continue;
+                            var f = coliPtr[r];
+                            if (f == 0f)
+                                continue;
 
-                                AXPYRow(mPtr, r, i, -f);
-                                AXPYRow(invPtr, r, i, -f);
-                            }
+                            AXPYRow(workDblPtr, r, i, -f);
+                            AXPYRow(invPtr, r, i, -f);
                         }
                     }
                 }
             }
         }
 
+        #region helpers
         // ---- Raw row operations -----------------------------------------------------
         // Storage is column-major: element (row, col) is at m[col * 6 + row].
         // A "row" operation therefore walks across all 6 columns at stride 6.
@@ -131,5 +131,6 @@ namespace HandyKalman6D.Mathematics
                 col[dst] += f * col[src];
             }
         }
+        #endregion
     }
 }

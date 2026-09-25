@@ -1,4 +1,5 @@
-﻿using HandyKalman6D.Mathematics.Matrices;
+﻿using System;
+using HandyKalman6D.Mathematics.Matrices;
 using NUnit.Framework;
 
 using static HandyKalman6D.Mathematics.Mathematics;
@@ -33,6 +34,34 @@ namespace Tests.Editor.Mathematics.Functions
             var actual = inverse(a);
 
             CloseToMatrix(expected, actual, "inverse");
+        }
+
+        [Test]
+        public void FuzzSelfConsistency()
+        {
+            for (var i = 0; i < 4096; i++)
+                FuzzOne(i);
+        }
+
+        private static void FuzzOne(int seed)
+        {
+            var rng = new Random(unchecked(seed * 1362234));
+
+            var input = RandomInvertible6x6(rng);
+            var invert = inverse(input);
+
+            var product = matmul(input, invert);
+
+            CloseToMatrix(double6x6.identity, product, $"mat * inv(mat) == ID. Seed:{seed}", tolerance:1E-10);
+        }
+
+        [Test]
+        public void InvertZero()
+        {
+            var input = double6x6.zero;
+            var invert = inverse(input);
+
+            CloseToMatrix(double6x6.zero, invert);
         }
     }
 }

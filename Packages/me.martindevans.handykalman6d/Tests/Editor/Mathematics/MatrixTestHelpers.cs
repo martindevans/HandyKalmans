@@ -85,5 +85,42 @@ namespace Tests.Editor.Mathematics
                 $"{what}: expected {expected}, got {actual}"
             );
         }
+
+        public static double6x6 RandomInvertible6x6(System.Random rng)
+        {
+            // L: unit lower triangular  (det = 1)
+            var L = double6x6.from_cols(
+                new double6(1, 0, 0, 0, 0, 0),
+                new double6(off(), 1, 0, 0, 0, 0),
+                new double6(off(), off(), 1, 0, 0, 0),
+                new double6(off(), off(), off(), 1, 0, 0),
+                new double6(off(), off(), off(), off(), 1, 0),
+                new double6(off(), off(), off(), off(), off(), 1));
+
+            // U: upper triangular with nonzero diagonal  (det ≠ 0)
+            var u = new[]
+            {
+                new double6(diag(), off(),   off(),   off(),   off(),   off()),
+                new double6(0,      diag(),  off(),   off(),   off(),   off()),
+                new double6(0,      0,       diag(),  off(),   off(),   off()),
+                new double6(0,      0,       0,       diag(),  off(),   off()),
+                new double6(0,      0,       0,       0,       diag(),  off()),
+                new double6(0,      0,       0,       0,       0,       diag()),
+            };
+
+            // Shuffle the columns of U (Fisher-Yates).
+            for (var i = 5; i > 0; i--)
+            {
+                var j = rng.Next(i + 1);
+                (u[i], u[j]) = (u[j], u[i]);
+            }
+
+            var U = double6x6.from_cols(u[0], u[1], u[2], u[3], u[4], u[5]);
+
+            return HandyKalman6D.Mathematics.Mathematics.matmul(L, U);
+
+            double off() => rng.NextDouble() - 0.5;                                              // off-diagonal, |v| < 0.5
+            double diag() => (rng.Next(2) == 0 ? -1.0 : 1.0) * (0.75 + 0.5 * rng.NextDouble());  // diag in [0.75, 1.25], either sign
+        }
     }
 }

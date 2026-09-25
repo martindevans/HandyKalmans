@@ -10,5 +10,10 @@ namespace HandyKalman6D.Mathematics.Kalman
         {
             Value = value;
         }
+
+        public override string ToString()
+        {
+            return Value.ToString();
+        }
     }
 }

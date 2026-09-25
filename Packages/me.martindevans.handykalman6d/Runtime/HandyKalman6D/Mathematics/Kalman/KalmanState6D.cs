@@ -1,5 +1,4 @@
 ﻿using HandyKalman6D.Mathematics.Matrices;
-using HandyKalman6D.Mathematics.Vectors;
 using Unity.Mathematics;
 using static HandyKalman6D.Mathematics.Kalman.KalmanCore;
 using static HandyKalman6D.Mathematics.Mathematics;
@@ -14,8 +13,30 @@ namespace HandyKalman6D.Mathematics.Kalman
         private CovarianceMatrix _covariance;
         public readonly CovarianceMatrix Covariance => _covariance;
 
-        private InformationMatrix _inverseCovariance;
-        public readonly InformationMatrix InverseCovariance => _inverseCovariance;
+        private InformationMatrix? _inverseCovariance;
+        public InformationMatrix InverseCovariance
+        {
+            get
+            {
+                if (!_inverseCovariance.HasValue)
+                {
+                    if (trace(_covariance.Value) <= 1E-16)
+                    {
+                        // Check for all-zero covariance matrix. We treat this as no info instead
+                        // of perfect knowledge.
+                        _inverseCovariance = new InformationMatrix(default);
+                    }
+                    else
+                    {
+                        _inverseCovariance = new InformationMatrix(
+                            cholesky_inverse(in _covariance.Value)
+                        );
+                    }
+                }
+
+                return _inverseCovariance.Value;
+            }
+        }
 
         public readonly double3 EstimatedPosition => _state.c0.xyz;
         public readonly double3 EstimatedVelocity => _state.c0.wuv;
@@ -29,13 +50,13 @@ namespace HandyKalman6D.Mathematics.Kalman
             }
         }
 
-        public readonly double InformationContent => math.max(0, trace(_inverseCovariance.Value));
+        public readonly double InformationContent => math.max(0, trace(InverseCovariance.Value));
 
         public KalmanState6D(double6x1 state, CovarianceMatrix covariance)
         {
             _state = state;
             _covariance = covariance;
-            _inverseCovariance = new(safe_inverse(covariance.Value));
+            _inverseCovariance = null;
         }
 
         /// <summary>
@@ -257,58 +278,20 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
 
         /// <summary>
-        /// Mahalanobis distance of a candidate state point from the estimated
-        /// mean, in units of the estimate's own uncertainty:
-        /// <code>d = sqrt((point − state)ᵀ · P⁻¹ · (point − state))</code>
-        /// with P⁻¹ the current information matrix. Zero means the point
-        /// coincides with the mean; a point k σ away along an independent
-        /// axis returns k. The point is treated as a deterministic candidate -
-        /// if it were itself a random estimate with covariance P₂, the
-        /// distance should be measured under P + P₂ instead.
-        /// </summary>
-        /// <param name="point">Candidate state vector [x, y, z, vx, vy, vz] (6x1).</param>
-        /// <returns>Mahalanobis distance from the point to the mean, in σ units.</returns>
-        public readonly float MahalanobisDistance(in double6x1 point)
-        {
-            return mahalanobis_distance(_state, point, InverseCovariance);
-        }
-
-        /// <summary>
-        /// Mahalanobis distance, biased with per-axis weights
-        /// </summary>
-        /// <param name="point"></param>
-        /// <param name="weights"></param>
-        /// <returns></returns>
-        public readonly float MahalanobisDistance(in double6x1 point, in double6 weights)
-        {
-            return mahalanobis_distance(_state, point, InverseCovariance, weights);
-        }
-
-        /// <summary>
-        /// Mahalanobis distance of a candidate position from the estimated
-        /// position, in units of the estimate's own uncertainty. The position
-        /// is spliced with the current velocity estimate into a full 6D
-        /// point, so only the position components differ from the mean and
-        /// the distance is measured under the full 6D information matrix.
-        /// </summary>
-        /// <param name="position">Candidate position in cartesian meters (3D).</param>
-        /// <returns>Mahalanobis distance from the candidate position to the estimated position, in σ units.</returns>
-        public readonly float MahalanobisDistance(double3 position)
-        {
-            return MahalanobisDistance(from_cols(new double6(position, EstimatedVelocity)));
-        }
-
-        /// <summary>
         /// Set the state kalman state, with sanity checking for inf/NaN
         /// </summary>
-        private bool SetState(in double6x1 state, in CovarianceMatrix covariance, InformationMatrix? inverseCovariance)
+        private bool SetState(in double6x1 state, CovarianceMatrix covariance, InformationMatrix? inverseCovariance)
         {
             if (!isfinite(state) || !isfinite(covariance.Value))
                 return false;
 
+            if (inverseCovariance.HasValue && !isfinite(inverseCovariance.Value.Value))
+                inverseCovariance = null;
+
             _state = state;
             _covariance = covariance;
-            _inverseCovariance = inverseCovariance ?? new(safe_inverse(covariance.Value));
+            _inverseCovariance = inverseCovariance;
+
             return true;
         }
     }

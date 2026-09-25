@@ -487,7 +487,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var P = new CovarianceMatrix(make_diag(2f, 2f, 2f, 2f, 2f, 2f));
             var x = new double6x1(1f, 1f, 1f, 0f, 0f, 0f);
 
-            var (state, covariance, _) = intersect_info(x, new(safe_inverse(P.Value)), x, new(safe_inverse(P.Value)), 0.5f);
+            var (state, covariance, _) = intersect_info(x, new(cholesky_inverse(P.Value)), x, new(cholesky_inverse(P.Value)), 0.5f);
 
             CloseToVec(x, state, "state");
             CloseToMatrix(P.Value, covariance.Value, "covariance");
@@ -503,7 +503,7 @@ namespace Tests.Editor.Mathematics.Kalman
             double6x6 P1 = make_diag(1f, 1f, 1f, 1f, 1f, 1f);
             double6x1 zero = default;
 
-            var (state, covariance, _) = intersect_info(zero, new(safe_inverse(P0)), zero, new(safe_inverse(P1)), 0.5f);
+            var (state, covariance, _) = intersect_info(zero, new(cholesky_inverse(P0)), zero, new(cholesky_inverse(P1)), 0.5f);
 
             CloseTo(1.6f, covariance.Value.c0.x, "fused variance x");
             CloseTo(1.6f, covariance.Value.c3.w, "fused variance vx");
@@ -521,12 +521,12 @@ namespace Tests.Editor.Mathematics.Kalman
             var x0 = new double6x1(0f, 0f, 0f, 0f, 0f, 0f);
             var x1 = new double6x1(10f, 0f, 0f, 0f, 0f, 0f);
 
-            var invI = new InformationMatrix(safe_inverse(double6x6.identity));
+            var invI = new InformationMatrix(cholesky_inverse(double6x6.identity));
             var omega = choose_omega(invI, invI)!.Value;
 
             var (state, covariance, _) = intersect_info(x0, invI, x1, invI, omega);
 
-            Assert.AreEqual(5f, state.c0.x);
+            Assert.AreEqual(5f, state.c0.x, delta:1E-5);
 
             CloseToMatrix(I, covariance.Value, "Expected covariance");
         }
@@ -540,7 +540,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var x0 = new double6x1(0f, 0f, 0f, 0f, 0f, 0f);
             var x1 = new double6x1(10f, 0f, 0f, 0f, 0f, 0f);
 
-            var invI = new InformationMatrix(safe_inverse(I.Value));
+            var invI = new InformationMatrix(cholesky_inverse(I.Value));
 
             var (state, _, _) = intersect_info(x0, invI, x1, invI, 0.25f);
 
@@ -557,8 +557,8 @@ namespace Tests.Editor.Mathematics.Kalman
             var x0 = new double6x1(1f, 2f, 3f, 4f, 5f, 6f);
             var x1 = new double6x1(10f, 20f, 30f, 40f, 50f, 60f);
 
-            var invP0 = new InformationMatrix(safe_inverse(P0.Value));
-            var invP1 = new InformationMatrix(safe_inverse(P1.Value));
+            var invP0 = new InformationMatrix(cholesky_inverse(P0.Value));
+            var invP1 = new InformationMatrix(cholesky_inverse(P1.Value));
 
             var (stateZero, covZero, _) = intersect_info(x0, invP0, x1, invP1, 0f);
             CloseToVec(x1, stateZero, "state");
@@ -577,7 +577,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // so the method refuses to fuse.
             var P = new CovarianceMatrix(make_diag(2f, 2f, 2f, 2f, 2f, 2f));
             var x = new double6x1(1f, 1f, 1f, 0f, 0f, 0f);
-            var J = new InformationMatrix(safe_inverse(P.Value));
+            var J = new InformationMatrix(cholesky_inverse(P.Value));
 
             var below = Assert.Throws<ArgumentOutOfRangeException>(
                 () => intersect_info(x, J, x, J, -1e-4f)
@@ -596,8 +596,8 @@ namespace Tests.Editor.Mathematics.Kalman
             double6x6 tight = make_diag(1f, 1f, 1f, 1f, 1f, 1f);
             double6x6 loose = make_diag(99f, 99f, 99f, 99f, 99f, 99f);
 
-            var tightInv = new InformationMatrix(safe_inverse(tight));   // diag(1, 1, 1, 1, 1, 1)
-            var looseInv = new InformationMatrix(safe_inverse(loose));   // diag(0.25, ..., 0.25)
+            var tightInv = new InformationMatrix(cholesky_inverse(tight));   // diag(1, 1, 1, 1, 1, 1)
+            var looseInv = new InformationMatrix(cholesky_inverse(loose));   // diag(0.25, ..., 0.25)
 
             // Identical information: the trace curve is flat, so the symmetric
             // 0.5 is returned by the flatness early-out.
@@ -659,7 +659,7 @@ namespace Tests.Editor.Mathematics.Kalman
         public void ChooseOmegaNullForSingularInformation()
         {
             // A zero information matrix (infinite covariance) is singular, and
-            // safe_inverse's jitter is 1e-8 * frobenius_norm, which is also
+            // cholesky_inverse's jitter is 1e-8 * frobenius_norm, which is also
             // zero here - so the regularization that keeps every non-zero
             // symmetric matrix invertible does not apply. The inverse comes
             // out NaN, the derivative signal is non-finite, and the search
@@ -755,8 +755,8 @@ namespace Tests.Editor.Mathematics.Kalman
                 0f,   0f,   0.5f, 0f,   0f,   1f
             );
 
-            var plain = safe_inverse(cov);
-            var safe = safe_inverse(cov);
+            var plain = cholesky_inverse(cov);
+            var safe = cholesky_inverse(cov);
 
             Assert.True(AbsAllLessThan(safe.c0 - plain.c0, 1e-4f)
                      && AbsAllLessThan(safe.c1 - plain.c1, 1e-4f)
@@ -764,7 +764,7 @@ namespace Tests.Editor.Mathematics.Kalman
                      && AbsAllLessThan(safe.c3 - plain.c3, 1e-4f)
                      && AbsAllLessThan(safe.c4 - plain.c4, 1e-4f)
                      && AbsAllLessThan(safe.c5 - plain.c5, 1e-4f),
-                $"safe_inverse should match plain inverse, got {safe} vs {plain}"
+                $"cholesky_inverse should match plain inverse, got {safe} vs {plain}"
             );
         }
 
@@ -789,7 +789,7 @@ namespace Tests.Editor.Mathematics.Kalman
                 -4.284644771e-01f, 1.227514845e+00f, -3.741445834e+00f, 9.670872095e-01f, -3.191625268e+00f, 1.071807755e+01f
             );
 
-            var inv = safe_inverse(a);
+            var inv = cholesky_inverse(a);
 
             CloseToMatrix(
                 expected,
@@ -797,6 +797,219 @@ namespace Tests.Editor.Mathematics.Kalman
                 "Expected matrix to be close to expected"
             );
         }
+
+        [Test]
+        public void CholeskyInverseIdentityIsExact()
+        {
+            // L = I, so M = L⁻¹ = I and Σ⁻¹ = Mᵀ·M = I exactly - no
+            // rounding is introduced anywhere along the way.
+            var sigma = double6x6.identity;
+
+            var info = cholesky_inverse(sigma);
+
+            Assert.AreEqual(sigma, info);
+        }
+
+        [Test]
+        public void CholeskyInverseDiagonalMatchesAnalytic()
+        {
+            // Inverting a diagonal matrix is elementwise reciprocation.
+            var sigma = make_diag(4f, 9f, 1f, 4f, 9f, 1f);
+
+            var info = cholesky_inverse(sigma);
+
+            CloseToMatrix(make_diag(0.25f, 1f / 9f, 1f, 0.25f, 1f / 9f, 1f), info, "diagonal inverse");
+        }
+
+        [Test]
+        public void CholeskyInverseMatchesFullInverseWellConditioned()
+        {
+            // Block-diagonal covariance: the same well-conditioned matrix the
+            // cholesky_inverse tests use, so the Cholesky path and the general
+            // 6x6 inverse must agree on a familiar input.
+            var sigma = new double6x6(
+                4f,   1f,   0f,   0.5f, 0f,   0f,
+                1f,   3f,   0f,   0f,   0.5f, 0f,
+                0f,   0f,   2f,   0f,   0f,   0.5f,
+                0.5f, 0f,   0f,   1f,   0f,   0f,
+                0f,   0.5f, 0f,   0f,   1f,   0f,
+                0f,   0f,   0.5f, 0f,   0f,   1f
+            );
+
+            var full = inverse(sigma);
+            var chol = cholesky_inverse(sigma);
+
+            CloseToMatrix(full, chol, "cholesky vs full inverse", 1e-6f);
+        }
+
+        [Test]
+        public void CholeskyInverseSanityCheck()
+        {
+            // Fully dense, non-diagonal, well-conditioned 6x6.
+            var sigma = new double6x6(
+                0.25f, 0.03f, -0.01f, 0.10f, 0.02f, 0.00f,
+                0.03f, 0.20f, 0.02f, -0.01f, 0.08f, 0.01f,
+                -0.01f, 0.02f, 0.36f, 0.00f, -0.01f, 0.12f,
+                0.10f, -0.01f, 0.00f, 0.09f, 0.01f, 0.00f,
+                0.02f, 0.08f, -0.01f, 0.01f, 0.11f, 0.02f,
+                0.00f, 0.01f, 0.12f, 0.00f, 0.02f, 0.14f
+            );
+
+            // Is cholesky itself correct?
+            var L = cholesky(sigma);
+            CloseToMatrix(sigma, matmul(L, transpose(L)), "L·Lᵀ = Σ", 1e-10);
+
+            var chol = cholesky_inverse(sigma);
+            CloseToMatrix(double6x6.identity, matmul(chol, sigma), "Σ⁻¹·Σ = I", 1e-10);
+        }
+
+        [Test]
+        public void CholeskyInverseMatchesFullInverseDense()
+        {
+            // Fully dense, non-diagonal, well-conditioned 6x6.
+            var sigma = new double6x6(
+                0.25f, 0.03f, -0.01f, 0.10f, 0.02f, 0.00f,
+                0.03f, 0.20f, 0.02f, -0.01f, 0.08f, 0.01f,
+                -0.01f, 0.02f, 0.36f, 0.00f, -0.01f, 0.12f,
+                0.10f, -0.01f, 0.00f, 0.09f, 0.01f, 0.00f,
+                0.02f, 0.08f, -0.01f, 0.01f, 0.11f, 0.02f,
+                0.00f, 0.01f, 0.12f, 0.00f, 0.02f, 0.14f
+            );
+
+            var full = inverse(sigma);
+            var chol = cholesky_inverse(sigma);
+
+            CloseToMatrix(full, chol, "cholesky vs full inverse", 1e-6f);
+            CloseToMatrix(double6x6.identity, matmul(sigma, chol), "σ · σ⁻¹ = I", 1e-10f);
+            CloseToMatrix(chol, transpose(chol), "symmetry", 1e-10f);
+        }
+
+        [Test]
+        public void CholeskyInverseMatchesFullInverseStronglyCorrelated()
+        {
+            // Dense matrix with strong off-diagonal correlation (the same
+            // positive-definite input the Cholesky tests use).
+            var sigma = double6x6.from_rows(
+                new double6(11.097380889800, 1.938307196011, 2.341705095463, 2.731537829175, 3.787746403375, -0.146277444243),
+                new double6(1.938307196011, 14.480475671873, 2.849097458224, 4.359668803973, 6.357273929370, -2.013835164812),
+                new double6(2.341705095463, 2.849097458224, 11.353876734510, 4.690910341435, 2.207572270009, -1.094173351811),
+                new double6(2.731537829175, 4.359668803973, 4.690910341435, 10.953443529614, 4.073130929036, -1.846494276782),
+                new double6(3.787746403375, 6.357273929370, 2.207572270009, 4.073130929036, 12.870676711848, -2.163022520854),
+                new double6(-0.146277444243, -2.013835164812, -1.094173351811, -1.846494276782, -2.163022520854, 9.224462630824)
+            );
+
+            var full = inverse(sigma);
+            var chol = cholesky_inverse(sigma);
+
+            CloseToMatrix(full, chol, "cholesky vs full inverse", 1e-5f);
+            CloseToMatrix(double6x6.identity, matmul(sigma, chol), "σ · σ⁻¹ = I", 1e-8f);
+        }
+
+        [Test]
+        public void CholeskyInverseMatchesFullInverseRotatedDiagonal()
+        {
+            // σ = V·D·Vᵀ with V a 45° rotation in the (x, vx) plane: the
+            // correlation structure comes purely from the change of basis,
+            // so the two inversion paths must agree on a rotated diagonal.
+            var a = 1f / sqrt(2f);
+            var V = from_cols(
+                new double6(a, 0f, 0f, -a, 0f, 0f),
+                new double6(0f, 1f, 0f, 0f, 0f, 0f),
+                new double6(0f, 0f, 1f, 0f, 0f, 0f),
+                new double6(a, 0f, 0f, a, 0f, 0f),
+                new double6(0f, 0f, 0f, 0f, 1f, 0f),
+                new double6(0f, 0f, 0f, 0f, 0f, 1f)
+            );
+            var D = make_diag(4f, 1f, 2f, 9f, 1f, 3f);
+            var sigma = matmul(matmul(V, D), transpose(V));
+
+            var full = inverse(sigma);
+            var chol = cholesky_inverse(sigma);
+
+            CloseToMatrix(full, chol, "cholesky vs full inverse", 1e-6f);
+        }
+
+        [Test]
+        public void CholeskyInverseMatchesFullInverseSmallScale()
+        {
+            // The dense test matrix scaled down by 1e-6: the pivots stay
+            // above inverse's 1e-12 singularity threshold, and the inverse
+            // elements grow to ~1e7, so the absolute tolerance is scaled up.
+            var sigma = new double6x6(
+                2.5e-7f, 3e-8f,  -1e-8f, 1e-7f,  2e-8f,  0f,
+                3e-8f,  2e-7f,  2e-8f, -1e-8f, 8e-8f,  1e-8f,
+                -1e-8f, 2e-8f,  3.6e-7f, 0f,     -1e-8f, 1.2e-7f,
+                1e-7f,  -1e-8f,  0f,     9e-8f,  1e-8f,  0f,
+                2e-8f,  8e-8f,  -1e-8f, 1e-8f,  1.1e-7f, 2e-8f,
+                0f,     1e-8f,  1.2e-7f, 0f,     2e-8f,  1.4e-7f
+            );
+
+            var full = inverse(sigma);
+            var chol = cholesky_inverse(sigma);
+
+            CloseToMatrix(full, chol, "cholesky vs full inverse", 1e3f);
+        }
+
+        [Test]
+        public void CholeskyInverseMatchesFullInverseHugeScale()
+        {
+            // 1e20 scale (the same positive-definite input the Cholesky
+            // tests use): the inverse elements shrink to ~1e-20, so the
+            // absolute tolerance is scaled down to match.
+            var sigma = double6x6.from_rows(
+                new double6(9.1146102701810332e+20, 1.4181258600721198e+20, -1.4252848527823751e+20, 6.6743688444401074e+19, -2.5008742369536991e+19, -2.0814045109339007e+20),
+                new double6(1.4181258600721198e+20, 1.0029306941490024e+21, -2.5846826416739672e+19, -2.6961420637380474e+20, 3.8382746276940915e+19, 9.1146074063588915e+18),
+                new double6(-1.4252848527823751e+20, -2.5846826416739672e+19, 1.4135274094281705e+21, -4.3486528062545617e+19, 1.9468545305412069e+20, -4.288244233579329e+20),
+                new double6(6.6743688444401074e+19, -2.6961420637380474e+20, -4.3486528062545617e+19, 1.3052678170781077e+21, -1.0590897037586152e+20, -5.5651618741214249e+18),
+                new double6(-2.5008742369536991e+19, 3.8382746276940915e+19, 1.9468545305412069e+20, -1.0590897037586152e+20, 8.2204436674215005e+20, 1.3233660780493064e+18),
+                new double6(-2.0814045109339007e+20, 9.1146074063588915e+18, -4.288244233579329e+20, -5.5651618741214249e+18, 1.3233660780493064e+18, 1.3078959254418094e+21)
+            );
+
+            var full = inverse(sigma);
+            var chol = cholesky_inverse(sigma);
+
+            CloseToMatrix(full, chol, "cholesky vs full inverse", 1e-26f);
+        }
+
+        //[Test]
+        //public void CholeskyInverseRejectsNonPositiveDefiniteInput()
+        //{
+        //    // Negative diagonal entry: not positive-definite.
+        //    var negativeDiagonal = double6x6.from_rows(
+        //        new double6(-1f, 0f, 0f, 0f, 0f, 0f),
+        //        new double6(0f, 1f, 0f, 0f, 0f, 0f),
+        //        new double6(0f, 0f, 1f, 0f, 0f, 0f),
+        //        new double6(0f, 0f, 0f, 1f, 0f, 0f),
+        //        new double6(0f, 0f, 0f, 0f, 1f, 0f),
+        //        new double6(0f, 0f, 0f, 0f, 0f, 1f)
+        //    );
+
+        //    // Indefinite 2x2 block [[1, 2], [2, 1]].
+        //    var indefiniteBlock = double6x6.from_rows(
+        //        new double6(1f, 2f, 0f, 0f, 0f, 0f),
+        //        new double6(2f, 1f, 0f, 0f, 0f, 0f),
+        //        new double6(0f, 0f, 1f, 0f, 0f, 0f),
+        //        new double6(0f, 0f, 0f, 1f, 0f, 0f),
+        //        new double6(0f, 0f, 0f, 0f, 1f, 0f),
+        //        new double6(0f, 0f, 0f, 0f, 0f, 1f)
+        //    );
+
+        //    // NaN on the diagonal: non-finite input.
+        //    var nonFinite = double6x6.from_rows(
+        //        new double6(double.NaN, 0f, 0f, 0f, 0f, 0f),
+        //        new double6(0f, 1f, 0f, 0f, 0f, 0f),
+        //        new double6(0f, 0f, 1f, 0f, 0f, 0f),
+        //        new double6(0f, 0f, 0f, 1f, 0f, 0f),
+        //        new double6(0f, 0f, 0f, 0f, 1f, 0f),
+        //        new double6(0f, 0f, 0f, 0f, 0f, 1f)
+        //    );
+
+        //    foreach (var sigma in new[] { negativeDiagonal, indefiniteBlock, nonFinite })
+        //    {
+        //        var info = cholesky_inverse(sigma);
+        //        Assert.AreEqual(double6x6.zero, info);
+        //    }
+        //}
 
         private static bool AbsAllLessThan(double6 vector, float value)
         {
