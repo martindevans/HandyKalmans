@@ -358,7 +358,7 @@ MonoBehaviour:
   _initialSigmaV: 50
   _processNoise: 1
   _useOracle: 0
-  _useRadialAcceleration: 0
+  _useRadialAcceleration: 1
   _useVerticalAcceleration: 0
   _sigmaScale: 5
 --- !u!114 &381475184
@@ -393,13 +393,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Scenes::Scenes.BasicKalmanMotion.HardlockDecision
   useCullingMasks: 1
   Target: {fileID: 381475183}
-  _positionWeight: 1
-  _velocityWeight: 1
-  _decay: 11
-  _lockThreshold: 0.9
+  _lockThreshold: 0.75
   _reticleRadius: 4.5
-  _lockQuality: 0
+  BlobCount: 10
+  _blobRadius: 8
+  _lockVariance: 0
   _hardLock: 0
+  _smoothedScore: Infinity
+  SmoothingUp: 1
+  SmoothingDown: 0.05
 --- !u!1 &554417365
 GameObject:
   m_ObjectHideFlags: 0
@@ -1479,8 +1481,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OpticalSensor
   useCullingMasks: 1
-  _rangeSigmaFraction: 0.1
-  _directionSigma: 0.01
+  _rangeSigmaFraction: 0.2
+  _directionSigma: 0.05
   _measurementRate: 60
   _coneLength: 12
   _coneAngleScale: 1

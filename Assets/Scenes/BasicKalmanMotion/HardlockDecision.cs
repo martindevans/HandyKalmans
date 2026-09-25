@@ -1,4 +1,3 @@
-using System;
 using HandyKalman6D.Mathematics.Kalman;
 using Shapes;
 using Unity.Mathematics;
@@ -21,10 +20,8 @@ namespace Scenes.BasicKalmanMotion
         [SerializeField] private bool _hardLock;
         [SerializeField] private double _smoothedScore = double.PositiveInfinity;
 
-        // tau in seconds. Larger = smoother + laggier.
-        // Rule of thumb: slow tau ~ 1.0s, fast tau ~ 0.05s
-        private const double TauSlow = 1.0;   // when score is improving
-        private const double TauFast = 0.05;  // when score is worsening
+        [SerializeField] public float SmoothingUp = 1.0f;
+        [SerializeField] public float SmoothingDown = 0.05f;
 
         public double LockVariance => _lockVariance;
         public bool HardLock => _hardLock;
@@ -56,14 +53,15 @@ namespace Scenes.BasicKalmanMotion
 
         private double SmoothLockScore(double raw, double dt)
         {
-            if (double.IsPositiveInfinity(_smoothedScore))
+            // Init filter when not finite
+            if (!double.IsFinite(_smoothedScore))
             {
-                _smoothedScore = raw;   // initialize on first sample
+                _smoothedScore = raw;
                 return raw;
             }
 
-            // Time-based EMA coefficient (framerate independent)
-            var tau = (raw < _smoothedScore) ? TauSlow : TauFast;
+            // Frame rate independent smoothing
+            var tau = (raw < _smoothedScore) ? SmoothingDown : SmoothingUp;
             var alpha = 1.0 - math.exp(-dt / tau);
 
             _smoothedScore += alpha * (raw - _smoothedScore);
@@ -94,7 +92,7 @@ namespace Scenes.BasicKalmanMotion
 
                 // Ring of blobs around the estimated position. The blobs are
                 // semi-transparent and turn opaque one by one, clockwise from
-                // the top, as the lock percentage grows (10% per blob).
+                // the top, as the lock percentage grows.
 
                 // Colour the lit blobs in discrete bands (no lerp) based on the
                 // number of lit blobs: red under half, orange under 75%,

@@ -29,13 +29,6 @@ namespace Scenes.BasicKalmanMotion
         [SerializeField]
         private float _coneLength = 12f;
 
-        // Multiplies _directionSigma to get the cone's visible half-angle. The raw
-        // angular sigma (e.g. 0.01 rad) is far too narrow to see at scene scale, so it
-        // is magnified for display; the cone still widens as the angular accuracy drops.
-        [Range(1f, 100f)]
-        [SerializeField]
-        private float _coneAngleScale = 1f;
-
         [SerializeField]
         private Color _coneColor = Color.cyan;
 
@@ -132,11 +125,7 @@ namespace Scenes.BasicKalmanMotion
 
             var direction = toTarget / range;
 
-            // The cone's half-angle encodes the angular resolution: a larger
-            // _directionSigma (worse angular accuracy) opens the cone wider. It is
-            // magnified by _coneAngleScale because the raw sigma (e.g. 0.01 rad) is far
-            // too narrow to read at scene scale.
-            var halfAngle = _directionSigma * _coneAngleScale;
+            var halfAngle = _directionSigma;
             var ringRadius = _coneLength * Mathf.Tan(halfAngle);
             var ringCenter = origin + direction * _coneLength;
 
