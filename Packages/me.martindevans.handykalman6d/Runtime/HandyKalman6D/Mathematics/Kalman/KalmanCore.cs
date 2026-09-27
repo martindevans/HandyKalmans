@@ -113,7 +113,7 @@ namespace HandyKalman6D.Mathematics.Kalman
                 sigma_v2.z
             );
 
-            return (state, new((doubleSymmetric6x6)covariance));
+            return (state, new(covariance));
         }
 
         /// <summary>
@@ -170,14 +170,12 @@ namespace HandyKalman6D.Mathematics.Kalman
         {
             ref readonly var p = ref P.Value;
 
-            // Fᵀ is needed once for the covariance update.
-            var Ft = transpose(F);
-
             // x' = F · x
             var state = matmul(F, x);
 
             // P' = F · P · Fᵀ + Q
-            var covariance = matmul(matmul(F, p), Ft) + Q;
+            //var covariance = matmul(matmul(F, p), transpose(F)) + Q;
+            var covariance = (double6x6)matmul_abat(F, p) + Q;
 
             return (state, new(symmetrize(covariance)));
         }
@@ -219,14 +217,12 @@ namespace HandyKalman6D.Mathematics.Kalman
         {
             ref readonly var p = ref P.Value;
 
-            // Fᵀ is needed once for the covariance update.
-            var Ft = transpose(F);
-
             // x' = F·x + B·u
             var state = matmul(F, x) + Bu;
 
             // P' = F·P·Fᵀ + Q (u is known exactly, so it adds no uncertainty)
-            var covariance = matmul(matmul(F, p), Ft) + Q;
+            //var covariance = matmul(matmul(F, p), transpose(F)) + Q;
+            var covariance = (double6x6)matmul_abat(F, p) + Q;
 
             return (state, new(symmetrize(covariance)));
         }
@@ -264,8 +260,8 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             // Covariance propagates on the linear model.
             var F = build_F(dt);
-            var Ft = transpose(F);
-            var covariance = matmul(matmul(F, p), Ft) + Q;
+            //var covariance = matmul(matmul(F, p), transpose(F)) + Q;
+            var covariance = (double6x6)matmul_abat(F, p) + Q;
 
             return (state, new(symmetrize(covariance)));
         }
@@ -358,7 +354,9 @@ namespace HandyKalman6D.Mathematics.Kalman
             // guaranteed to stay symmetric positive semi-definite even when the
             // observation noise is very anisotropic (e.g. a near-zero range variance).
             var I_KH = double6x6.identity - matmul(K, H);
-            var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R_cart), transpose(K));
+
+            //var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R_cart), transpose(K));
+            var covariance = (double6x6)matmul_abat(I_KH, p) + matmul_abat(K, R_cart);
 
             return (state, new(symmetrize(covariance)));
         }
@@ -397,7 +395,9 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             // P' = (I - K·H)·P·(I - K·H)ᵀ + K·R·Kᵀ  (Joseph form, numerically stable)
             var I_KH = double6x6.identity - matmul(K, H);
-            var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
+
+            //var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
+            var covariance = (double6x6)matmul_abat(I_KH, p) + matmul_abat(K, R);
 
             return (state, new(symmetrize(covariance)));
         }
@@ -436,7 +436,9 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             // P' = (I - K·H)·P·(I - K·H)ᵀ + K·R·Kᵀ  (Joseph form, numerically stable)
             var I_KH = double6x6.identity - matmul(K, H);
-            var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(K, transpose(K)) * R;
+
+            //var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(K, transpose(K)) * R;
+            var covariance = (double6x6)matmul_abat(I_KH, p) + matmul(K, transpose(K)) * R;
 
             return (state, new(symmetrize(covariance)));
         }
@@ -480,7 +482,9 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             // P' = (I - K·H)·P·(I - K·H)ᵀ + K·R·Kᵀ  (Joseph form, numerically stable)
             var I_KH = double6x6.identity - matmul(K, H);
-            var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
+
+            //var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
+            var covariance = (double6x6)matmul_abat(I_KH, p) + matmul_abat(K, R);
 
             return (state, new(symmetrize(covariance)));
         }
@@ -519,7 +523,9 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             // P' = (I - K·H)·P·(I - K·H)ᵀ + K·R·Kᵀ  (Joseph form, numerically stable)
             var I_KH = double6x6.identity - matmul(K, H);
-            var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
+
+            //var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
+            var covariance = (double6x6)matmul_abat(I_KH, p) + matmul_abat(K, R);
 
             return (state, new(symmetrize(covariance)));
         }

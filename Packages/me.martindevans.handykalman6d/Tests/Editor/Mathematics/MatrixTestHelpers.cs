@@ -118,6 +118,31 @@ namespace Tests.Editor.Mathematics
             CloseToVec(expected.c5, actual.c5, what, tolerance);
         }
 
+        public static void CloseToMatrix(double6x3 expected, double6x3 actual, double tolerance = 1e-4f)
+        {
+            CloseToMatrix(expected, actual, "CloseToMatrix", tolerance);
+        }
+
+        public static void CloseToMatrix(double6x3 expected, double6x3 actual, string what, double tolerance = 1e-4f)
+        {
+            CloseToVec(expected.c0, actual.c0, what, tolerance);
+            CloseToVec(expected.c1, actual.c1, what, tolerance);
+            CloseToVec(expected.c2, actual.c2, what, tolerance);
+        }
+
+        public static void CloseToMatrix(double6x4 expected, double6x4 actual, double tolerance = 1e-4f)
+        {
+            CloseToMatrix(expected, actual, "CloseToMatrix", tolerance);
+        }
+
+        public static void CloseToMatrix(double6x4 expected, double6x4 actual, string what, double tolerance = 1e-4f)
+        {
+            CloseToVec(expected.c0, actual.c0, what, tolerance);
+            CloseToVec(expected.c1, actual.c1, what, tolerance);
+            CloseToVec(expected.c2, actual.c2, what, tolerance);
+            CloseToVec(expected.c3, actual.c3, what, tolerance);
+        }
+
         public static void CloseTo(double expected, double actual, string what, double tolerance = 1e-4f)
         {
             Assert.True(

@@ -3,6 +3,7 @@ using HandyKalman6D.Mathematics.Vectors;
 using NUnit.Framework;
 
 using static HandyKalman6D.Mathematics.Mathematics;
+using Random = System.Random;
 
 namespace Tests.Editor.Mathematics.Functions
 {
@@ -76,6 +77,116 @@ namespace Tests.Editor.Mathematics.Functions
                 2281f, 2482f, 2683f, 2884f
             );
             Assert.AreEqual(expected, matmul(a, b));
+        }
+
+        [Test]
+        public void MatMuldoubleSymmetric6x6double6x3()
+        {
+            var a = new doubleSymmetric6x6(
+                1,
+                2, 8,
+                3, 10, 18,
+                4, 12, 24, 34,
+                5, 14, 30, 44, 60,
+                6, 16, 36, 54, 76, 100
+            );
+            var b = new double6x3(
+                1, 1, 1,
+                1, 2, 4,
+                1, 3, 9,
+                1, 4, 16,
+                1, 5, 25,
+                1, 6, 36
+            );
+
+            var expected = matmul((double6x6)a, b);
+            var actual = matmul(a, b);
+
+            MatrixTestHelpers.CloseToMatrix(
+                expected,
+                actual,
+                tolerance:1E-10
+            );
+        }
+
+        [Test]
+        public void MatMuldoubleSymmetric6x6double6x4()
+        {
+            var a = new doubleSymmetric6x6(
+                1,
+                2, 8,
+                3, 10, 18,
+                4, 12, 24, 34,
+                5, 14, 30, 44, 60,
+                6, 16, 36, 54, 76, 100
+            );
+            var b = new double6x4(
+                1, 1, 1, 7,
+                1, 2, 4, 8,
+                1, 3, 9, 9,
+                1, 4, 16, 10,
+                1, 5, 25, 11, 
+                1, 6, 36, 12
+            );
+
+            var expected = matmul((double6x6)a, b);
+            var actual = matmul(a, b);
+
+            MatrixTestHelpers.CloseToMatrix(
+                expected,
+                actual,
+                tolerance: 1E-10
+            );
+        }
+
+        [Test]
+        public void MatMuldoubleSymmetric6x6double6x3Random_Fuzz()
+        {
+            for (var i = 0; i < 128; i++)
+                MatMuldoubleSymmetric6x6double6x3Random_FuzzOne(i);
+        }
+
+        private static void MatMuldoubleSymmetric6x6double6x3Random_FuzzOne(int seed)
+        {
+            var rng = new Random(unchecked(seed * 271207));
+
+            var a = RandomSymmetric6x6(rng);
+            var b = Random6x3(rng);
+
+            var expected = matmul((double6x6)a, b);
+
+            MatrixTestHelpers.CloseToMatrix(
+                expected,
+                matmul(a, b),
+                $"matmul(symmetric6x6, 6x3) - seed:{seed}"
+            );
+        }
+
+
+        private static double6 RandomCol6(Random rng)
+        {
+            return new double6(
+                rng.NextDouble() - 0.5,
+                rng.NextDouble() - 0.5,
+                rng.NextDouble() - 0.5,
+                rng.NextDouble() - 0.5,
+                rng.NextDouble() - 0.5,
+                rng.NextDouble() - 0.5);
+        }
+
+        private static double6x6 Random6x6(Random rng)
+        {
+            return double6x6.from_cols(RandomCol6(rng), RandomCol6(rng), RandomCol6(rng), RandomCol6(rng), RandomCol6(rng), RandomCol6(rng));
+        }
+
+        private static double6x3 Random6x3(Random rng)
+        {
+            return double6x3.from_cols(RandomCol6(rng), RandomCol6(rng), RandomCol6(rng));
+        }
+
+        private static doubleSymmetric6x6 RandomSymmetric6x6(Random rng)
+        {
+            return symmetrize(Random6x6(rng));
         }
     }
 }
