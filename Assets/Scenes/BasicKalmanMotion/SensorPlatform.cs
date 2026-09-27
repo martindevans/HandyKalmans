@@ -163,12 +163,16 @@ namespace Scenes.BasicKalmanMotion
                     var Q = build_Q(_processNoise, dt);
                     var dt2 = dt * dt;
                     var Bu = from_cols(new double6(0.5f * dt2 * accel, dt * accel));
+
+                    // Advance state, using the acceleration values as control inputs
                     _state.Predict(F, Q, Bu);
                 }
                 else
                 {
                     var F = build_F(dt);
                     var Q = build_Q(_processNoise, dt);
+
+                    // Advance state using a constant linear velocity model
                     _state.Predict(F, Q);
                 }
 

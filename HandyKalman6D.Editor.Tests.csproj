@@ -76,6 +76,7 @@
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Kalman\KalmanCoreTests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Double4x6Tests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Double3x1Tests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Kalman\CovarianceMatrixTests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\SpecialMatrixHTests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\CholeskyTests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\DoubleDiagonal6x6Tests.cs" />
