@@ -7,6 +7,8 @@ namespace HandyKalman6D.Mathematics.Kalman
 {
     public struct KalmanState6D
     {
+        private const double kInformationTraceFloor = 1E-16;
+
         private double6x1 _state;
         public readonly double6x1 State => _state;
 
@@ -20,7 +22,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             {
                 if (!_inverseCovariance.HasValue)
                 {
-                    if (trace(_covariance.Value) <= 1E-16)
+                    if (trace(_covariance.Value) <= kInformationTraceFloor)
                     {
                         // Check for all-zero covariance matrix. We treat this as no info instead
                         // of perfect knowledge.
@@ -45,8 +47,8 @@ namespace HandyKalman6D.Mathematics.Kalman
         {
             get
             {
-                var ic = InformationContent;
-                return double.IsFinite(ic) && ic > 0;
+                var c = _covariance.Value;
+                return isfinite(c) && trace(c) > kInformationTraceFloor;
             }
         }
 

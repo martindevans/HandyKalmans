@@ -67,6 +67,19 @@ namespace Tests.Editor.Mathematics.Kalman
             Assert.AreEqual(0f, kalman.InformationContent);
         }
 
+        [Test]
+        public void HasInformationTrueForSingularCovariance()
+        {
+            // A singular (PSD, not PD) covariance with positive trace still
+            // carries information: the Cholesky pivot floor makes the inverted
+            // matrix positive-definite, so its trace stays strictly positive
+            // and HasInformation must agree with the InverseCovariance path.
+            var kalman = new KalmanState6D(default, new((doubleSymmetric6x6)make_diag(1f, 0f, 0f, 1f, 0f, 0f)));
+
+            Assert.IsTrue(kalman.HasInformation);
+            Assert.Greater(kalman.InformationContent, 0f);
+        }
+
         // Predict advances the state through F and adds process noise Q.
 
         [Test]
