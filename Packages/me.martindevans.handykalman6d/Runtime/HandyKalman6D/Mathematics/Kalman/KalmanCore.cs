@@ -390,7 +390,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var S = matmul(HP, transpose(H)) + R;
 
             // K = P·Hᵀ · S⁻¹
-            var K = matmul(matmul(p, transpose(H)), inverse(S));
+            var K = matmul(transpose(HP), inverse(S));
 
             // x' = x + K·y
             var state = x + matmul(K, y);
@@ -429,7 +429,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var S = matmul(HP, transpose(H)) + R;
 
             // K = P·Hᵀ / S (S is a scalar, so S⁻¹ = 1/S)
-            var K = double6x1.from_cols(matmul(p, transpose(H)).c0 * (1f / S));
+            var K = double6x1.from_cols(transpose(HP).c0 * (1f / S));
 
             // x' = x + K·y
             var state = x + from_cols(K.c0 * y);
@@ -473,7 +473,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var S = matmul(HP, transpose(H)) + R;
 
             // K = P·Hᵀ · S⁻¹
-            var K = matmul(matmul(p, transpose(H)), inverse(S));
+            var K = matmul(transpose(HP), inverse(S));
 
             // x' = x + K·y
             var state = x + matmul(K, y);
@@ -512,7 +512,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var S = matmul(HP, transpose(H)) + R;
 
             // K = P·Hᵀ · S⁻¹
-            var K = matmul(matmul(p, transpose(H)), cholesky_inverse(S));
+            var K = matmul(transpose(HP), cholesky_inverse(S));
 
             // x' = x + K·y
             var state = x + matmul(K, y);
