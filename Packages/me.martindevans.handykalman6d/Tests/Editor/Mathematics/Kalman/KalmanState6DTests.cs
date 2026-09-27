@@ -124,10 +124,10 @@ namespace Tests.Editor.Mathematics.Kalman
             var F = KalmanCore.build_F(0.5f);
             var Q = make_diag(0.5f, 0.5f, 0.5f, 0.1f, 0.1f, 0.1f);
 
-            var (coreState, coreP) = KalmanCore.predict(state, P, F, (double6x6)Q);
+            var (coreState, coreP) = KalmanCore.predict(state, P, F, Q);
 
             var kalman = new KalmanState6D(state, P);
-            kalman.Predict(F, (double6x6)Q);
+            kalman.Predict(F, Q);
 
             Assert.AreEqual(coreState, kalman.State);
             Assert.AreEqual(coreP, kalman.Covariance);

@@ -12,7 +12,7 @@ namespace Tests.Editor.Mathematics.Functions
         [Test]
         public void MatMulAbatdouble6x6doubleSymmetric6x6Random_Fuzz()
         {
-            for (var i = 0; i < 128; i++)
+            for (var i = 0; i < 1000; i++)
                 MatMulAbatdouble6x6doubleSymmetric6x6Random_FuzzOne(i);
         }
 
@@ -34,9 +34,9 @@ namespace Tests.Editor.Mathematics.Functions
 
 
         [Test]
-        public void MatMulAbatdouble6x6double6x6Random()
+        public void MatMulAbatdouble6x6double6x6Random_Fuzz()
         {
-            for (var i = 0; i < 128; i++)
+            for (var i = 0; i < 1000; i++)
                 MatMulAbatdouble6x6double6x6Random_FuzzOne(i);
         }
 
@@ -60,7 +60,7 @@ namespace Tests.Editor.Mathematics.Functions
         [Test]
         public void MatMulAbatdouble6x3double3x3Random_Fuzz()
         {
-            for (var i = 0; i < 128; i++)
+            for (var i = 0; i < 1000; i++)
                 MatMulAbatdouble6x3double3x3Random_FuzzOne(i);
         }
 
@@ -84,7 +84,7 @@ namespace Tests.Editor.Mathematics.Functions
         [Test]
         public void MatMulAbatdouble6x4double4x4Random_Fuzz()
         {
-            for (var i = 0; i < 128; i++)
+            for (var i = 0; i < 1000; i++)
                 MatMulAbatdouble6x4double4x4Random_FuzzOne(i);
         }
 

@@ -683,6 +683,109 @@ namespace Tests.Editor.Mathematics.Kalman
         }
 
         [Test]
+        public void BuildQAnalyticBlockValues()
+        {
+            // q = (1, 4, 9), dt = 2: dt² = 4, dt³ = 8, dt⁴ = 16.
+            // The per-axis 2x2 block [q·dt⁴/4, q·dt³/2; q·dt³/2, q·dt²] is
+            // (4, 4; 4, 4) on x, (16, 16; 16, 16) on y, (36, 36; 36, 36) on z.
+            var Q = build_Q(new double3(1f, 4f, 9f), 2f);
+
+            CloseToMatrix(
+                new double6x6(
+                    4f,   0f,   0f,   4f,   0f,   0f,
+                    0f,   16f,  0f,   0f,   16f,  0f,
+                    0f,   0f,   36f,  0f,   0f,   36f,
+                    4f,   0f,   0f,   4f,   0f,   0f,
+                    0f,   16f,  0f,   0f,   16f,  0f,
+                    0f,   0f,   36f,  0f,   0f,   36f
+                ),
+                Q,
+                "Q"
+            );
+        }
+
+        [Test]
+        public void BuildQIsSymmetric()
+        {
+            // The per-axis blocks are symmetric and the off-block entries are
+            // zero, so Q equals its own transpose for any q.
+            var Q = build_Q(new double3(2f, 5f, 13f), 1.5f);
+
+            CloseToMatrix(transpose((double6x6)Q), (double6x6)Q, "Q is symmetric");
+        }
+
+        [Test]
+        public void BuildQPerAxisBlocksAreRankOne()
+        {
+            // Each 2x2 per-axis block [qpp, qpv; qpv, qvv] satisfies
+            // qpp·qvv = qpv² (both are q²·dt⁶/4): the block is singular
+            // rank-1, the signature of the integrated white-noise-acceleration
+            // model. The positive diagonals then make each block PSD.
+            var Q = (double6x6)build_Q(new double3(1f, 4f, 9f), 1.25f);
+
+            CloseTo(0f, Q.c0.x * Q.c3.w - Q.c0.w * Q.c3.x, "x block determinant");
+            CloseTo(0f, Q.c1.y * Q.c4.u - Q.c1.u * Q.c4.y, "y block determinant");
+            CloseTo(0f, Q.c2.z * Q.c5.v - Q.c2.v * Q.c5.z, "z block determinant");
+
+            Assert.Greater(Q.c0.x, 0f, "x position variance");
+            Assert.Greater(Q.c1.y, 0f, "y position variance");
+            Assert.Greater(Q.c2.z, 0f, "z position variance");
+            Assert.Greater(Q.c3.w, 0f, "x velocity variance");
+            Assert.Greater(Q.c4.u, 0f, "y velocity variance");
+            Assert.Greater(Q.c5.v, 0f, "z velocity variance");
+        }
+
+        [Test]
+        public void BuildQScalesWithPowersOfDt()
+        {
+            // Doubling dt multiplies the entries by their power of dt:
+            // position variance ×16 (dt⁴), cross term ×8 (dt³),
+            // velocity variance ×4 (dt²).
+            var q = new double3(2f, 3f, 5f);
+            var q1 = (double6x6)build_Q(q, 1f);
+            var q2 = (double6x6)build_Q(q, 2f);
+
+            CloseTo(16f * q1.c0.x, q2.c0.x, "position variance scales as dt⁴");
+            CloseTo(8f  * q1.c0.w, q2.c0.w, "cross term scales as dt³");
+            CloseTo(4f  * q1.c3.w, q2.c3.w, "velocity variance scales as dt²");
+        }
+
+        [Test]
+        public void BuildQZeroNoiseIsZero()
+        {
+            // No unmodelled acceleration: no process noise at all.
+            var Q = build_Q(default(double3), 2f);
+
+            Assert.AreEqual(double6x6.zero, (double6x6)Q);
+        }
+
+        [Test]
+        public void BuildQIsPositiveSemiDefinite()
+        {
+            // Q is block-diagonal with PSD rank-1 blocks, so the quadratic
+            // form vᵀ·Q·v is non-negative for every v. Spot-checked over a
+            // fixed set of random directions (seeded, so the test is stable).
+            var Q = build_Q(new double3(2f, 5f, 13f), 1.75f);
+            var rng = new System.Random(457456);
+
+            for (var i = 0; i < 32; i++)
+            {
+                var v = from_cols(new double6(
+                    rng.NextDouble() - 0.5,
+                    rng.NextDouble() - 0.5,
+                    rng.NextDouble() - 0.5,
+                    rng.NextDouble() - 0.5,
+                    rng.NextDouble() - 0.5,
+                    rng.NextDouble() - 0.5
+                ));
+
+                var quadratic = csum(matmul(Q, v).c0 * v.c0);
+
+                Assert.GreaterOrEqual(quadratic, 0f, $"vᵀ·Q·v (sample {i})");
+            }
+        }
+
+        [Test]
         public void JacobiDiagonalIsImmediate()
         {
             double3x3 a = make_diag(1f, 2f, 3f);

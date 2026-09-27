@@ -166,7 +166,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="F">6x6 state transition matrix for the time step.</param>
         /// <param name="Q">6x6 process noise covariance for the time step.</param>
         /// <returns>The updated (state, covariance) after the time step.</returns>
-        public static (double6x1 state, CovarianceMatrix covariance) predict(in double6x1 x, in CovarianceMatrix P, in double6x6 F, in double6x6 Q)
+        public static (double6x1 state, CovarianceMatrix covariance) predict(in double6x1 x, in CovarianceMatrix P, in double6x6 F, in doubleSymmetric6x6 Q)
         {
             ref readonly var p = ref P.Value;
 
@@ -175,9 +175,9 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             // P' = F · P · Fᵀ + Q
             //var covariance = matmul(matmul(F, p), transpose(F)) + Q;
-            var covariance = (double6x6)matmul_abat(F, p) + Q;
+            var covariance = matmul_abat(F, p) + Q;
 
-            return (state, new(symmetrize(covariance)));
+            return (state, new(covariance));
         }
 
         /// <summary>
@@ -213,7 +213,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="Bu">Pre-computed control term B·u (6x1), e.g. from a per-axis acceleration u.</param>
         /// <param name="Q">6x6 process noise covariance for the time step.</param>
         /// <returns>The updated (state, covariance) after the time step.</returns>
-        public static (double6x1 state, CovarianceMatrix covariance) predict(in double6x1 x, in CovarianceMatrix P, in double6x6 F, in double6x1 Bu, in double6x6 Q)
+        public static (double6x1 state, CovarianceMatrix covariance) predict(in double6x1 x, in CovarianceMatrix P, in double6x6 F, in double6x1 Bu, in doubleSymmetric6x6 Q)
         {
             ref readonly var p = ref P.Value;
 
@@ -222,9 +222,9 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             // P' = F·P·Fᵀ + Q (u is known exactly, so it adds no uncertainty)
             //var covariance = matmul(matmul(F, p), transpose(F)) + Q;
-            var covariance = (double6x6)matmul_abat(F, p) + Q;
+            var covariance = matmul_abat(F, p) + Q;
 
-            return (state, new(symmetrize(covariance)));
+            return (state, new(covariance));
         }
 
         /// <summary>
@@ -251,7 +251,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="dt">Time step in seconds.</param>
         /// <param name="Q">Process noise matrix</param>
         /// <returns>The updated (state, covariance) after the time step.</returns>
-        public static (double6x1 state, CovarianceMatrix covariance) predict_attached(in double6x1 x, in CovarianceMatrix P, in double3 delta_pos, in double3 delta_vel, float dt, double6x6 Q)
+        public static (double6x1 state, CovarianceMatrix covariance) predict_attached(in double6x1 x, in CovarianceMatrix P, in double3 delta_pos, in double3 delta_vel, float dt, doubleSymmetric6x6 Q)
         {
             ref readonly var p = ref P.Value;
 
@@ -261,9 +261,9 @@ namespace HandyKalman6D.Mathematics.Kalman
             // Covariance propagates on the linear model.
             var F = build_F(dt);
             //var covariance = matmul(matmul(F, p), transpose(F)) + Q;
-            var covariance = (double6x6)matmul_abat(F, p) + Q;
+            var covariance = matmul_abat(F, p) + Q;
 
-            return (state, new(symmetrize(covariance)));
+            return (state, new(covariance));
         }
         #endregion
 
@@ -566,22 +566,6 @@ namespace HandyKalman6D.Mathematics.Kalman
             var Jd = matmul(info.Value, delta);
             return (float)sqrt(csum(Jd.c0 * delta.c0));
         }
-
-        /// <summary>
-        /// Mahalanobis distance between two 6D state estimates, with per-axis weights
-        /// </summary>
-        /// <param name="x"></param>
-        /// <param name="mu"></param>
-        /// <param name="info"></param>
-        /// <param name="weight"></param>
-        /// <returns></returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float mahalanobis_distance(in double6x1 x, in double6x1 mu, in InformationMatrix info, in double6 weight)
-        {
-            var delta = from_cols((x - mu).c0 * weight);
-            var Jd = matmul(info.Value, delta);
-            return (float)sqrt(csum(Jd.c0 * delta.c0));
-        }
         #endregion
 
         #region intersection
@@ -738,19 +722,19 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///   a_max (e.g. centripetal + manoeuvre), a reasonable scale is q ≈ a_max².
         /// </param>
         /// <param name="dt">Time step in seconds.</param>
-        public static double6x6 build_Q(in double3 q, float dt)
+        public static doubleSymmetric6x6 build_Q(in double3 q, float dt)
         {
             var dt2 = dt * dt;
             var dt3 = dt2 * dt;
             var dt4 = dt2 * dt2;
 
-            return from_rows(
-                new double6(qpp(q.x), 0, 0, qpv(q.x), 0, 0),
-                new double6(0, qpp(q.y), 0, 0, qpv(q.y), 0),
-                new double6(0, 0, qpp(q.z), 0, 0, qpv(q.z)),
-                new double6(qpv(q.x), 0, 0, qvv(q.x), 0, 0),
-                new double6(0, qpv(q.y), 0, 0, qvv(q.y), 0),
-                new double6(0, 0, qpv(q.z), 0, 0, qvv(q.z))
+            return new doubleSymmetric6x6(
+                qpp(q.x),
+                0, qpp(q.y),
+                0, 0, qpp(q.z),
+                qpv(q.x), 0, 0, qvv(q.x),
+                0, qpv(q.y), 0, 0, qvv(q.y),
+                0, 0, qpv(q.z), 0, 0, qvv(q.z)
             );
 
             // Per-axis 2x2 block for [p, v]:

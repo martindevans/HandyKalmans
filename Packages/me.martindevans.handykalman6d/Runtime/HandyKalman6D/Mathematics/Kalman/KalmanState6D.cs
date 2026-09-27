@@ -66,7 +66,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// </summary>
         /// <param name="f">Dynamics model</param>
         /// <param name="q">Process noise</param>
-        public void Predict(double6x6 f, double6x6 q)
+        public void Predict(double6x6 f, doubleSymmetric6x6 q)
         {
             var (state, covariance) = predict(_state, Covariance, f, q);
             SetState(state, covariance, null);
@@ -79,7 +79,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="f">Dynamics model</param>
         /// <param name="q">Process noise</param>
         /// <param name="bu">Pre-computed control term B·u (6x1)</param>
-        public void Predict(double6x6 f, double6x6 q, double6x1 bu)
+        public void Predict(double6x6 f, doubleSymmetric6x6 q, double6x1 bu)
         {
             var (state, covariance) = predict(_state, Covariance, f, bu, q);
             SetState(state, covariance, null);
@@ -96,7 +96,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="true_pos">Oracle true position at the end of the step.</param>
         /// <param name="Q">Process noise matrix.</param>
         /// <returns>true if the state was updated, false if the inputs were not finite.</returns>
-        public bool PredictAttached(float dt, in double3 delta_pos, in double3 delta_vel, in double3 true_pos, double6x6 Q)
+        public bool PredictAttached(float dt, in double3 delta_pos, in double3 delta_vel, in double3 true_pos, doubleSymmetric6x6 Q)
         {
             // Sanity check inputs
             if (!math.any(math.isfinite(delta_pos))
