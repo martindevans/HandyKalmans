@@ -50,5 +50,23 @@ namespace Tests.Editor.Mathematics.Matrices
             Assert.AreEqual(a.GetHashCode(), aCopy.GetHashCode());
             Assert.AreNotEqual(a.GetHashCode(), b.GetHashCode());
         }
+
+        [Test]
+        public void Identity()
+        {
+            Assert.AreEqual(
+                double6x6.identity,
+                (double6x6)doubleSymmetric6x6.identity
+            );
+        }
+
+        [Test]
+        public void Zero()
+        {
+            Assert.AreEqual(
+                double6x6.zero,
+                (double6x6)doubleSymmetric6x6.zero
+            );
+        }
     }
 }
