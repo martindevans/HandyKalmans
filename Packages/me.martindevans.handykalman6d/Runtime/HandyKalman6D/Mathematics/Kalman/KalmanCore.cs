@@ -260,7 +260,6 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             // Covariance propagates on the linear model.
             var F = build_F(dt);
-            //var covariance = matmul(matmul(F, p), transpose(F)) + Q;
             var covariance = matmul_abat(F, p) + Q;
 
             return (state, new(covariance));
@@ -298,7 +297,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="z">Observed position in cartesian meters (3D).</param>
         /// <param name="R_cart">3x3 observation noise covariance (position only).</param>
         /// <returns>The updated (state, covariance) after the observation is fused.</returns>
-        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double3 z, in double3x3 R_cart)
+        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double3 z, in doubleSymmetric3x3 R_cart)
         {
             ref readonly var p = ref P.Value;
 
@@ -323,8 +322,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             // larger S means the observation carries less weight.
             // S = H·P·Hᵀ + R
             // H·P is computed once and reused in the covariance update below.
-            var HP = matmul(H, p);
-            var S = matmul(HP, HT) + R_cart;
+            var S = matmul_abat(H, p) + R_cart;
 
             // ---- Kalman gain ----
             // What this block does: computes the weighting K that decides how much of
@@ -356,9 +354,9 @@ namespace HandyKalman6D.Mathematics.Kalman
             var I_KH = double6x6.identity - matmul(K, H);
 
             //var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R_cart), transpose(K));
-            var covariance = (double6x6)matmul_abat(I_KH, p) + matmul_abat(K, R_cart);
+            var covariance = matmul_abat(I_KH, p) + matmul_abat(K, R_cart);
 
-            return (state, new(symmetrize(covariance)));
+            return (state, new(covariance));
         }
 
         /// <summary>
@@ -375,7 +373,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="H">3x6 observation matrix mapping the 6D state to the 3D observation.</param>
         /// <param name="z">Observed value (3x1).</param>
         /// <param name="R">3x3 observation noise covariance.</param>
-        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double3x6 H, in double3x1 z, in double3x3 R)
+        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double3x6 H, in double3x1 z, in doubleSymmetric3x3 R)
         {
             ref readonly var p = ref P.Value;
 
@@ -385,7 +383,7 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             // S = H·P·Hᵀ + R
             var HP = matmul(H, p);
-            var S = matmul(HP, transpose(H)) + R;
+            var S = matmul(HP, transpose(H)) + (double3x3)R;
 
             // K = P·Hᵀ · S⁻¹
             var K = matmul(transpose(HP), inverse(S));
@@ -397,9 +395,9 @@ namespace HandyKalman6D.Mathematics.Kalman
             var I_KH = double6x6.identity - matmul(K, H);
 
             //var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
-            var covariance = (double6x6)matmul_abat(I_KH, p) + matmul_abat(K, R);
+            var covariance = matmul_abat(I_KH, p) + matmul_abat(K, R);
 
-            return (state, new(symmetrize(covariance)));
+            return (state, new(covariance));
         }
 
         /// <summary>
@@ -503,7 +501,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="H">6x6 observation matrix mapping the 6D state to the 6D observation.</param>
         /// <param name="z">Observed value (6x1).</param>
         /// <param name="R">6x6 observation noise covariance.</param>
-        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double6x6 H, in double6x1 z, in double6x6 R)
+        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double6x6 H, in double6x1 z, in doubleSymmetric6x6 R)
         {
             ref readonly var p = ref P.Value;
 
@@ -513,7 +511,7 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             // S = H·P·Hᵀ + R
             var HP = matmul(H, p);
-            var S = matmul(HP, transpose(H)) + R;
+            var S = matmul(HP, transpose(H)) + (double6x6)R;
 
             // K = P·Hᵀ · S⁻¹
             var K = matmul(transpose(HP), cholesky_inverse(S));
@@ -525,9 +523,9 @@ namespace HandyKalman6D.Mathematics.Kalman
             var I_KH = double6x6.identity - matmul(K, H);
 
             //var covariance = matmul(matmul(I_KH, p), transpose(I_KH)) + matmul(matmul(K, R), transpose(K));
-            var covariance = (double6x6)matmul_abat(I_KH, p) + matmul_abat(K, R);
+            var covariance = matmul_abat(I_KH, p) + matmul_abat(K, R);
 
-            return (state, new(symmetrize(covariance)));
+            return (state, new(covariance));
         }
         #endregion
 
@@ -767,7 +765,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///     E.g. a GPS with 5 m accuracy: <c>(5, 5, 5)</c>.
         ///   </para>
         /// </param>
-        public static double3x3 build_R(in double3 sigma_p)
+        public static doubleSymmetric3x3 build_R(in double3 sigma_p)
         {
             // R holds variances, so the sigmas (meters) are squared to m².
             return make_diag(
@@ -884,8 +882,6 @@ namespace HandyKalman6D.Mathematics.Kalman
         {
             var full = (double6x6)input;
             return cholesky_inverse(full);
-
-
         }
 
         /// <summary>

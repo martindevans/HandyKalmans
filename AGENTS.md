@@ -13,7 +13,7 @@ Unity 6 (6000.6.0f1) repo. The product is the UPM package at `Packages/me.martin
 ## Library conventions
 
 - Double precision throughout. `Unity.Mathematics` has double vector types only up to 4 dimensions, so the package defines its own `doubleNxM` matrix structs (`Mathematics/Matrices/`) and a `double6` vector (`Mathematics/Vectors/`) where needed. Use these; do not introduce new matrix types or float types.
-- Matrices are column-major: columns are `c0..c5`. State layout: `c0.xyz` = position, `c0.wuv` = velocity.
+- Matrices are column-major: columns are `c0..c5`.
 - Static math functions live in `partial class Mathematics` (`Mathematics/Functions/`), one set of overloaded functions per file (`Matmul.cs`, `Inverse.cs`, ...). Add new functions the same way.
 - Write code to be fast: no allocations in hot paths. `stackalloc`, structs, spans, and even raw pointers are available options.
 - Hot paths are Burst-compiled (`[BurstCompile(FloatPrecision.Standard, FloatMode.Fast)]`); the Runtime asmdef allows unsafe code.

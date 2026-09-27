@@ -7,9 +7,9 @@ namespace HandyKalman6D.Mathematics
     public static partial class Mathematics
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double3x3 make_diag(double a, double b, double c)
+        public static doubleDiagonal3x3 make_diag(double a, double b, double c)
         {
-            return new double3x3(a, 0f, 0f, 0f, b, 0f, 0f, 0f, c);
+            return new doubleDiagonal3x3(a, b, c);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

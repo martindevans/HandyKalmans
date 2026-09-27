@@ -308,7 +308,7 @@ namespace Scenes.BasicKalmanMotion
         ///     small R = the state snaps toward it.
         ///   </para>
         /// </param>
-        public void Observe(double3 position, double3x3 R)
+        public void Observe(double3 position, doubleSymmetric3x3 R)
         {
             _state.Observe(position, R);
         }

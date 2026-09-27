@@ -168,6 +168,58 @@ namespace HandyKalman6D.Mathematics
 
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static doubleSymmetric6x6 matmul_abat(in double6x3 a, in doubleSymmetric3x3 b)
+        {
+            matmul_abat(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast, OptimizeFor = OptimizeFor.Performance)]
+        public static void matmul_abat(in double6x3 a, in doubleSymmetric3x3 b, out doubleSymmetric6x6 c)
+        {
+            // C = A * B   (6x3)
+            var c0 = mul_col(a, new double3(b.s00, b.s10, b.s20));
+            var c1 = mul_col(a, new double3(b.s10, b.s11, b.s21));
+            var c2 = mul_col(a, new double3(b.s20, b.s21, b.s22));
+
+            // Rows of C (each a double3)
+            var r0 = new double3(c0.x, c1.x, c2.x);
+            var r1 = new double3(c0.y, c1.y, c2.y);
+            var r2 = new double3(c0.z, c1.z, c2.z);
+            var r3 = new double3(c0.w, c1.w, c2.w);
+            var r4 = new double3(c0.u, c1.u, c2.u);
+            var r5 = new double3(c0.v, c1.v, c2.v);
+
+            // Rows of A (each a double3)
+            var a0 = new double3(a.c0.x, a.c1.x, a.c2.x);
+            var a1 = new double3(a.c0.y, a.c1.y, a.c2.y);
+            var a2 = new double3(a.c0.z, a.c1.z, a.c2.z);
+            var a3 = new double3(a.c0.w, a.c1.w, a.c2.w);
+            var a4 = new double3(a.c0.u, a.c1.u, a.c2.u);
+            var a5 = new double3(a.c0.v, a.c1.v, a.c2.v);
+
+            // Result = C * transpose(A); symmetric because B is.
+            c = new doubleSymmetric6x6(
+                math.csum(r0 * a0),
+                math.csum(r1 * a0), math.csum(r1 * a1),
+                math.csum(r2 * a0), math.csum(r2 * a1), math.csum(r2 * a2),
+                math.csum(r3 * a0), math.csum(r3 * a1), math.csum(r3 * a2), math.csum(r3 * a3),
+                math.csum(r4 * a0), math.csum(r4 * a1), math.csum(r4 * a2), math.csum(r4 * a3), math.csum(r4 * a4),
+                math.csum(r5 * a0), math.csum(r5 * a1), math.csum(r5 * a2), math.csum(r5 * a3), math.csum(r5 * a4), math.csum(r5 * a5)
+            );
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            static double6 mul_col(double6x3 a, double3 col)
+            {
+                var r = a.c0 * col.x;
+                r = mad(a.c1, col.y, r);
+                r = mad(a.c2, col.z, r);
+                return r;
+            }
+        }
+
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x6 matmul_abat(in double6x4 a, in double4x4 b)
         {
             matmul_abat(in a, in b, out var c);
@@ -210,6 +262,34 @@ namespace HandyKalman6D.Mathematics
                 r = mad(a.c3, col.w, r);
                 return r;
             }
+        }
+
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static doubleSymmetric3x3 matmul_abat(in SpecialMatrixH h, in doubleSymmetric6x6 b)
+        {
+            matmul_abat(in h, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast, OptimizeFor = OptimizeFor.Performance)]
+        public static void matmul_abat(in SpecialMatrixH _, in doubleSymmetric6x6 b, out doubleSymmetric3x3 c)
+        {
+            // H  = [ I_3  0 ]   (3x6)
+            // HT = [ I_3 ]      (6x3)
+            //      [  0  ]
+            //
+            // H * B * HT is exactly the upper-left 3x3 block of B,
+            // and since B is symmetric, so is that block.
+            //
+            //   result = [ s00  s10  s20 ]
+            //            [ s10  s11  s21 ]
+            //            [ s20  s21  s22 ]
+
+            c = new doubleSymmetric3x3(
+                b.s00,
+                b.s10, b.s11,
+                b.s20, b.s21, b.s22);
         }
     }
 }

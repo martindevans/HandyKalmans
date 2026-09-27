@@ -578,6 +578,32 @@ namespace HandyKalman6D.Mathematics
             }
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static double6x3 matmul(in double6x3 a, in doubleSymmetric3x3 b)
+        {
+            matmul(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast, OptimizeFor = OptimizeFor.Performance)]
+        public static void matmul(in double6x3 a, in doubleSymmetric3x3 b, out double6x3 c)
+        {
+            c = double6x3.from_cols(
+                mul_col(a, new double3(b.s00, b.s10, b.s20)),
+                mul_col(a, new double3(b.s10, b.s11, b.s21)),
+                mul_col(a, new double3(b.s20, b.s21, b.s22))
+            );
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            static double6 mul_col(in double6x3 a, in double3 col)
+            {
+                var r = a.c0 * col.x;
+                r = mad(a.c1, col.y, r);
+                r = mad(a.c2, col.z, r);
+                return r;
+            }
+        }
+
 
         [BurstCompile(FloatPrecision.Standard, FloatMode.Fast, OptimizeFor = OptimizeFor.Performance)]
         public static double matmul(in double1x6 a, in double6x1 b)

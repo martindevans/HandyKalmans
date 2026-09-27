@@ -173,7 +173,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///     small R = the state snaps toward it.
         ///   </para>
         /// </param>
-        public bool Observe(double3 position, double3x3 R)
+        public bool Observe(double3 position, doubleSymmetric3x3 R)
         {
             // Sanity check inputs
             if (!math.any(math.isfinite(position)) || !isfinite(R))

@@ -17,7 +17,7 @@ namespace Tests.Editor.Mathematics.Functions
                 new double3(0f, 2f, 0f),
                 new double3(0f, 0f, 3f)
             );
-            Assert.AreEqual(expected, m);
+            Assert.AreEqual(expected, (double3x3)m);
         }
 
         [Test]

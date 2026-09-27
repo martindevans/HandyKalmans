@@ -1,5 +1,6 @@
 ﻿using HandyKalman6D.Mathematics.Matrices;
 using System.Runtime.CompilerServices;
+using Unity.Burst;
 using Unity.Mathematics;
 
 namespace HandyKalman6D.Mathematics
@@ -132,5 +133,47 @@ namespace HandyKalman6D.Mathematics
             }
         }
         #endregion
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static doubleSymmetric3x3 inverse(in doubleSymmetric3x3 m)
+        {
+            inverse(in m, out var r);
+            return r;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast, OptimizeFor = OptimizeFor.Performance)]
+        public static void inverse(in doubleSymmetric3x3 m, out doubleSymmetric3x3 r)
+        {
+            // m = [ a b c ]
+            //     [ b d e ]
+            //     [ c e f ]
+            var a = m.s00;
+            var b = m.s10;
+            var c = m.s20;
+            var d = m.s11;
+            var e = m.s21;
+            var f = m.s22;
+
+            // 2x2 cofactors
+            var c00 = d * f - e * e;
+            var c01 = c * e - b * f;
+            var c02 = b * e - c * d;
+            var c11 = a * f - c * c;
+            var c12 = b * c - a * e;
+            var c22 = a * d - b * b;
+
+            // det = a*C00 + b*C01 + c*C02   (first-row expansion)
+            var det = a * c00 + b * c01 + c * c02;
+            var invDet = 1.0 / det;
+
+            r = new doubleSymmetric3x3(
+                c00 * invDet,
+                c01 * invDet,
+                c11 * invDet,
+                c02 * invDet,
+                c12 * invDet,
+                c22 * invDet
+            );
+        }
     }
 }

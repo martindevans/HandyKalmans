@@ -1,3 +1,4 @@
+using HandyKalman6D.Mathematics.Matrices;
 using Mathematics;
 using Shapes;
 using Unity.Mathematics;
@@ -87,27 +88,32 @@ namespace Scenes.BasicKalmanMotion
             //     So the transverse σ grows with distance: at 1000 m with 0.01 rad that is
             //     10 m sideways, i.e. variance = (10 m)² = 100 m².
             //
-            // To assemble that matrix without rotating coordinates:
-            //   outer = rhat·rhatᵀ  is the *projector* onto the line of sight:
-            //     multiplying any vector by `outer` keeps only its component along rhat.
-            //   (I − outer) is therefore the projector onto the plane perpendicular to rhat.
+            // To assemble that matrix without rotating coordinates, note that
+            //   outer = rhat·rhatᵀ  is the *projector* onto the line of sight, so
+            //   (I − outer) is the projector onto the plane perpendicular to it.
             // So:
             //   R = outer·σr²          → σr² spread along the line of sight
             //     + (I − outer)·σt²    → σt² spread in the plane perpendicular to it
             // is exactly "σr radial, σt transverse", in world coordinates.
-
-            var rhat = (float3)trueDirection;
-            var outer = new double3x3(
-                rhat * rhat.x, // column 0 of rhat·rhatᵀ
-                rhat * rhat.y, // column 1
-                rhat * rhat.z  // column 2
-            );
+            //
+            // R = σt²·I + (σr² − σt²)·rhat·rhatᵀ, so entry-wise:
+            //   R[i][j] = (i == j ? σt² : 0) + (σr² − σt²)·rhat[i]·rhat[j]
 
             var radialVariance = rangeSigma * rangeSigma;
             var transverseSigma = trueRange * _directionSigma;
             var transverseVariance = transverseSigma * transverseSigma;
 
-            var R = outer * radialVariance + (double3x3.identity - outer) * transverseVariance;
+            var rhat = (double3)(float3)trueDirection;
+            var delta = radialVariance - transverseVariance;
+
+            var R = new doubleSymmetric3x3(
+                transverseVariance + delta * rhat.x * rhat.x,
+                delta * rhat.y * rhat.x,
+                transverseVariance + delta * rhat.y * rhat.y,
+                delta * rhat.z * rhat.x,
+                delta * rhat.z * rhat.y,
+                transverseVariance + delta * rhat.z * rhat.z
+            );
 
             _platform.Observe((float3)observedPosition, R);
         }

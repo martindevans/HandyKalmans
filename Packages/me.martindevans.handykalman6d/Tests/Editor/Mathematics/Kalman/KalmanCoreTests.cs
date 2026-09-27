@@ -110,7 +110,7 @@ namespace Tests.Editor.Mathematics.Kalman
             );
 
             var (specialState, specialP) = update(state, P, z, R);
-            var (explicitState, explicitP) = update(state, P, H, new double3x1(z), R);
+            var (explicitState, explicitP) = update(state, P, H, new double3x1(z), (doubleSymmetric3x3)R);
 
             Assert.AreEqual(specialState, explicitState);
             Assert.AreEqual(specialP, explicitP);
@@ -130,7 +130,7 @@ namespace Tests.Editor.Mathematics.Kalman
                 new double6(0f, 1f, 0f, 0f, 0f, 0f),
                 new double6(0f, 0f, 1f, 0f, 0f, 0f)
             );
-            var R = Unity.Mathematics.double3x3.identity;
+            var R = doubleSymmetric3x3.identity;
 
             var (state, covariance) = update(x, P, H, new double3x1(new double3(0f, 2f, 0f)), R);
 
@@ -165,7 +165,7 @@ namespace Tests.Editor.Mathematics.Kalman
                 new double6(0f, 1f, 0f, 0f, 0f, 0f),
                 new double6(0f, 0f, 1f, 0f, 0f, 0f)
             );
-            var R = Unity.Mathematics.double3x3.identity;
+            var R = doubleSymmetric3x3.identity;
 
             var (state, covariance) = update(x, P, H, new double3x1(new double3(1f, 2f, 3f)), R);
 
@@ -788,14 +788,14 @@ namespace Tests.Editor.Mathematics.Kalman
         [Test]
         public void JacobiDiagonalIsImmediate()
         {
-            double3x3 a = make_diag(1f, 2f, 3f);
+            doubleSymmetric3x3 a = make_diag(1f, 2f, 3f);
 
-            bool converged = CovarianceDecompositionJacobi3x3(a, out double3 lambda, out double3x3 vectors);
+            bool converged = CovarianceDecompositionJacobi3x3((double3x3)a, out double3 lambda, out double3x3 vectors);
 
             Assert.IsTrue(converged);
             Assert.AreEqual(new double3(1f, 2f, 3f), lambda);
             Assert.AreEqual(Unity.Mathematics.double3x3.identity, vectors);
-            Assert.AreEqual(make_diag(1f, 2f, 3f), a);
+            Assert.AreEqual((double3x3)make_diag(1f, 2f, 3f), (double3x3)a);
         }
 
         [Test]
@@ -1117,7 +1117,7 @@ namespace Tests.Editor.Mathematics.Kalman
         private static double3x3 ReconstructEigen(double3x3 v, double3 lambda)
         {
             return matmul(
-                matmul(v, make_diag(lambda.x, lambda.y, lambda.z)),
+                matmul(v, (double3x3)make_diag(lambda.x, lambda.y, lambda.z)),
                 transpose(v)
             );
         }

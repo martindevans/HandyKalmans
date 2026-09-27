@@ -193,11 +193,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var savedCovariance = kalman.Covariance;
 
             Assert.IsFalse(kalman.Observe(new double3(float.NaN, 0f, 0f), make_diag(1f, 1f, 1f)));
-            Assert.IsFalse(kalman.Observe(default, new double3x3(
-                new double3(float.PositiveInfinity, 0f, 0f),
-                new double3(0f, 1f, 0f),
-                new double3(0f, 0f, 1f)
-            )));
+            Assert.IsFalse(kalman.Observe(default, make_diag(float.PositiveInfinity, 1, 1)));
 
             Assert.AreEqual(savedState, kalman.State);
             Assert.AreEqual(savedCovariance.Value, kalman.Covariance.Value);
