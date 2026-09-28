@@ -80,7 +80,6 @@
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\Double3x1Tests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Kalman\InformationMatrixTests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Kalman\CovarianceMatrixTests.cs" />
-    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\SpecialMatrixHTests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\CholeskyTests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\DoubleDiagonal6x6Tests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Kalman\KalmanState6DTests.cs" />
@@ -88,6 +87,7 @@
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\SymmetrizeTests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\DoubleSymmetric6x6Tests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\TransposeTests.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Matrices\SpecialMatrixHPositionTests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Functions\IsZeroTests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\Vectors\Float6Tests.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Tests\Editor\Mathematics\MatrixTestHelpers.cs" />

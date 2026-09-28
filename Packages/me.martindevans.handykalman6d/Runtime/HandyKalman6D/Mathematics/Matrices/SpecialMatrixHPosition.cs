@@ -19,9 +19,9 @@ namespace HandyKalman6D.Mathematics.Matrices
     ///     operations can special-case it.
     ///   </para>
     /// </summary>
-    public struct SpecialMatrixH
+    public struct SpecialMatrixHPosition
     {
-        public static explicit operator double3x6(SpecialMatrixH a)
+        public static explicit operator double3x6(SpecialMatrixHPosition a)
         {
             return double3x6.from_cols(
                 new double3(1f, 0f, 0f),

@@ -65,7 +65,8 @@ namespace HandyKalman6D.Mathematics.Matrices
         public static doubleSymmetric3x3 operator +(doubleSymmetric3x3 a, doubleSymmetric3x3 b)
         {
             return new doubleSymmetric3x3(
-                a.s00 + b.s00, a.s10 + b.s10, a.s11 + b.s11,
+                a.s00 + b.s00,
+                a.s10 + b.s10, a.s11 + b.s11,
                 a.s20 + b.s20, a.s21 + b.s21, a.s22 + b.s22
             );
         }
@@ -74,7 +75,8 @@ namespace HandyKalman6D.Mathematics.Matrices
         public static doubleSymmetric3x3 operator *(doubleSymmetric3x3 a, double b)
         {
             return new doubleSymmetric3x3(
-                a.s00 * b, a.s10 * b, a.s11 * b,
+                a.s00 * b,
+                a.s10 * b, a.s11 * b,
                 a.s20 * b, a.s21 * b, a.s22 * b
             );
         }

@@ -266,14 +266,14 @@ namespace HandyKalman6D.Mathematics
 
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static doubleSymmetric3x3 matmul_abat(in SpecialMatrixH h, in doubleSymmetric6x6 b)
+        public static doubleSymmetric3x3 matmul_abat(in SpecialMatrixHPosition h, in doubleSymmetric6x6 b)
         {
             matmul_abat(in h, in b, out var c);
             return c;
         }
 
-        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast, OptimizeFor = OptimizeFor.Performance)]
-        public static void matmul_abat(in SpecialMatrixH _, in doubleSymmetric6x6 b, out doubleSymmetric3x3 c)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static void matmul_abat(in SpecialMatrixHPosition _, in doubleSymmetric6x6 b, out doubleSymmetric3x3 c)
         {
             // H  = [ I_3  0 ]   (3x6)
             // HT = [ I_3 ]      (6x3)

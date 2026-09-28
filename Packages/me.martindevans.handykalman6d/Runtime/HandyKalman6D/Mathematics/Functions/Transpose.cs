@@ -57,13 +57,13 @@ namespace HandyKalman6D.Mathematics
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static SpecialMatrixHTranspose transpose(SpecialMatrixH a)
+        public static SpecialMatrixHTranspose transpose(SpecialMatrixHPosition a)
         {
             return default;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static SpecialMatrixH transpose(SpecialMatrixHTranspose a)
+        public static SpecialMatrixHPosition transpose(SpecialMatrixHTranspose a)
         {
             return default;
         }

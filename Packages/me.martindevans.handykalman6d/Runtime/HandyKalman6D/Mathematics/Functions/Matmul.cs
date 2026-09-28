@@ -175,13 +175,13 @@ namespace HandyKalman6D.Mathematics
 
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double3x1 matmul(in SpecialMatrixH a, in double6x1 b)
+        public static double3x1 matmul(in SpecialMatrixHPosition a, in double6x1 b)
         {
             return new double3x1(new double3(b.c0.x, b.c0.y, b.c0.z));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double3x6 matmul(in SpecialMatrixH a, in double6x6 b)
+        public static double3x6 matmul(in SpecialMatrixHPosition a, in double6x6 b)
         {
             return double3x6.from_cols(
                 new double3(b.c0.x, b.c0.y, b.c0.z),
@@ -194,7 +194,7 @@ namespace HandyKalman6D.Mathematics
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double3x6 matmul(in SpecialMatrixH a, in doubleSymmetric6x6 b)
+        public static double3x6 matmul(in SpecialMatrixHPosition a, in doubleSymmetric6x6 b)
         {
             return double3x6.from_cols(
                 new double3(b.s00, b.s10, b.s20),
@@ -231,7 +231,7 @@ namespace HandyKalman6D.Mathematics
 
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double3x3 matmul(in SpecialMatrixH a, in double6x3 b)
+        public static double3x3 matmul(in SpecialMatrixHPosition a, in double6x3 b)
         {
             return new double3x3
             {
@@ -242,7 +242,7 @@ namespace HandyKalman6D.Mathematics
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double6x6 matmul(in double6x3 a, in SpecialMatrixH b)
+        public static double6x6 matmul(in double6x3 a, in SpecialMatrixHPosition b)
         {
             return from_cols(a.c0, a.c1, a.c2, default, default, default);
         }

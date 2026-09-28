@@ -14,7 +14,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         // Constant 3x6 observation matrix: extracts the first 3 components
         // (position) from the 6-component state. Observations are in cartesian
         // space, so this never changes.
-        private static readonly SpecialMatrixH H = default;
+        private static readonly SpecialMatrixHPosition H = default;
 
         // Its transpose, 6x3.
         private static readonly SpecialMatrixHTranspose HT = default;

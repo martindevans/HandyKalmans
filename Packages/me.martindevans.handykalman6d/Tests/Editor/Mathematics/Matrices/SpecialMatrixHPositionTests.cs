@@ -7,9 +7,9 @@ using static HandyKalman6D.Mathematics.Mathematics;
 namespace Tests.Editor.Mathematics.Matrices
 {
     [TestFixture]
-    public class SpecialMatrixHTests
+    public class SpecialMatrixHPositionTests
     {
-        static readonly SpecialMatrixH H = default;
+        static readonly SpecialMatrixHPosition H = default;
         static readonly SpecialMatrixHTranspose HT = default;
 
         static double6x1 Vec6()
@@ -106,7 +106,7 @@ namespace Tests.Editor.Mathematics.Matrices
         [Test]
         public void Transpose_HT()
         {
-            SpecialMatrixH special = transpose(HT);
+            SpecialMatrixHPosition special = transpose(HT);
             double3x6 normal = transpose((double6x3)HT);
             Assert.AreEqual(normal, (double3x6)special);
         }

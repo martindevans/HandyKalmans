@@ -133,6 +133,103 @@ namespace Tests.Editor.Mathematics.Kalman
             Assert.AreEqual(coreP, kalman.Covariance);
         }
 
+        [Test]
+        public void PredictSpecialMatrixFMatchesFullMatrixOverload()
+        {
+            // The special-matrix Predict overload must advance the state
+            // exactly like the full-matrix overload: same inputs, same result.
+            var rng = new System.Random(12345);
+            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var F = KalmanCore.build_F(0.5f);
+            var Q = RandomSymmetric6x6(rng);
+
+            var special = new KalmanState6D(state, P);
+            special.Predict(F, Q);
+
+            var full = new KalmanState6D(state, P);
+            full.Predict((double6x6)F, Q);
+
+            CloseToVec(special.State, full.State, "state");
+            CloseToMatrix(
+                (double6x6)special.Covariance.Value,
+                (double6x6)full.Covariance.Value,
+                "covariance"
+            );
+        }
+
+        [Test]
+        public void PredictSpecialMatrixFQMatchesFullMatrixOverload()
+        {
+            // The special-matrix Predict overload must advance the state
+            // exactly like the full-matrix overload: same inputs, same result.
+            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var F = KalmanCore.build_F(0.5f);
+            var Q = KalmanCore.build_Q(new double3(1f, 2f, 3f), 0.5f);
+
+            var special = new KalmanState6D(state, P);
+            special.Predict(F, Q);
+
+            var full = new KalmanState6D(state, P);
+            full.Predict((double6x6)F, (doubleSymmetric6x6)Q);
+
+            CloseToVec(special.State, full.State, "state");
+            CloseToMatrix(
+                (double6x6)special.Covariance.Value,
+                (double6x6)full.Covariance.Value,
+                "covariance"
+            );
+        }
+
+        [Test]
+        public void PredictSpecialMatrixFControlMatchesFullMatrixOverload()
+        {
+            // The special-matrix Predict overload must advance the state
+            // exactly like the full-matrix overload: same inputs, same result.
+            var rng = new System.Random(12345);
+            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var F = KalmanCore.build_F(0.5f);
+            var Q = RandomSymmetric6x6(rng);
+            var bu = double6x1.from_cols(RandomCol6(rng));
+
+            var special = new KalmanState6D(state, P);
+            special.Predict(F, Q, bu);
+
+            var full = new KalmanState6D(state, P);
+            full.Predict((double6x6)F, Q, bu);
+
+            CloseToVec(special.State, full.State, "state");
+            CloseToMatrix(
+                (double6x6)special.Covariance.Value,
+                (double6x6)full.Covariance.Value,
+                "covariance"
+            );
+        }
+
+        [Test]
+        public void PredictSpecialMatrixFQControlMatchesFullMatrixOverload()
+        {
+            // The special-matrix Predict overload must advance the state
+            // exactly like the full-matrix overload: same inputs, same result.
+            var rng = new System.Random(12345);
+            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var F = KalmanCore.build_F(0.5f);
+            var Q = KalmanCore.build_Q(new double3(1f, 2f, 3f), 0.5f);
+            var bu = double6x1.from_cols(RandomCol6(rng));
+
+            var special = new KalmanState6D(state, P);
+            special.Predict(F, Q, bu);
+
+            var full = new KalmanState6D(state, P);
+            full.Predict((double6x6)F, (doubleSymmetric6x6)Q, bu);
+
+            CloseToVec(special.State, full.State, "state");
+            CloseToMatrix(
+                (double6x6)special.Covariance.Value,
+                (double6x6)full.Covariance.Value,
+                "covariance"
+            );
+        }
+
         // Observe fuses a position observation; the return value reports
         // whether the fusion was accepted (inputs and result must be finite).
 

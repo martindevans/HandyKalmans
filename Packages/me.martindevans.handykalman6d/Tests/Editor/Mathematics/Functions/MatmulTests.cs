@@ -174,7 +174,7 @@ namespace Tests.Editor.Mathematics.Functions
         {
             var rng = new Random(unchecked(seed * 271207));
 
-            var h = default(SpecialMatrixH);
+            var h = default(SpecialMatrixHPosition);
             var b = RandomSymmetric6x6(rng);
 
             var expected = matmul((double3x6)h, b);
