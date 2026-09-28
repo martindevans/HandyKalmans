@@ -753,18 +753,6 @@ namespace HandyKalman6D.Mathematics.Kalman
         public static SpecialMatrixFConstantVelocity build_F(float dt)
         {
             return new SpecialMatrixFConstantVelocity(dt);
-
-            //// Rows of F, matching the layout in the docs above:
-            //// position identity on the top-left, dt·I₃ top-right,
-            //// zeros bottom-left, velocity identity bottom-right.
-            //return from_rows(
-            //    new double6(1f, 0f, 0f, dt, 0f, 0f),
-            //    new double6(0f, 1f, 0f, 0f, dt, 0f),
-            //    new double6(0f, 0f, 1f, 0f, 0f, dt),
-            //    new double6(0f, 0f, 0f, 1f, 0f, 0f),
-            //    new double6(0f, 0f, 0f, 0f, 1f, 0f),
-            //    new double6(0f, 0f, 0f, 0f, 0f, 1f)
-            //);
         }
 
         /// <summary>
@@ -822,11 +810,11 @@ namespace HandyKalman6D.Mathematics.Kalman
 
             return new doubleSymmetric6x6(
                 qpp(q.x),
-                0, qpp(q.y),
-                0, 0, qpp(q.z),
-                qpv(q.x), 0, 0, qvv(q.x),
-                0, qpv(q.y), 0, 0, qvv(q.y),
-                0, 0, qpv(q.z), 0, 0, qvv(q.z)
+                0,        qpp(q.y),
+                0,        0,        qpp(q.z),
+                qpv(q.x), 0,        0,        qvv(q.x),
+                0,        qpv(q.y), 0,        0,        qvv(q.y),
+                0,        0,        qpv(q.z), 0,        0,        qvv(q.z)
             );
 
             // Per-axis 2x2 block for [p, v]:
