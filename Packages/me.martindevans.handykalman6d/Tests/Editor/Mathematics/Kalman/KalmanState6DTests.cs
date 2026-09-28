@@ -230,6 +230,107 @@ namespace Tests.Editor.Mathematics.Kalman
             );
         }
 
+        // PredictAttached advances the mean by oracle-provided deltas while the
+        // covariance propagates on the linear constant-velocity model.
+
+        [Test]
+        public void PredictAttachedFollowsOracleDeltasAndPropagatesCovariance()
+        {
+            // The mean follows the exact oracle deltas (position += delta_pos,
+            // velocity += delta_vel). With P = I, dt = 1 and integrated white
+            // noise Q (q = 1 on every axis), the covariance becomes F·Fᵀ + Q.
+            var kalman = new KalmanState6D(new double6x1(0f, 0f, 0f, 1f, 0f, 0f), new(doubleSymmetric6x6.identity));
+            var Q = KalmanCore.build_Q(new double3(1f, 1f, 1f), 1f);
+
+            Assert.IsTrue(kalman.PredictAttached(1f, new double3(1f, 2f, 3f), new double3(0.5f, 0f, 0f), Q));
+
+            Assert.AreEqual(new double6x1(1f, 2f, 3f, 1.5f, 0f, 0f), kalman.State);
+            Assert.AreEqual(new double3(1f, 2f, 3f), kalman.EstimatedPosition);
+            Assert.AreEqual(new double3(1.5f, 0f, 0f), kalman.EstimatedVelocity);
+
+            var expectedP = from_rows(
+                new double6(2.25f, 0f, 0f, 1.5f, 0f, 0f),
+                new double6(0f, 2.25f, 0f, 0f, 1.5f, 0f),
+                new double6(0f, 0f, 2.25f, 0f, 0f, 1.5f),
+                new double6(1.5f, 0f, 0f, 2f, 0f, 0f),
+                new double6(0f, 1.5f, 0f, 0f, 2f, 0f),
+                new double6(0f, 0f, 1.5f, 0f, 0f, 2f)
+            );
+            Assert.AreEqual(expectedP, (double6x6)kalman.Covariance.Value);
+        }
+
+        [Test]
+        public void PredictAttachedMatchesCore()
+        {
+            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var Q = KalmanCore.build_Q(new double3(1f, 2f, 3f), 0.5f);
+            var delta_pos = new double3(0.3f, -0.7f, 1.1f);
+            var delta_vel = new double3(0.2f, 0.4f, -0.1f);
+
+            var (coreState, coreP) = KalmanCore.predict_attached(state, P, delta_pos, delta_vel, 0.5f, Q);
+
+            var kalman = new KalmanState6D(state, P);
+            Assert.IsTrue(kalman.PredictAttached(0.5f, delta_pos, delta_vel, Q));
+
+            Assert.AreEqual(coreState, kalman.State);
+            Assert.AreEqual(coreP.Value, kalman.Covariance.Value);
+        }
+
+        [Test]
+        public void PredictAttachedSpecialMatrixQMatchesFullMatrixOverload()
+        {
+            // The special-matrix PredictAttached overload must advance the
+            // state exactly like the full-matrix overload: same inputs, same
+            // result.
+            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var Q = KalmanCore.build_Q(new double3(1f, 2f, 3f), 0.5f);
+            var delta_pos = new double3(0.3f, -0.7f, 1.1f);
+            var delta_vel = new double3(0.2f, 0.4f, -0.1f);
+
+            var special = new KalmanState6D(state, P);
+            special.PredictAttached(0.5f, delta_pos, delta_vel, Q);
+
+            var full = new KalmanState6D(state, P);
+            full.PredictAttached(0.5f, delta_pos, delta_vel, (doubleSymmetric6x6)Q);
+
+            CloseToVec(special.State, full.State, "state");
+            CloseToMatrix(
+                (double6x6)special.Covariance.Value,
+                (double6x6)full.Covariance.Value,
+                "covariance"
+            );
+        }
+
+        [Test]
+        public void PredictAttachedRejectsNonFiniteInputs()
+        {
+            var kalman = new KalmanState6D(new double6x1(0f, 0f, 0f, 1f, 0f, 0f), new(doubleSymmetric6x6.identity));
+            var Q = KalmanCore.build_Q(new double3(1f, 1f, 1f), 1f);
+            var savedState = kalman.State;
+            var savedCovariance = kalman.Covariance;
+
+            Assert.IsFalse(kalman.PredictAttached(1f, new double3(float.NaN, 0f, 0f), new double3(0f, 0f, 0f), Q));
+            Assert.IsFalse(kalman.PredictAttached(1f, new double3(0f, 0f, 0f), new double3(0f, float.PositiveInfinity, 0f), Q));
+
+            Assert.AreEqual(savedState, kalman.State);
+            Assert.AreEqual(savedCovariance.Value, kalman.Covariance.Value);
+        }
+
+        [Test]
+        public void PredictAttachedFullMatrixQRejectsNonFiniteInputs()
+        {
+            var kalman = new KalmanState6D(new double6x1(0f, 0f, 0f, 1f, 0f, 0f), new(doubleSymmetric6x6.identity));
+            var Q = make_diag(0.5f, 0.5f, 0.5f, 0.1f, 0.1f, 0.1f);
+            var savedState = kalman.State;
+            var savedCovariance = kalman.Covariance;
+
+            Assert.IsFalse(kalman.PredictAttached(1f, new double3(float.NaN, 0f, 0f), new double3(0f, 0f, 0f), Q));
+            Assert.IsFalse(kalman.PredictAttached(1f, new double3(0f, 0f, 0f), new double3(0f, float.PositiveInfinity, 0f), Q));
+
+            Assert.AreEqual(savedState, kalman.State);
+            Assert.AreEqual(savedCovariance.Value, kalman.Covariance.Value);
+        }
+
         // Observe fuses a position observation; the return value reports
         // whether the fusion was accepted (inputs and result must be finite).
 

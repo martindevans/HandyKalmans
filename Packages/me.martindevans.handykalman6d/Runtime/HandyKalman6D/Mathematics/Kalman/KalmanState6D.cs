@@ -141,15 +141,12 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="dt">Time step in seconds.</param>
         /// <param name="delta_pos">Exact position change over the step, in meters.</param>
         /// <param name="delta_vel">Exact velocity change over the step, in meters per second.</param>
-        /// <param name="true_pos">Oracle true position at the end of the step.</param>
         /// <param name="Q">Process noise matrix.</param>
         /// <returns>true if the state was updated, false if the inputs were not finite.</returns>
-        public bool PredictAttached(float dt, in double3 delta_pos, in double3 delta_vel, in double3 true_pos, doubleSymmetric6x6 Q)
+        public bool PredictAttached(float dt, in double3 delta_pos, in double3 delta_vel, doubleSymmetric6x6 Q)
         {
             // Sanity check inputs
-            if (!math.any(math.isfinite(delta_pos))
-             || !math.any(math.isfinite(delta_vel))
-             || !math.any(math.isfinite(true_pos)))
+            if (!math.all(math.isfinite(delta_pos) & math.isfinite(delta_vel)))
                 return false;
 
             var (state, covariance) = predict_attached(_state, Covariance, delta_pos, delta_vel, dt, Q);
@@ -164,15 +161,12 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="dt">Time step in seconds.</param>
         /// <param name="delta_pos">Exact position change over the step, in meters.</param>
         /// <param name="delta_vel">Exact velocity change over the step, in meters per second.</param>
-        /// <param name="true_pos">Oracle true position at the end of the step.</param>
         /// <param name="Q">Process noise matrix.</param>
         /// <returns>true if the state was updated, false if the inputs were not finite.</returns>
-        public bool PredictAttached(float dt, in double3 delta_pos, in double3 delta_vel, in double3 true_pos, SpecialMatrixQConstantVelocity Q)
+        public bool PredictAttached(float dt, in double3 delta_pos, in double3 delta_vel, SpecialMatrixQConstantVelocity Q)
         {
             // Sanity check inputs
-            if (!math.any(math.isfinite(delta_pos))
-             || !math.any(math.isfinite(delta_vel))
-             || !math.any(math.isfinite(true_pos)))
+            if (!math.all(math.isfinite(delta_pos) & math.isfinite(delta_vel)))
                 return false;
 
             var (state, covariance) = predict_attached(_state, Covariance, delta_pos, delta_vel, dt, Q);

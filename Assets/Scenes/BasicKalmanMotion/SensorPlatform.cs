@@ -147,7 +147,6 @@ namespace Scenes.BasicKalmanMotion
                     dt,
                     truePos - _lastTruePos,
                     trueVel - _lastTrueVel,
-                    truePos,
                     Q
                 );
             }
