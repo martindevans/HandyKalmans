@@ -47,6 +47,15 @@ namespace Tests.Editor.Mathematics.Matrices
         }
 
         [Test]
+        public void Equality()
+        {
+            MatrixTestHelpers.AutoTestEquality(
+                MakeA(),
+                MakeB()
+            );
+        }
+
+        [Test]
         public void Identity()
         {
             Assert.AreEqual(

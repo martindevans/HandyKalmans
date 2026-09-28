@@ -90,7 +90,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var kalman = new KalmanState6D(new double6x1(0f, 0f, 0f, 1f, 0f, 0f), new(doubleSymmetric6x6.identity));
             var F = KalmanCore.build_F(1f);
 
-            kalman.Predict(F, default);
+            kalman.Predict((double6x6)F, default);
 
             Assert.AreEqual(new double6x1(1f, 0f, 0f, 1f, 0f, 0f), kalman.State);
             Assert.AreEqual(new double3(1f, 0f, 0f), kalman.EstimatedPosition);
@@ -124,10 +124,10 @@ namespace Tests.Editor.Mathematics.Kalman
             var F = KalmanCore.build_F(0.5f);
             var Q = make_diag(0.5f, 0.5f, 0.5f, 0.1f, 0.1f, 0.1f);
 
-            var (coreState, coreP) = KalmanCore.predict(state, P, F, Q);
+            var (coreState, coreP) = KalmanCore.predict(state, P, (double6x6)F, Q);
 
             var kalman = new KalmanState6D(state, P);
-            kalman.Predict(F, Q);
+            kalman.Predict((double6x6)F, Q);
 
             Assert.AreEqual(coreState, kalman.State);
             Assert.AreEqual(coreP, kalman.Covariance);
@@ -146,7 +146,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // estimate along by 0.25 · innovation.
             var (state, P) = KalmanCore.init(new double3(0f, 0f, 0f), new double3(1f, 0f, 0f), 1f, 1f);
             var kalman = new KalmanState6D(state, P);
-            kalman.Predict(KalmanCore.build_F(1f), default);
+            kalman.Predict((double6x6)KalmanCore.build_F(1f), default);
 
             Assert.IsTrue(kalman.Observe(new double3(1.1f, 0f, 0f), KalmanCore.build_R(new double3(sqrt(2f)))));
 

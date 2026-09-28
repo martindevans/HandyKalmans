@@ -27,7 +27,7 @@ namespace Tests.Editor.Mathematics.Kalman
             );
 
             // 2. predict: 1 s ahead, no process noise (Q = 0).
-            (state, P) = predict(state, P, build_F(1f), default);
+            (state, P) = predict(state, P, (double6x6)build_F(1f), default);
 
             // Position should have moved exactly v·dt = 1 m; velocity unchanged.
             Assert.AreEqual(new double6x1(1f, 0f, 0f, 1f, 0f, 0f), state);
@@ -77,7 +77,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var u = new double3(2f, 0f, 0f);
             var Bu = matmul(B, new double3x1(u));
 
-            var (state, covariance) = predict(x, P, F, Bu, default);
+            var (state, covariance) = predict(x, P, (double6x6)F, Bu, default);
 
             CloseToVec(new double6x1(6f, 2f, 2f, 5f, 1f, 1f), state, "state");
             CloseToMatrix(
@@ -92,6 +92,53 @@ namespace Tests.Editor.Mathematics.Kalman
                 covariance.Value,
                 "covariance"
             );
+        }
+
+        [Test]
+        public void PredictSpecialMatrixFConstantVelocityRandom_Fuzz()
+        {
+            for (var i = 0; i < 128; i++)
+                PredictSpecialMatrixFConstantVelocityRandom_FuzzOne(i);
+        }
+
+        private static void PredictSpecialMatrixFConstantVelocityRandom_FuzzOne(int seed)
+        {
+            var rng = new System.Random(unchecked(seed * 641283));
+
+            var F = build_F((float)(rng.NextDouble() * 0.1));
+            var x = from_cols(RandomCol6(rng));
+            var P = new CovarianceMatrix(symmetrize(Random6x6(rng)));
+            var Q = symmetrize(Random6x6(rng));
+
+            var (specialState, specialCov) = predict(x, P, F, Q);
+            var (baselineState, baselineCov) = predict(x, P, (double6x6)F, Q);
+
+            CloseToVec(baselineState, specialState, $"state - seed:{seed}");
+            CloseToMatrix(baselineCov.Value, specialCov.Value, $"covariance - seed:{seed}");
+        }
+
+        [Test]
+        public void PredictSpecialMatrixFConstantVelocityControlRandom_Fuzz()
+        {
+            for (var i = 0; i < 128; i++)
+                PredictSpecialMatrixFConstantVelocityControlRandom_FuzzOne(i);
+        }
+
+        private static void PredictSpecialMatrixFConstantVelocityControlRandom_FuzzOne(int seed)
+        {
+            var rng = new System.Random(unchecked(seed * 641283));
+
+            var F = build_F((float)(rng.NextDouble() * 0.1));
+            var x = from_cols(RandomCol6(rng));
+            var P = new CovarianceMatrix(symmetrize(Random6x6(rng)));
+            var Bu = from_cols(RandomCol6(rng));
+            var Q = symmetrize(Random6x6(rng));
+
+            var (specialState, specialCov) = predict(x, P, F, Bu, Q);
+            var (baselineState, baselineCov) = predict(x, P, (double6x6)F, Bu, Q);
+
+            CloseToVec(baselineState, specialState, $"state - seed:{seed}");
+            CloseToMatrix(baselineCov.Value, specialCov.Value, $"covariance - seed:{seed}");
         }
 
         [Test]

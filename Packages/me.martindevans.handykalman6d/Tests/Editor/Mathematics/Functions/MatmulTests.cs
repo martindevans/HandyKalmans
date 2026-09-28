@@ -163,6 +163,54 @@ namespace Tests.Editor.Mathematics.Functions
         }
 
 
+        [Test]
+        public void MatMulSpecialMatrixHdoubleSymmetric6x6Random_Fuzz()
+        {
+            for (var i = 0; i < 128; i++)
+                MatMulSpecialMatrixHdoubleSymmetric6x6Random_FuzzOne(i);
+        }
+
+        private static void MatMulSpecialMatrixHdoubleSymmetric6x6Random_FuzzOne(int seed)
+        {
+            var rng = new Random(unchecked(seed * 271207));
+
+            var h = default(SpecialMatrixH);
+            var b = RandomSymmetric6x6(rng);
+
+            var expected = matmul((double3x6)h, b);
+
+            MatrixTestHelpers.CloseToMatrix(
+                expected,
+                matmul(h, b),
+                $"matmul(specialH, symmetric6x6) - seed:{seed}"
+            );
+        }
+
+
+        [Test]
+        public void MatMulSpecialMatrixFConstantVelocitydouble6x1Random_Fuzz()
+        {
+            for (var i = 0; i < 128; i++)
+                MatMulSpecialMatrixFConstantVelocitydouble6x1Random_FuzzOne(i);
+        }
+
+        private static void MatMulSpecialMatrixFConstantVelocitydouble6x1Random_FuzzOne(int seed)
+        {
+            var rng = new Random(unchecked(seed * 514277));
+
+            var a = new SpecialMatrixFConstantVelocity(rng.NextDouble() * 0.1);
+            var b = from_cols(RandomCol6(rng));
+
+            var expected = matmul((double6x6)a, b);
+
+            MatrixTestHelpers.CloseToVec(
+                expected,
+                matmul(a, b),
+                $"matmul(specialFcv, 6x1) - seed:{seed}"
+            );
+        }
+
+
         private static double6 RandomCol6(Random rng)
         {
             return new double6(

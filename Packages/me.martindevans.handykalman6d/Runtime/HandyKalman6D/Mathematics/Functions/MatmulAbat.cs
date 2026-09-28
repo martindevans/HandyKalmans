@@ -291,5 +291,40 @@ namespace HandyKalman6D.Mathematics
                 b.s10, b.s11,
                 b.s20, b.s21, b.s22);
         }
+
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static doubleSymmetric6x6 matmul_abat(in SpecialMatrixFConstantVelocity a, in doubleSymmetric6x6 b)
+        {
+            matmul_abat(in a, in b, out var c);
+            return c;
+        }
+
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast, OptimizeFor = OptimizeFor.Performance)]
+        public static void matmul_abat(in SpecialMatrixFConstantVelocity a, in doubleSymmetric6x6 b, out doubleSymmetric6x6 c)
+        {
+            // F  = [ I   dt*I ]
+            //      [ 0   I    ]
+            //
+            // F * B * FT, partitioning B into (position, velocity) blocks:
+            //
+            //   Cpp = Bpp + dt*(Bpv + Bpv^T) + dt^2*Bvv
+            //   Cpv = Bpv + dt*Bvv
+            //   Cvv = Bvv
+            //
+            // The result is symmetric because B is symmetric.
+
+            var dt = a.dt;
+            var dt2 = dt * dt;
+
+            c = new doubleSymmetric6x6(
+                b.s00 + dt * (b.s30 + b.s30) + dt2 * b.s33,
+                b.s10 + dt * (b.s40 + b.s31) + dt2 * b.s43, b.s11 + dt * (b.s41 + b.s41) + dt2 * b.s44,
+                b.s20 + dt * (b.s50 + b.s32) + dt2 * b.s53, b.s21 + dt * (b.s51 + b.s42) + dt2 * b.s54, b.s22 + dt * (b.s52 + b.s52) + dt2 * b.s55,
+                b.s30 + dt * b.s33,                         b.s31 + dt * b.s43,                         b.s32 + dt * b.s53,                         b.s33,
+                b.s40 + dt * b.s43,                         b.s41 + dt * b.s44,                         b.s42 + dt * b.s54,                         b.s43, b.s44,
+                b.s50 + dt * b.s53,                         b.s51 + dt * b.s54,                         b.s52 + dt * b.s55,                         b.s53, b.s54, b.s55
+            );
+        }
     }
 }

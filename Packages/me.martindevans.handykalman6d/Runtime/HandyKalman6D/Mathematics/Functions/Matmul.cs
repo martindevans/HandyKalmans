@@ -249,6 +249,23 @@ namespace HandyKalman6D.Mathematics
 
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static double6x1 matmul(in SpecialMatrixFConstantVelocity a, in double6x1 b)
+        {
+            var mad = math.mad(b.c0.wuv, a.dt, b.c0.xyz);
+
+            // F * (p, v) == (p + v * dt, v)
+            return double6x1.from_cols(new double6(
+                mad.x,
+                mad.y,
+                mad.z,
+                b.c0.w,
+                b.c0.u,
+                b.c0.v
+            ));
+        }
+
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double3x6 matmul(in double3x6 a, in double6x6 b)
         {
             matmul(in a, in b, out var c);

@@ -181,6 +181,51 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
 
         /// <summary>
+        ///   <para>Time update (prediction step).</para>
+        ///   <para>
+        ///     Propagates the state forward through the dynamics model F and
+        ///     adds the process noise Q:
+        ///     <code>
+        ///       x' = F · x
+        ///       P' = F · P · Fᵀ + Q
+        ///     </code>
+        ///   </para>
+        ///   <para>
+        ///     F (the state transition matrix) encodes how position and velocity evolve
+        ///     over a time step dt. For simple linear motion: new position = old position
+        ///     + velocity · dt, velocity unchanged.
+        ///     Q (the process noise covariance) represents the uncertainty introduced by
+        ///     the dynamics model being imperfect (e.g. accelerations the model doesn't
+        ///     know about). P grows with Q every step, so the filter becomes less
+        ///     confident the longer it has to predict without an observation.
+        ///   </para>
+        ///   <para>
+        ///     Linear state/covariance prediction. Use only when you're not doing the
+        ///     Kepler split - for short dt between measurements, this is fine. If you
+        ///     always propagate state with propagate_state, you can skip the state line
+        ///     here and only use F for P.
+        ///   </para>
+        /// </summary>
+        /// <param name="x">Current state column vector [x, y, z, vx, vy, vz].</param>
+        /// <param name="P">Current 6x6 state covariance.</param>
+        /// <param name="F">6x6 state transition matrix for the time step.</param>
+        /// <param name="Q">6x6 process noise covariance for the time step.</param>
+        /// <returns>The updated (state, covariance) after the time step.</returns>
+        public static (double6x1 state, CovarianceMatrix covariance) predict(in double6x1 x, in CovarianceMatrix P, in SpecialMatrixFConstantVelocity F, in doubleSymmetric6x6 Q)
+        {
+            ref readonly var p = ref P.Value;
+
+            // x' = F · x
+            var state = matmul(F, x);
+
+            // P' = F · P · Fᵀ + Q
+            //var covariance = matmul(matmul(F, p), transpose(F)) + Q;
+            var covariance = matmul_abat(F, p) + Q;
+
+            return (state, new(covariance));
+        }
+
+        /// <summary>
         ///   <para>Time update with a known control input.</para>
         ///   <para>
         ///     Same as the plain <c>predict</c>, but the state model includes the
@@ -214,6 +259,53 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="Q">6x6 process noise covariance for the time step.</param>
         /// <returns>The updated (state, covariance) after the time step.</returns>
         public static (double6x1 state, CovarianceMatrix covariance) predict(in double6x1 x, in CovarianceMatrix P, in double6x6 F, in double6x1 Bu, in doubleSymmetric6x6 Q)
+        {
+            ref readonly var p = ref P.Value;
+
+            // x' = F·x + B·u
+            var state = matmul(F, x) + Bu;
+
+            // P' = F·P·Fᵀ + Q (u is known exactly, so it adds no uncertainty)
+            //var covariance = matmul(matmul(F, p), transpose(F)) + Q;
+            var covariance = matmul_abat(F, p) + Q;
+
+            return (state, new(covariance));
+        }
+
+        /// <summary>
+        ///   <para>Time update with a known control input.</para>
+        ///   <para>
+        ///     Same as the plain <c>predict</c>, but the state model includes the
+        ///     control term B·u, which the caller pre-computes:
+        ///     <code>
+        ///       x' = F · x + B·u
+        ///       P' = F · P · Fᵀ + Q
+        ///     </code>
+        ///   </para>
+        ///   <para>
+        ///     B (6x3) maps the 3D control input u into the 6D state; the caller
+        ///     passes the product B·u as <paramref name="Bu"/>. For the
+        ///     constant-velocity model driven by a per-axis acceleration u:
+        ///     <code>
+        ///       B = [ ½dt²  0      0      ]
+        ///           [ 0     ½dt²   0      ]
+        ///           [ 0     0      ½dt²   ]
+        ///           [ dt    0      0      ]
+        ///           [ 0     dt     0      ]
+        ///           [ 0     0      dt     ]
+        ///     </code>
+        ///     (rows 0-2 position, rows 3-5 velocity).
+        ///     Since u is assumed known exactly, it shifts the mean but adds no
+        ///     uncertainty: P propagates exactly as in <c>predict</c>.
+        ///   </para>
+        /// </summary>
+        /// <param name="x">Current state column vector [x, y, z, vx, vy, vz].</param>
+        /// <param name="P">Current 6x6 state covariance.</param>
+        /// <param name="F">6x6 state transition matrix for the time step.</param>
+        /// <param name="Bu">Pre-computed control term B·u (6x1), e.g. from a per-axis acceleration u.</param>
+        /// <param name="Q">6x6 process noise covariance for the time step.</param>
+        /// <returns>The updated (state, covariance) after the time step.</returns>
+        public static (double6x1 state, CovarianceMatrix covariance) predict(in double6x1 x, in CovarianceMatrix P, in SpecialMatrixFConstantVelocity F, in double6x1 Bu, in doubleSymmetric6x6 Q)
         {
             ref readonly var p = ref P.Value;
 
@@ -658,19 +750,21 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// </summary>
         /// <param name="dt">Time step in seconds since the previous state.</param>
         /// <returns>The 6x6 constant-velocity state transition matrix.</returns>
-        public static double6x6 build_F(float dt)
+        public static SpecialMatrixFConstantVelocity build_F(float dt)
         {
-            // Rows of F, matching the layout in the docs above:
-            // position identity on the top-left, dt·I₃ top-right,
-            // zeros bottom-left, velocity identity bottom-right.
-            return from_rows(
-                new double6(1f, 0f, 0f, dt, 0f, 0f),
-                new double6(0f, 1f, 0f, 0f, dt, 0f),
-                new double6(0f, 0f, 1f, 0f, 0f, dt),
-                new double6(0f, 0f, 0f, 1f, 0f, 0f),
-                new double6(0f, 0f, 0f, 0f, 1f, 0f),
-                new double6(0f, 0f, 0f, 0f, 0f, 1f)
-            );
+            return new SpecialMatrixFConstantVelocity(dt);
+
+            //// Rows of F, matching the layout in the docs above:
+            //// position identity on the top-left, dt·I₃ top-right,
+            //// zeros bottom-left, velocity identity bottom-right.
+            //return from_rows(
+            //    new double6(1f, 0f, 0f, dt, 0f, 0f),
+            //    new double6(0f, 1f, 0f, 0f, dt, 0f),
+            //    new double6(0f, 0f, 1f, 0f, 0f, dt),
+            //    new double6(0f, 0f, 0f, 1f, 0f, 0f),
+            //    new double6(0f, 0f, 0f, 0f, 1f, 0f),
+            //    new double6(0f, 0f, 0f, 0f, 0f, 1f)
+            //);
         }
 
         /// <summary>

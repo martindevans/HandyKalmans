@@ -27,10 +27,67 @@ namespace Tests.Editor.Mathematics
             Assert.AreNotEqual(a.GetHashCode(), b.GetHashCode());
         }
 
+        public static double6 RandomCol6(System.Random rng)
+        {
+            return new double6(
+                rng.NextDouble() - 0.5,
+                rng.NextDouble() - 0.5,
+                rng.NextDouble() - 0.5,
+                rng.NextDouble() - 0.5,
+                rng.NextDouble() - 0.5,
+                rng.NextDouble() - 0.5
+            );
+        }
+
+        public static double6x6 Random6x6(System.Random rng)
+        {
+            return double6x6.from_cols(RandomCol6(rng), RandomCol6(rng), RandomCol6(rng), RandomCol6(rng), RandomCol6(rng), RandomCol6(rng));
+        }
+
+        public static double6x3 Random6x3(System.Random rng)
+        {
+            return double6x3.from_cols(RandomCol6(rng), RandomCol6(rng), RandomCol6(rng));
+        }
+
+        public static double6x4 Random6x4(System.Random rng)
+        {
+            return double6x4.from_cols(RandomCol6(rng), RandomCol6(rng), RandomCol6(rng), RandomCol6(rng));
+        }
+
+        public static double3x3 Random3x3(System.Random rng)
+        {
+            return new double3x3(
+                new double3(rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5),
+                new double3(rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5),
+                new double3(rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5));
+        }
+
+        public static double4x4 Random4x4(System.Random rng)
+        {
+            return new double4x4(
+                new double4(rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5),
+                new double4(rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5),
+                new double4(rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5),
+                new double4(rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5));
+        }
+
+        public static doubleSymmetric6x6 RandomSymmetric6x6(System.Random rng)
+        {
+            return HandyKalman6D.Mathematics.Mathematics.symmetrize(Random6x6(rng));
+        }
+
         public static void CloseToVec(double3 expected, double3 actual, string what)
         {
             Assert.True(
                 math.all(math.abs(expected - actual) < 1e-4f),
+                $"{what}: expected {expected}, got {actual}"
+            );
+        }
+
+        public static void CloseToVec(double3 expected, double3 actual, string what, double tolerance = 1e-4f)
+        {
+            Assert.True(
+                math.all(math.abs(expected - actual) <= tolerance),
                 $"{what}: expected {expected}, got {actual}"
             );
         }
@@ -57,10 +114,25 @@ namespace Tests.Editor.Mathematics
         {
             Assert.True(
                 math.all(math.abs(expected.c0 - actual.c0) <= 1e-4f)
-             && math.all(math.abs(expected.c1 - actual.c1) <= 1e-4f)
-             && math.all(math.abs(expected.c2 - actual.c2) <= 1e-4f),
+              && math.all(math.abs(expected.c1 - actual.c1) <= 1e-4f)
+              && math.all(math.abs(expected.c2 - actual.c2) <= 1e-4f),
                 $"{what}: expected {expected}, got {actual}"
             );
+        }
+
+        public static void CloseToMatrix(double3x6 expected, double3x6 actual, double tolerance = 1e-4f)
+        {
+            CloseToMatrix(expected, actual, "CloseToMatrix", tolerance);
+        }
+
+        public static void CloseToMatrix(double3x6 expected, double3x6 actual, string what, double tolerance = 1e-4f)
+        {
+            CloseToVec(expected.c0, actual.c0, what, tolerance);
+            CloseToVec(expected.c1, actual.c1, what, tolerance);
+            CloseToVec(expected.c2, actual.c2, what, tolerance);
+            CloseToVec(expected.c3, actual.c3, what, tolerance);
+            CloseToVec(expected.c4, actual.c4, what, tolerance);
+            CloseToVec(expected.c5, actual.c5, what, tolerance);
         }
 
         public static void CloseToMatrix(double6x6 expected, double6x6 actual, double tolerance = 1e-4f)

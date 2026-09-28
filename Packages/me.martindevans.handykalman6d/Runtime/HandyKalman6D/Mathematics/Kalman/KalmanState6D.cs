@@ -73,6 +73,17 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
 
         /// <summary>
+        /// Advance this state forwards in time using dynamics model (f) and process noise (q)
+        /// </summary>
+        /// <param name="f">Dynamics model</param>
+        /// <param name="q">Process noise</param>
+        public void Predict(SpecialMatrixFConstantVelocity f, doubleSymmetric6x6 q)
+        {
+            var (state, covariance) = predict(_state, Covariance, f, q);
+            SetState(state, covariance, null);
+        }
+
+        /// <summary>
         /// Advance this state forwards in time using dynamics model (f), process noise (q)
         /// and a pre-computed control term (bu)
         /// </summary>
@@ -80,6 +91,19 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="q">Process noise</param>
         /// <param name="bu">Pre-computed control term B·u (6x1)</param>
         public void Predict(double6x6 f, doubleSymmetric6x6 q, double6x1 bu)
+        {
+            var (state, covariance) = predict(_state, Covariance, f, bu, q);
+            SetState(state, covariance, null);
+        }
+
+        /// <summary>
+        /// Advance this state forwards in time using dynamics model (f), process noise (q)
+        /// and a pre-computed control term (bu)
+        /// </summary>
+        /// <param name="f">Dynamics model</param>
+        /// <param name="q">Process noise</param>
+        /// <param name="bu">Pre-computed control term B·u (6x1)</param>
+        public void Predict(SpecialMatrixFConstantVelocity f, doubleSymmetric6x6 q, double6x1 bu)
         {
             var (state, covariance) = predict(_state, Covariance, f, bu, q);
             SetState(state, covariance, null);
