@@ -746,7 +746,7 @@ namespace Tests.Editor.Mathematics.Kalman
                     0f,   16f,  0f,   0f,   16f,  0f,
                     0f,   0f,   36f,  0f,   0f,   36f
                 ),
-                Q,
+                (double6x6)Q,
                 "Q"
             );
         }
@@ -826,7 +826,7 @@ namespace Tests.Editor.Mathematics.Kalman
                     rng.NextDouble() - 0.5
                 ));
 
-                var quadratic = csum(matmul(Q, v).c0 * v.c0);
+                var quadratic = csum(matmul((double6x6)Q, v).c0 * v.c0);
 
                 Assert.GreaterOrEqual(quadratic, 0f, $"vᵀ·Q·v (sample {i})");
             }

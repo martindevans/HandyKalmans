@@ -123,6 +123,26 @@ namespace HandyKalman6D.Mathematics.Matrices
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static doubleSymmetric6x6 operator +(doubleSymmetric6x6 a, SpecialMatrixQConstantVelocity b)
+        {
+            var dt2 = b.dt * b.dt;
+            var dt3 = dt2 * b.dt;
+            var dt4 = dt2 * dt2;
+
+            dt3 *= 0.5;
+            dt4 *= 0.25;
+
+            return new doubleSymmetric6x6(
+                a.s00 + b.q.x * dt4,
+                a.s10,               a.s11 + b.q.y * dt4,
+                a.s20,               a.s21,               a.s22 + b.q.z * dt4,
+                a.s30 + b.q.x * dt3, a.s31,               a.s32,               a.s33 + b.q.x * dt2,
+                a.s40,               a.s41 + b.q.y * dt3, a.s42,               a.s43,               a.s44 + b.q.y * dt2,
+                a.s50,               a.s51,               a.s52 + b.q.z * dt3, a.s53,               a.s54,               a.s55 + b.q.z * dt2
+            );
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static doubleSymmetric6x6 operator *(doubleSymmetric6x6 a, double b)
         {
             return new doubleSymmetric6x6(

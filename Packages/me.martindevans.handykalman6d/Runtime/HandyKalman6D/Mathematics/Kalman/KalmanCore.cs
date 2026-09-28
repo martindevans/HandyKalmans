@@ -226,6 +226,51 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
 
         /// <summary>
+        ///   <para>Time update (prediction step).</para>
+        ///   <para>
+        ///     Propagates the state forward through the dynamics model F and
+        ///     adds the process noise Q:
+        ///     <code>
+        ///       x' = F · x
+        ///       P' = F · P · Fᵀ + Q
+        ///     </code>
+        ///   </para>
+        ///   <para>
+        ///     F (the state transition matrix) encodes how position and velocity evolve
+        ///     over a time step dt. For simple linear motion: new position = old position
+        ///     + velocity · dt, velocity unchanged.
+        ///     Q (the process noise covariance) represents the uncertainty introduced by
+        ///     the dynamics model being imperfect (e.g. accelerations the model doesn't
+        ///     know about). P grows with Q every step, so the filter becomes less
+        ///     confident the longer it has to predict without an observation.
+        ///   </para>
+        ///   <para>
+        ///     Linear state/covariance prediction. Use only when you're not doing the
+        ///     Kepler split - for short dt between measurements, this is fine. If you
+        ///     always propagate state with propagate_state, you can skip the state line
+        ///     here and only use F for P.
+        ///   </para>
+        /// </summary>
+        /// <param name="x">Current state column vector [x, y, z, vx, vy, vz].</param>
+        /// <param name="P">Current 6x6 state covariance.</param>
+        /// <param name="F">6x6 state transition matrix for the time step.</param>
+        /// <param name="Q">6x6 process noise covariance for the time step.</param>
+        /// <returns>The updated (state, covariance) after the time step.</returns>
+        public static (double6x1 state, CovarianceMatrix covariance) predict(in double6x1 x, in CovarianceMatrix P, in SpecialMatrixFConstantVelocity F, in SpecialMatrixQConstantVelocity Q)
+        {
+            ref readonly var p = ref P.Value;
+
+            // x' = F · x
+            var state = matmul(F, x);
+
+            // P' = F · P · Fᵀ + Q
+            //var covariance = matmul(matmul(F, p), transpose(F)) + Q;
+            var covariance = matmul_abat(F, p) + Q;
+
+            return (state, new(covariance));
+        }
+
+        /// <summary>
         ///   <para>Time update with a known control input.</para>
         ///   <para>
         ///     Same as the plain <c>predict</c>, but the state model includes the
@@ -320,6 +365,53 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
 
         /// <summary>
+        ///   <para>Time update with a known control input.</para>
+        ///   <para>
+        ///     Same as the plain <c>predict</c>, but the state model includes the
+        ///     control term B·u, which the caller pre-computes:
+        ///     <code>
+        ///       x' = F · x + B·u
+        ///       P' = F · P · Fᵀ + Q
+        ///     </code>
+        ///   </para>
+        ///   <para>
+        ///     B (6x3) maps the 3D control input u into the 6D state; the caller
+        ///     passes the product B·u as <paramref name="Bu"/>. For the
+        ///     constant-velocity model driven by a per-axis acceleration u:
+        ///     <code>
+        ///       B = [ ½dt²  0      0      ]
+        ///           [ 0     ½dt²   0      ]
+        ///           [ 0     0      ½dt²   ]
+        ///           [ dt    0      0      ]
+        ///           [ 0     dt     0      ]
+        ///           [ 0     0      dt     ]
+        ///     </code>
+        ///     (rows 0-2 position, rows 3-5 velocity).
+        ///     Since u is assumed known exactly, it shifts the mean but adds no
+        ///     uncertainty: P propagates exactly as in <c>predict</c>.
+        ///   </para>
+        /// </summary>
+        /// <param name="x">Current state column vector [x, y, z, vx, vy, vz].</param>
+        /// <param name="P">Current 6x6 state covariance.</param>
+        /// <param name="F">6x6 state transition matrix for the time step.</param>
+        /// <param name="Bu">Pre-computed control term B·u (6x1), e.g. from a per-axis acceleration u.</param>
+        /// <param name="Q">6x6 process noise covariance for the time step.</param>
+        /// <returns>The updated (state, covariance) after the time step.</returns>
+        public static (double6x1 state, CovarianceMatrix covariance) predict(in double6x1 x, in CovarianceMatrix P, in SpecialMatrixFConstantVelocity F, in double6x1 Bu, in SpecialMatrixQConstantVelocity Q)
+        {
+            ref readonly var p = ref P.Value;
+
+            // x' = F·x + B·u
+            var state = matmul(F, x) + Bu;
+
+            // P' = F·P·Fᵀ + Q (u is known exactly, so it adds no uncertainty)
+            //var covariance = matmul(matmul(F, p), transpose(F)) + Q;
+            var covariance = matmul_abat(F, p) + Q;
+
+            return (state, new(covariance));
+        }
+
+        /// <summary>
         ///   <para>
         ///     Oracle-driven time update. The mean follows exact (oracle) motion -
         ///     e.g. a propagator's true orbital deltas - while the covariance
@@ -344,6 +436,44 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="Q">Process noise matrix</param>
         /// <returns>The updated (state, covariance) after the time step.</returns>
         public static (double6x1 state, CovarianceMatrix covariance) predict_attached(in double6x1 x, in CovarianceMatrix P, in double3 delta_pos, in double3 delta_vel, float dt, doubleSymmetric6x6 Q)
+        {
+            ref readonly var p = ref P.Value;
+
+            // Mean follows the oracle deltas (exact motion).
+            var state = x + from_cols(new double6(delta_pos, delta_vel));
+
+            // Covariance propagates on the linear model.
+            var F = build_F(dt);
+            var covariance = matmul_abat(F, p) + Q;
+
+            return (state, new(covariance));
+        }
+
+        /// <summary>
+        ///   <para>
+        ///     Oracle-driven time update. The mean follows exact (oracle) motion -
+        ///     e.g. a propagator's true orbital deltas - while the covariance
+        ///     propagates on the linear constant-velocity model:
+        ///     <code>
+        ///       x' = x + [Δp; Δv]
+        ///       P' = F(dt)·P·F(dt)ᵀ + Q(dt)
+        ///     </code>
+        ///   </para>
+        ///   <para>
+        ///     Use this when external information supplies the exact position and
+        ///     velocity change over the step, so the mean no longer needs the linear
+        ///     model. The covariance still propagates with the linear F (the exact
+        ///     F of the true dynamics is unknown) plus Q to keep it honest.
+        ///   </para>
+        /// </summary>
+        /// <param name="x">Current state column vector [x, y, z, vx, vy, vz].</param>
+        /// <param name="P">Current 6x6 state covariance.</param>
+        /// <param name="delta_pos">Exact position change over the step, in meters, from the oracle.</param>
+        /// <param name="delta_vel">Exact velocity change over the step, in meters per second, from the oracle.</param>
+        /// <param name="dt">Time step in seconds.</param>
+        /// <param name="Q">Process noise matrix</param>
+        /// <returns>The updated (state, covariance) after the time step.</returns>
+        public static (double6x1 state, CovarianceMatrix covariance) predict_attached(in double6x1 x, in CovarianceMatrix P, in double3 delta_pos, in double3 delta_vel, float dt, SpecialMatrixQConstantVelocity Q)
         {
             ref readonly var p = ref P.Value;
 
@@ -802,27 +932,9 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///   a_max (e.g. centripetal + manoeuvre), a reasonable scale is q ≈ a_max².
         /// </param>
         /// <param name="dt">Time step in seconds.</param>
-        public static doubleSymmetric6x6 build_Q(in double3 q, float dt)
+        public static SpecialMatrixQConstantVelocity build_Q(in double3 q, float dt)
         {
-            var dt2 = dt * dt;
-            var dt3 = dt2 * dt;
-            var dt4 = dt2 * dt2;
-
-            return new doubleSymmetric6x6(
-                qpp(q.x),
-                0,        qpp(q.y),
-                0,        0,        qpp(q.z),
-                qpv(q.x), 0,        0,        qvv(q.x),
-                0,        qpv(q.y), 0,        0,        qvv(q.y),
-                0,        0,        qpv(q.z), 0,        0,        qvv(q.z)
-            );
-
-            // Per-axis 2x2 block for [p, v]:
-            //   [ q*dt^4/4   q*dt^3/2 ]
-            //   [ q*dt^3/2   q*dt^2   ]
-            double qpp(double qi) => qi * dt4 * 0.25;
-            double qpv(double qi) => qi * dt3 * 0.5;
-            double qvv(double qi) => qi * dt2;
+            return new SpecialMatrixQConstantVelocity(q, dt);
         }
 
         /// <summary>
@@ -847,7 +959,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///     E.g. a GPS with 5 m accuracy: <c>(5, 5, 5)</c>.
         ///   </para>
         /// </param>
-        public static doubleSymmetric3x3 build_R(in double3 sigma_p)
+        public static doubleDiagonal3x3 build_R(in double3 sigma_p)
         {
             // R holds variances, so the sigmas (meters) are squared to m².
             return make_diag(

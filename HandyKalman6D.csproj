@@ -89,6 +89,7 @@
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\double6x3.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\double3x1.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Kalman\KalmanCore.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\SpecialMatrixQConstantVelocity.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\OuterProduct.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\MakeDiag.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\doubleSymmetric3x3.cs" />

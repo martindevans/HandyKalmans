@@ -1,5 +1,8 @@
 using HandyKalman6D.Mathematics.Matrices;
 using NUnit.Framework;
+using static Tests.Editor.Mathematics.MatrixTestHelpers;
+using Unity.Mathematics;
+using Random = System.Random;
 
 namespace Tests.Editor.Mathematics.Matrices
 {
@@ -66,6 +69,32 @@ namespace Tests.Editor.Mathematics.Matrices
             Assert.AreEqual(
                 double6x6.zero,
                 (double6x6)doubleSymmetric6x6.zero
+            );
+        }
+
+        [Test]
+        public void AddSpecialMatrixQConstantVelocityRandom_Fuzz()
+        {
+            for (var i = 0; i < 1000; i++)
+                AddSpecialMatrixQConstantVelocityRandom_FuzzOne(i);
+        }
+
+        private static void AddSpecialMatrixQConstantVelocityRandom_FuzzOne(int seed)
+        {
+            var rng = new Random(unchecked(seed * 194219));
+
+            var a = RandomSymmetric6x6(rng);
+            var b = new SpecialMatrixQConstantVelocity(
+                new double3(rng.NextDouble() * 100, rng.NextDouble() * 100, rng.NextDouble() * 100),
+                rng.NextDouble() * 10
+            );
+
+            var expected = (double6x6)a + (double6x6)b;
+
+            CloseToMatrix(
+                expected,
+                a + b,
+                $"symmetric6x6 + Qcv - seed:{seed}"
             );
         }
     }

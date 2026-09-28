@@ -137,6 +137,8 @@ namespace Scenes.BasicKalmanMotion
             var truePos = (float3)ActualTarget.position;
             var trueVel = dt > 0f ? (truePos - _lastTruePos) / dt : double3.zero;
 
+            var Q = build_Q(_processNoise, dt);
+
             if (_useOracle && _oraclePrimed)
             {
                 // Oracle propagation: the mean follows the target's exact motion
@@ -146,11 +148,13 @@ namespace Scenes.BasicKalmanMotion
                     truePos - _lastTruePos,
                     trueVel - _lastTrueVel,
                     truePos,
-                    build_Q(_processNoise, dt)
+                    Q
                 );
             }
             else
             {
+                var F = new SpecialMatrixFConstantVelocity(dt);
+
                 if ((_useRadialAcceleration || _useVerticalAcceleration) && ActualTarget.TryGetComponent(out MovingObject movObj))
                 {
                     var accel = float3.zero;
@@ -159,8 +163,6 @@ namespace Scenes.BasicKalmanMotion
                     if (_useVerticalAcceleration)
                         accel += movObj.VerticalAcceleration;
 
-                    var F = build_F(dt);
-                    var Q = build_Q(_processNoise, dt);
                     var dt2 = dt * dt;
                     var Bu = from_cols(new double6(0.5f * dt2 * accel, dt * accel));
 
@@ -169,9 +171,6 @@ namespace Scenes.BasicKalmanMotion
                 }
                 else
                 {
-                    var F = build_F(dt);
-                    var Q = build_Q(_processNoise, dt);
-
                     // Advance state using a constant linear velocity model
                     _state.Predict(F, Q);
                 }

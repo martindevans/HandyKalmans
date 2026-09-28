@@ -84,6 +84,17 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
 
         /// <summary>
+        /// Advance this state forwards in time using dynamics model (f) and process noise (q)
+        /// </summary>
+        /// <param name="f">Dynamics model</param>
+        /// <param name="q">Process noise</param>
+        public void Predict(SpecialMatrixFConstantVelocity f, SpecialMatrixQConstantVelocity q)
+        {
+            var (state, covariance) = predict(_state, Covariance, f, q);
+            SetState(state, covariance, null);
+        }
+
+        /// <summary>
         /// Advance this state forwards in time using dynamics model (f), process noise (q)
         /// and a pre-computed control term (bu)
         /// </summary>
@@ -110,6 +121,19 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
 
         /// <summary>
+        /// Advance this state forwards in time using dynamics model (f), process noise (q)
+        /// and a pre-computed control term (bu)
+        /// </summary>
+        /// <param name="f">Dynamics model</param>
+        /// <param name="q">Process noise</param>
+        /// <param name="bu">Pre-computed control term B·u (6x1)</param>
+        public void Predict(SpecialMatrixFConstantVelocity f, SpecialMatrixQConstantVelocity q, double6x1 bu)
+        {
+            var (state, covariance) = predict(_state, Covariance, f, bu, q);
+            SetState(state, covariance, null);
+        }
+
+        /// <summary>
         /// Advance this state with oracle-provided motion: the mean follows the
         /// exact position/velocity deltas while the covariance propagates on the
         /// linear constant-velocity model. See <c>KalmanCore.predict_attached</c>.
@@ -121,6 +145,29 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="Q">Process noise matrix.</param>
         /// <returns>true if the state was updated, false if the inputs were not finite.</returns>
         public bool PredictAttached(float dt, in double3 delta_pos, in double3 delta_vel, in double3 true_pos, doubleSymmetric6x6 Q)
+        {
+            // Sanity check inputs
+            if (!math.any(math.isfinite(delta_pos))
+             || !math.any(math.isfinite(delta_vel))
+             || !math.any(math.isfinite(true_pos)))
+                return false;
+
+            var (state, covariance) = predict_attached(_state, Covariance, delta_pos, delta_vel, dt, Q);
+            return SetState(state, covariance, null);
+        }
+
+        /// <summary>
+        /// Advance this state with oracle-provided motion: the mean follows the
+        /// exact position/velocity deltas while the covariance propagates on the
+        /// linear constant-velocity model. See <c>KalmanCore.predict_attached</c>.
+        /// </summary>
+        /// <param name="dt">Time step in seconds.</param>
+        /// <param name="delta_pos">Exact position change over the step, in meters.</param>
+        /// <param name="delta_vel">Exact velocity change over the step, in meters per second.</param>
+        /// <param name="true_pos">Oracle true position at the end of the step.</param>
+        /// <param name="Q">Process noise matrix.</param>
+        /// <returns>true if the state was updated, false if the inputs were not finite.</returns>
+        public bool PredictAttached(float dt, in double3 delta_pos, in double3 delta_vel, in double3 true_pos, SpecialMatrixQConstantVelocity Q)
         {
             // Sanity check inputs
             if (!math.any(math.isfinite(delta_pos))
