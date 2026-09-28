@@ -880,6 +880,37 @@ namespace Tests.Editor.Mathematics.Kalman
         }
 
         [Test]
+        public void JacobiPicksLargestOffDiagonalPair()
+        {
+            // The largest off-diagonal element sits at (0, 2) — |a.c0.z| = 1.2
+            // beats |a.c0.y| = 0.4 — so the sweep must rotate the (p, q) = (0, 2)
+            // pair rather than the default (0, 1).
+            //
+            // Expected eigenvalues below were generated with:
+            //
+            //     import numpy as np
+            //     A = np.array([
+            //         [3.0, 0.4, 1.2],
+            //         [0.4, 2.0, 0.2],
+            //         [1.2, 0.2, 3.0],
+            //     ])
+            //     print(np.sort(np.linalg.eigvalsh(A)))
+            //     # [1.70869723 2.01204905 4.27925372]
+            double3x3 a = new double3x3(
+                new double3(3f, 0.4f, 1.2f),
+                new double3(0.4f, 2f, 0.2f),
+                new double3(1.2f, 0.2f, 3f)
+            );
+
+            bool converged = CovarianceDecompositionJacobi3x3(a, out double3 lambda, out double3x3 vectors);
+
+            Assert.IsTrue(converged);
+            CloseToMatrix(a, ReconstructEigen(vectors, lambda), "reconstruction V Λ Vᵀ");
+            CloseToMatrix(Unity.Mathematics.double3x3.identity, matmul(transpose(vectors), vectors), "orthonormality Vᵀ V");
+            CloseToVec(new double3(1.70869723f, 2.01204905f, 4.27925372f), Sorted(lambda), "eigenvalues");
+        }
+
+        [Test]
         public void JacobiEigenpairsOfRotatedDiagonal()
         {
             // A = V0 · D · V0ᵀ with a fixed orthonormal eigenbasis V0 and

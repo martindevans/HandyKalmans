@@ -65,7 +65,7 @@
     <Analyzer Include="D:\Unity\6000.6.0f1\Editor\Data\BCLExtensions\TargetingPacks\netstandard2.1\analyzers\dotnet\roslyn4.0\cs\System.Text.Json.SourceGeneration.dll" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Packages\me.martindevans.handykalman6d\Editor\EditorExample.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Editor\Drawers\Double6Drawer.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Packages\me.martindevans.handykalman6d\Editor\HandyKalman6D.Editor.asmdef" />

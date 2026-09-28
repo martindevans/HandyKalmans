@@ -1308,6 +1308,10 @@
       <Project>{F09996AF-000E-FCCB-28F3-4B08E057AA3F}</Project>
       <Name>HandyKalman6D</Name>
     </ProjectReference>
+    <ProjectReference Include="HandyKalman6D.Editor.csproj">
+      <Project>{6A21652E-0FE4-1D41-003B-FD543F96A54D}</Project>
+      <Name>HandyKalman6D.Editor</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="GenerateTargetFrameworkMonikerAttribute" />

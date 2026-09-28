@@ -307,18 +307,18 @@ namespace HandyKalman6D.Mathematics.Kalman
                 {
                     // Choose blending value, exit if it fails
                     var omega = choose_omega(InverseCovariance, other.InverseCovariance);
-                    if (!omega.HasValue)
-                        break;
+                    if (omega.HasValue)
+                    {
+                        var (state, covariance, invCov) = intersect_info(
+                            _state,
+                            InverseCovariance,
+                            other.State,
+                            other.InverseCovariance,
+                            omega.Value
+                        );
 
-                    var (state, covariance, invCov) = intersect_info(
-                        _state,
-                        InverseCovariance,
-                        other.State,
-                        other.InverseCovariance,
-                        omega.Value
-                    );
-
-                    SetState(state, covariance, invCov);
+                        SetState(state, covariance, invCov);
+                    }
 
                     break;
                 }
@@ -349,11 +349,9 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// </summary>
         private bool SetState(in double6x1 state, CovarianceMatrix covariance, InformationMatrix? inverseCovariance)
         {
-            if (!isfinite(state) || !isfinite(covariance.Value))
+            // Sanity check the new state, do not update if invalid
+            if (!isfinite(state) || !isfinite(covariance.Value) || (inverseCovariance.HasValue && !isfinite(inverseCovariance.Value.Value)))
                 return false;
-
-            if (inverseCovariance.HasValue && !isfinite(inverseCovariance.Value.Value))
-                inverseCovariance = null;
 
             _state = state;
             _covariance = covariance;
