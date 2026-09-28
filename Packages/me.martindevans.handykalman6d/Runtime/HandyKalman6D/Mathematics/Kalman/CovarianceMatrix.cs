@@ -26,15 +26,17 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <summary>
         ///   <para>Extracts the 3x3 position covariance block (top-left block) of the covariance.</para>
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly double3x3 PositionCovariance()
+        public readonly doubleSymmetric3x3 PositionCovariance
         {
-            var s = Value;
-            return new double3x3(
-                s.s00, s.s10, s.s20,
-                s.s10, s.s11, s.s21,
-                s.s20, s.s21, s.s22
-            );
+            get
+            {
+                var s = Value;
+                return new doubleSymmetric3x3(
+                    s.s00, 
+                    s.s10, s.s11, 
+                    s.s20, s.s21, s.s22
+                );
+            }
         }
 
         /// <summary>

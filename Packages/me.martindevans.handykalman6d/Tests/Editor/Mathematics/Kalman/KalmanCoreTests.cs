@@ -837,7 +837,7 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             doubleSymmetric3x3 a = make_diag(1f, 2f, 3f);
 
-            bool converged = CovarianceDecompositionJacobi3x3((double3x3)a, out double3 lambda, out double3x3 vectors);
+            bool converged = CovarianceDecompositionJacobi3x3(a, out double3 lambda, out double3x3 vectors);
 
             Assert.IsTrue(converged);
             Assert.AreEqual(new double3(1f, 2f, 3f), lambda);
@@ -849,10 +849,9 @@ namespace Tests.Editor.Mathematics.Kalman
         public void JacobiTinyOffDiagonalConvergesImmediately()
         {
             // Largest off-diagonal below the 1e-6 threshold: no sweep is run.
-            double3x3 a = new double3x3(
-                new double3(1f, 1e-7f, 0f),
-                new double3(1e-7f, 2f, 0f),
-                new double3(0f, 0f, 3f)
+            doubleSymmetric3x3 a = new doubleSymmetric3x3(
+                1f, 1e-7f, 2f,
+                0f, 0f, 3f
             );
 
             bool converged = CovarianceDecompositionJacobi3x3(a, out double3 lambda, out double3x3 vectors);
@@ -865,16 +864,15 @@ namespace Tests.Editor.Mathematics.Kalman
         [Test]
         public void JacobiReconstructsSymmetricMatrix()
         {
-            double3x3 a = new double3x3(
-                new double3(2f, 1f, 0f),
-                new double3(1f, 2f, 0f),
-                new double3(0f, 0f, 3f)
+            doubleSymmetric3x3 a = new doubleSymmetric3x3(
+                2f, 1f, 2f,
+                0f, 0f, 3f
             );
 
             bool converged = CovarianceDecompositionJacobi3x3(a, out double3 lambda, out double3x3 vectors);
 
             Assert.IsTrue(converged);
-            CloseToMatrix(a, ReconstructEigen(vectors, lambda), "reconstruction V Λ Vᵀ");
+            CloseToMatrix((double3x3)a, ReconstructEigen(vectors, lambda), "reconstruction V Λ Vᵀ");
             CloseToMatrix(Unity.Mathematics.double3x3.identity, mul(transpose(vectors), vectors), "orthonormality Vᵀ V");
             CloseToVec(new double3(1f, 3f, 3f), Sorted(lambda), "eigenvalues {1, 3, 3}");
         }
@@ -896,16 +894,15 @@ namespace Tests.Editor.Mathematics.Kalman
             //     ])
             //     print(np.sort(np.linalg.eigvalsh(A)))
             //     # [1.70869723 2.01204905 4.27925372]
-            double3x3 a = new double3x3(
-                new double3(3f, 0.4f, 1.2f),
-                new double3(0.4f, 2f, 0.2f),
-                new double3(1.2f, 0.2f, 3f)
+            doubleSymmetric3x3 a = new doubleSymmetric3x3(
+                3f, 0.4f, 2f,
+                1.2f, 0.2f, 3f
             );
 
             bool converged = CovarianceDecompositionJacobi3x3(a, out double3 lambda, out double3x3 vectors);
 
             Assert.IsTrue(converged);
-            CloseToMatrix(a, ReconstructEigen(vectors, lambda), "reconstruction V Λ Vᵀ");
+            CloseToMatrix((double3x3)a, ReconstructEigen(vectors, lambda), "reconstruction V Λ Vᵀ");
             CloseToMatrix(Unity.Mathematics.double3x3.identity, matmul(transpose(vectors), vectors), "orthonormality Vᵀ V");
             CloseToVec(new double3(1.70869723f, 2.01204905f, 4.27925372f), Sorted(lambda), "eigenvalues");
         }
@@ -923,8 +920,9 @@ namespace Tests.Editor.Mathematics.Kalman
             );
             double3x3 d = make_diag(1f, 2f, 4f);
             double3x3 a = mul(mul(v0, d), transpose(v0));
+            var aSym = new doubleSymmetric3x3(a.c0.x, a.c0.y, a.c1.y, a.c0.z, a.c1.z, a.c2.z);
 
-            bool converged = CovarianceDecompositionJacobi3x3(a, out double3 lambda, out double3x3 vectors);
+            bool converged = CovarianceDecompositionJacobi3x3(aSym, out double3 lambda, out double3x3 vectors);
 
             Assert.IsTrue(converged);
             CloseToMatrix(a, ReconstructEigen(vectors, lambda), "reconstruction V Λ Vᵀ");

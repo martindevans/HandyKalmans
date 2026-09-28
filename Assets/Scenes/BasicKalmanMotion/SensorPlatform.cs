@@ -382,7 +382,7 @@ namespace Scenes.BasicKalmanMotion
                 // true uncertainty region. The proper covariance ellipsoid comes from the
                 // upper-left 3x3 position block's eigendecomposition P = V Λ Vᵀ: the columns
                 // of V are the principal-axis directions and λ the variance along each.
-                var Ppos = _state.Covariance.PositionCovariance();
+                var Ppos = _state.Covariance.PositionCovariance;
                 CovarianceDecompositionJacobi3x3(Ppos, out var lambda, out var vectors);
 
                 // The three principal semi-axes are k·√λᵢ along each eigenvector (k = the

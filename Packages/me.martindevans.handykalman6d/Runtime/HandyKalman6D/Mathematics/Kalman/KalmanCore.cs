@@ -1205,9 +1205,9 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// is silent. Callers requiring a guarantee should check the residual
         /// <c>‖matrix − V Λ Vᵀ‖</c> themselves.</para>
         /// </remarks>
-        public static bool CovarianceDecompositionJacobi3x3(in double3x3 matrix, out double3 lambda, out double3x3 vectors)
+        public static bool CovarianceDecompositionJacobi3x3(in doubleSymmetric3x3 matrix, out double3 lambda, out double3x3 vectors)
         {
-            var a = matrix;
+            var a = (double3x3)matrix;
             vectors = Unity.Mathematics.double3x3.identity;
             var converged = false;
 

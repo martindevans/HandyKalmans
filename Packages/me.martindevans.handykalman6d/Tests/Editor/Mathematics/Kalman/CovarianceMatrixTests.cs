@@ -25,14 +25,14 @@ namespace Tests.Editor.Mathematics.Kalman
             Assert.AreEqual(3, pos_cov.y);
             Assert.AreEqual(6, pos_cov.z);
 
-            var pos_mat = cov.PositionCovariance();
+            var pos_mat = cov.PositionCovariance;
 
             var expected = new double3x3(
                 1, 2, 4,
                 2, 3, 5,
                 4, 5, 6
             );
-            Assert.AreEqual(expected, pos_mat);
+            Assert.AreEqual(expected, (double3x3)pos_mat);
         }
 
         [Test]
