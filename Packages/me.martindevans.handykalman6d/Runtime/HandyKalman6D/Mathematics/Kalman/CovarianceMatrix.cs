@@ -1,5 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using HandyKalman6D.Mathematics.Matrices;
+﻿using HandyKalman6D.Mathematics.Matrices;
 using Unity.Mathematics;
 
 namespace HandyKalman6D.Mathematics.Kalman
@@ -47,6 +46,21 @@ namespace HandyKalman6D.Mathematics.Kalman
         public override string ToString()
         {
             return Value.ToString();
+        }
+
+        /// <summary>
+        /// Invert this covariance matrix to produce the information matrix
+        /// </summary>
+        /// <returns></returns>
+        public InformationMatrix ToInformation()
+        {
+            // Treat a default covariance matrix as having no information, instead of perfect information
+            if (Mathematics.trace(Value) <= 0)
+                return default;
+
+            return new InformationMatrix(
+                KalmanCore.cholesky_inverse(in Value)
+            );
         }
     }
 }
