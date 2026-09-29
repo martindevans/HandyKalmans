@@ -18,7 +18,7 @@ namespace Tests.Editor.Mathematics.Kalman
         public void ConstructorStoresStateCovarianceAndInverse()
         {
             var state = new double6x1(1f, 2f, 3f, 4f, 5f, 6f);
-            var covariance = new CovarianceMatrix((doubleSymmetric6x6)make_diag(4f, 4f, 4f, 1f, 1f, 1f));
+            var covariance = new CovarianceMatrix(make_diag(4f, 4f, 4f, 1f, 1f, 1f));
 
             var kalman = new KalmanState6D(state, covariance);
 
@@ -120,7 +120,7 @@ namespace Tests.Editor.Mathematics.Kalman
         [Test]
         public void PredictMatchesCoreAndAddsProcessNoise()
         {
-            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(1f, 1f, 1f), 2f, 1f);
+            var (state, P, _) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(1f, 1f, 1f), 2f, 1f);
             var F = KalmanCore.build_F(0.5f);
             var Q = make_diag(0.5f, 0.5f, 0.5f, 0.1f, 0.1f, 0.1f);
 
@@ -139,7 +139,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // The special-matrix Predict overload must advance the state
             // exactly like the full-matrix overload: same inputs, same result.
             var rng = new System.Random(12345);
-            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var (state, P, _) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
             var F = KalmanCore.build_F(0.5f);
             var Q = RandomSymmetric6x6(rng);
 
@@ -162,7 +162,7 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // The special-matrix Predict overload must advance the state
             // exactly like the full-matrix overload: same inputs, same result.
-            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var (state, P, _) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
             var F = KalmanCore.build_F(0.5f);
             var Q = KalmanCore.build_Q(new double3(1f, 2f, 3f), 0.5f);
 
@@ -186,7 +186,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // The special-matrix Predict overload must advance the state
             // exactly like the full-matrix overload: same inputs, same result.
             var rng = new System.Random(12345);
-            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var (state, P, _) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
             var F = KalmanCore.build_F(0.5f);
             var Q = RandomSymmetric6x6(rng);
             var bu = double6x1.from_cols(RandomCol6(rng));
@@ -211,7 +211,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // The special-matrix Predict overload must advance the state
             // exactly like the full-matrix overload: same inputs, same result.
             var rng = new System.Random(12345);
-            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var (state, P, _) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
             var F = KalmanCore.build_F(0.5f);
             var Q = KalmanCore.build_Q(new double3(1f, 2f, 3f), 0.5f);
             var bu = double6x1.from_cols(RandomCol6(rng));
@@ -262,7 +262,7 @@ namespace Tests.Editor.Mathematics.Kalman
         [Test]
         public void PredictAttachedMatchesCore()
         {
-            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var (state, P, _) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
             var Q = KalmanCore.build_Q(new double3(1f, 2f, 3f), 0.5f);
             var delta_pos = new double3(0.3f, -0.7f, 1.1f);
             var delta_vel = new double3(0.2f, 0.4f, -0.1f);
@@ -282,7 +282,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // The special-matrix PredictAttached overload must advance the
             // state exactly like the full-matrix overload: same inputs, same
             // result.
-            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var (state, P, _) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
             var Q = KalmanCore.build_Q(new double3(1f, 2f, 3f), 0.5f);
             var delta_pos = new double3(0.3f, -0.7f, 1.1f);
             var delta_vel = new double3(0.2f, 0.4f, -0.1f);
@@ -342,7 +342,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // exactly 0.5, so the estimate lands midway toward the
             // measurement, and the cross-covariance pushes the velocity
             // estimate along by 0.25 · innovation.
-            var (state, P) = KalmanCore.init(new double3(0f, 0f, 0f), new double3(1f, 0f, 0f), 1f, 1f);
+            var (state, P, _) = KalmanCore.init(new double3(0f, 0f, 0f), new double3(1f, 0f, 0f), 1f, 1f);
             var kalman = new KalmanState6D(state, P);
             kalman.Predict((double6x6)KalmanCore.build_F(1f), default);
 
@@ -371,7 +371,7 @@ namespace Tests.Editor.Mathematics.Kalman
         [Test]
         public void ObserveMatchesCoreUpdate()
         {
-            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var (state, P, _) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
             var R = make_diag(1f, 4f, 9f);
 
             var (coreState, coreP) = KalmanCore.update(state, P, new double3(1.1f, 2.2f, 3.3f), R);
@@ -454,7 +454,7 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // Two identical estimates carry no new information: the fused
             // state and covariance come back as they went in.
-            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var (state, P, _) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
             var a = new KalmanState6D(state, P);
             var savedState = a.State;
             var savedCovariance = a.Covariance;
@@ -478,7 +478,7 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // Self is empty (zero information matrix): the merge adopts the
             // other filter wholesale.
-            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var (state, P, _) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
             var a = default(KalmanState6D);
             var b = new KalmanState6D(state, P);
 
@@ -493,7 +493,7 @@ namespace Tests.Editor.Mathematics.Kalman
         public void IntersectKeepsSelfWhenOtherHasNoInformation()
         {
             // Only self has information: the merge is a no-op for self.
-            var (state, P) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var (state, P, _) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
             var a = new KalmanState6D(state, P);
             var savedState = a.State;
             var savedCovariance = a.Covariance;

@@ -120,7 +120,7 @@ namespace Scenes.BasicKalmanMotion
 
         private void Start()
         {
-            var (state, covariance) = init(
+            var (state, covariance, _) = init(
                 _initialPosition,
                 _initialVelocity,
                 _initialSigmaP,

@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.CompilerServices;
+using Unity.Mathematics;
 
 namespace HandyKalman6D.Mathematics.Matrices
 {
@@ -35,6 +36,17 @@ namespace HandyKalman6D.Mathematics.Matrices
             this.d33 = d33;
             this.d44 = d44;
             this.d55 = d55;
+        }
+
+        public doubleDiagonal6x6(
+            double4 d0123, double2 d45)
+        {
+            d00 = d0123.x;
+            d11 = d0123.y;
+            d22 = d0123.z;
+            d33 = d0123.w;
+            d44 = d45.x;
+            d55 = d45.y;
         }
 
         /// <summary>

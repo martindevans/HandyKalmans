@@ -134,6 +134,7 @@ namespace HandyKalman6D.Mathematics
         }
         #endregion
 
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static doubleSymmetric3x3 inverse(in doubleSymmetric3x3 m)
         {
@@ -173,6 +174,28 @@ namespace HandyKalman6D.Mathematics
                 c02 * invDet,
                 c12 * invDet,
                 c22 * invDet
+            );
+        }
+
+
+        /// <summary>
+        /// Returns the inverse of this diagonal matrix, i.e. a diagonal matrix
+        /// whose entries are the reciprocals of this one's entries.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static doubleDiagonal6x6 inverse(doubleDiagonal6x6 m)
+        {
+            return new doubleDiagonal6x6(
+                math.rcp(new double4(
+                    m.d00,
+                    m.d11,
+                    m.d22,
+                    m.d33
+                )),
+                math.rcp(new double2(
+                    m.d44,
+                    m.d55
+                ))
             );
         }
     }

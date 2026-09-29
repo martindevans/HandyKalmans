@@ -89,7 +89,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///     assume position and velocity are uncorrelated before any observations.
         ///   </para>
         /// </returns>
-        public static (double6x1 state, CovarianceMatrix covariance) init(in double3 r0, in double3 v0, in double3 sigma_p, in double3 sigma_v)
+        public static (double6x1 state, CovarianceMatrix covariance, InformationMatrix info) init(in double3 r0, in double3 v0, in double3 sigma_p, in double3 sigma_v)
         {
             // State layout: position components 0-2, velocity components 3-5.
             var state = from_rows(
@@ -113,7 +113,13 @@ namespace HandyKalman6D.Mathematics.Kalman
                 sigma_v2.z
             );
 
-            return (state, new(covariance));
+            var info = inverse(covariance);
+
+            return (
+                state,
+                new CovarianceMatrix(covariance),
+                new InformationMatrix(info)
+            );
         }
 
         /// <summary>
@@ -124,7 +130,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="sigma_p">Standard deviation of the position estimate, in meters, applied to all axes.</param>
         /// <param name="sigma_v">Standard deviation of the velocity estimate, in meters per second, applied to all axes.</param>
         /// <returns><c>state</c> and initial <c>covariance</c>, as in the <c>double3</c> sigmas overload.</returns>
-        public static (double6x1 state, CovarianceMatrix covariance) init(in double3 r0, in double3 v0, float sigma_p, float sigma_v)
+        public static (double6x1 state, CovarianceMatrix covariance, InformationMatrix info) init(in double3 r0, in double3 v0, float sigma_p, float sigma_v)
         {
             return init(
                 r0, v0,

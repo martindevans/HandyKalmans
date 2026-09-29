@@ -19,7 +19,7 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // 1. init: at the origin, moving +x at 1 m/s,
             //    with 1 m / 1 m/s of uncertainty per axis.
-            var (state, P) = init(
+            var (state, P, _) = init(
                 new double3(0f, 0f, 0f),
                 new double3(1f, 0f, 0f),
                 1f,
@@ -51,6 +51,19 @@ namespace Tests.Editor.Mathematics.Kalman
             );
             Assert.AreEqual(0f, state.c0.y);
             Assert.AreEqual(0f, state.c0.z);
+        }
+
+        [Test]
+        public void InitInverseIsActualInvert()
+        {
+            var (_, cov, info) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(1f, 1f, 1f), 2f, 1f);
+
+            var invCov = inverse((double6x6)cov.Value);
+
+            CloseToMatrix(
+                invCov,
+                (double6x6)info.Value
+            );
         }
 
         [Test]
@@ -146,7 +159,7 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // With H = [I₃ 0] (plain position extraction), the explicit-H
             // overload must reproduce the special-H overload bit for bit.
-            var (state, P) = init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
+            var (state, P, _) = init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
             var z = new double3(1.1f, 2.2f, 3.3f);
             var R = make_diag(1f, 4f, 9f);
 
