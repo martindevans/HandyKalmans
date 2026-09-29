@@ -137,7 +137,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &197764470
 Transform:
   m_ObjectHideFlags: 0
@@ -170,7 +170,6 @@ MonoBehaviour:
   _directionSigma: 0.01
   _measurementRate: 60
   _coneLength: 12
-  _coneAngleScale: 1
   _coneColor: {r: 0, g: 1, b: 1, a: 1}
 --- !u!23 &197764473
 MeshRenderer:
@@ -356,7 +355,7 @@ MonoBehaviour:
     z: 0
   _initialSigmaP: 10
   _initialSigmaV: 50
-  _processNoise: 1
+  _processNoise: 33
   _useOracle: 0
   _useRadialAcceleration: 1
   _useVerticalAcceleration: 0
@@ -368,7 +367,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 381475181}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cea326ae291fc1d4094e517631cdc56c, type: 3}
   m_Name: 
@@ -1071,7 +1070,6 @@ MonoBehaviour:
   _directionSigma: 0.01
   _measurementRate: 60
   _coneLength: 12
-  _coneAngleScale: 1
   _coneColor: {r: 0, g: 1, b: 1, a: 1}
 --- !u!23 &1104279649
 MeshRenderer:
@@ -1318,7 +1316,6 @@ MonoBehaviour:
   _directionSigma: 0.01
   _measurementRate: 60
   _coneLength: 12
-  _coneAngleScale: 1
   _coneColor: {r: 0, g: 1, b: 1, a: 1}
 --- !u!23 &1359844633
 MeshRenderer:
@@ -1485,7 +1482,6 @@ MonoBehaviour:
   _directionSigma: 0.05
   _measurementRate: 60
   _coneLength: 12
-  _coneAngleScale: 1
   _coneColor: {r: 0, g: 1, b: 1, a: 1}
 --- !u!1 &1674009427
 GameObject:
@@ -1962,7 +1958,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Scenes.BasicKalmanMotion.MovingObject
   _radius: 30
   _radialSpeed: 0.25
-  _verticalDistance: 2
+  _verticalDistance: 0
   _verticalFrequency: 0.25
 --- !u!96 &1959023528
 TrailRenderer:

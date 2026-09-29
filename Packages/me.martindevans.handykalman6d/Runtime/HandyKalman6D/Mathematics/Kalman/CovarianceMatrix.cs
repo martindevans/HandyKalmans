@@ -39,6 +39,22 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
 
         /// <summary>
+        ///   <para>Extracts the 3x3 velocity covariance block (bottom-right block) of the covariance.</para>
+        /// </summary>
+        public readonly doubleSymmetric3x3 VelocityCovariance
+        {
+            get
+            {
+                var s = Value;
+                return new doubleSymmetric3x3(
+                    s.s33,
+                    s.s43, s.s44,
+                    s.s53, s.s54, s.s55
+                );
+            }
+        }
+
+        /// <summary>
         ///   <para>Position X covariance with the X, Y and Z axes (X.X hardcoded to 1).</para>
         /// </summary>
         public double3 PositionCovarianceX => new(1, Value.s10, Value.s20);

@@ -886,7 +886,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// </summary>
         /// <param name="dt">Time step in seconds since the previous state.</param>
         /// <returns>The 6x6 constant-velocity state transition matrix.</returns>
-        public static SpecialMatrixFConstantVelocity build_F(float dt)
+        public static SpecialMatrixFConstantVelocity build_F(double dt)
         {
             return new SpecialMatrixFConstantVelocity(dt);
         }
@@ -938,7 +938,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///   a_max (e.g. centripetal + manoeuvre), a reasonable scale is q ≈ a_max².
         /// </param>
         /// <param name="dt">Time step in seconds.</param>
-        public static SpecialMatrixQConstantVelocity build_Q(in double3 q, float dt)
+        public static SpecialMatrixQConstantVelocity build_Q(in double3 q, double dt)
         {
             return new SpecialMatrixQConstantVelocity(q, dt);
         }

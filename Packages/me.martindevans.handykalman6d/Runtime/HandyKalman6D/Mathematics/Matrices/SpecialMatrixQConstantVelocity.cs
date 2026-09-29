@@ -1,4 +1,3 @@
-using HandyKalman6D.Mathematics.Vectors;
 using Unity.Mathematics;
 
 namespace HandyKalman6D.Mathematics.Matrices
@@ -48,13 +47,16 @@ namespace HandyKalman6D.Mathematics.Matrices
             var dt3 = dt2 * a.dt;
             var dt4 = dt2 * dt2;
 
+            dt3 *= 0.5;
+            dt4 *= 0.25;
+
             return new doubleSymmetric6x6(
-                a.q.x * dt4 * 0.25,
-                0,                  a.q.y * dt4 * 0.25,
-                0,                  0,                  a.q.z * dt4 * 0.25,
-                a.q.x * dt3 * 0.5,  0,                  0,                  a.q.x * dt2,
-                0,                  a.q.y * dt3 * 0.5,  0,                  0,           a.q.y * dt2,
-                0,                  0,                  a.q.z * dt3 * 0.5,  0,           0,           a.q.z * dt2
+                a.q.x * dt4,
+                0,            a.q.y * dt4,
+                0,            0,           a.q.z * dt4,
+                a.q.x * dt3,  0,           0,           a.q.x * dt2,
+                0,            a.q.y * dt3, 0,           0,           a.q.y * dt2,
+                0,            0,           a.q.z * dt3, 0,           0,           a.q.z * dt2
             );
         }
     }

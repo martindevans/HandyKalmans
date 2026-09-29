@@ -104,11 +104,11 @@ namespace Scenes.BasicKalmanMotion
 
         public double3 TrueVelocity => _lastTrueVel;
 
-        public float NEES { get; private set; }
+        public double NEES { get; private set; }
 
-        public float NEESPos { get; private set; }
+        public double NEESPos { get; private set; }
 
-        public float NEESVel { get; private set; }
+        public double NEESVel { get; private set; }
 
         public double3 MeanPositionDiff => MeanDiff(_positionDiffs);
 
@@ -192,8 +192,21 @@ namespace Scenes.BasicKalmanMotion
             var r = new double6(truePos, trueVel) - _state.State.c0;
             var Jr = matmul(_state.InverseCovariance.Value, from_cols(r)).c0;
             var nees = (float)csum(r * Jr);
-            var neesPos = (float)math.csum(r.xyz * Jr.xyz);
-            var neesVel = (float)math.csum(r.wuv * Jr.wuv);
+
+            // Extract marginal blocks
+            var Prr = _state.Covariance.PositionCovariance;
+            var Pvv = _state.Covariance.VelocityCovariance;
+            var PrrInv = math.inverse((double3x3)Prr);
+            var PvvInv = math.inverse((double3x3)Pvv);
+
+            var rPos = r.xyz;
+            var rVel = r.wuv;
+
+            var JrPos = math.mul(PrrInv, rPos);
+            var JrVel = math.mul(PvvInv, rVel);
+
+            var neesPos = math.csum(rPos * JrPos);
+            var neesVel = math.csum(rVel * JrVel);
 
             float alpha = 1f - math.exp(-0.25f * dt);
             NEES = math.lerp(NEES, nees, alpha);
@@ -204,9 +217,9 @@ namespace Scenes.BasicKalmanMotion
             // velocity), capped at 128 samples by dropping the oldest.
             _positionDiffs.Add(EstimatedPosition - truePos);
             _velocityDiffs.Add(EstimatedVelocity - trueVel);
-            while (_positionDiffs.Count > 128)
+            while (_positionDiffs.Count > 512)
                 _positionDiffs.RemoveAt(0);
-            while (_velocityDiffs.Count > 128)
+            while (_velocityDiffs.Count > 512)
                 _velocityDiffs.RemoveAt(0);
         }
 

@@ -41,7 +41,7 @@ namespace Inspectors
         /// values are the population standard deviation of those same
         /// differences, per axis.
         /// </summary>
-        private static void DrawCovarianceLabels(string title, float nees, float neesPos, float neesVel, double3 meanPosDiff, double3 meanVelDiff, double3 stdPosDiff, double3 stdVelDiff, KalmanState6D state)
+        private static void DrawCovarianceLabels(string title, double nees, double neesPos, double neesVel, double3 meanPosDiff, double3 meanVelDiff, double3 stdPosDiff, double3 stdVelDiff, KalmanState6D state)
         {
             using (new EditorGUILayout.VerticalScope(Styles.ContentOutline))
             {
@@ -59,6 +59,12 @@ namespace Inspectors
                     var posTrace = math.max(0f, cov.s00 + cov.s11 + cov.s22);
                     var velTrace = math.max(0f, cov.s33 + cov.s44 + cov.s55);
 
+                    var meanPosDist = math.length(meanPosDiff);
+                    var meanVelDist = math.length(meanVelDiff);
+
+                    var devPosDist = math.length(stdPosDiff);
+                    var devVelDist = math.length(stdVelDiff);
+
                     EditorGUILayout.LabelField("pos RMS", $"{math.sqrt(posTrace):0.##} m");
                     EditorGUILayout.LabelField("vel RMS", $"{math.sqrt(velTrace):0.##} m/s");
                     EditorGUILayout.LabelField("pos 95%", $"{math.sqrt(chi2_95 * posTrace / 3f):0.##} m");
@@ -67,10 +73,10 @@ namespace Inspectors
                     EditorGUILayout.LabelField("NEES", $"{nees:0.##}");
                     EditorGUILayout.LabelField("NEES pos", $"{neesPos:0.##}");
                     EditorGUILayout.LabelField("NEES vel", $"{neesVel:0.##}");
-                    EditorGUILayout.LabelField("mean pos diff", $"{meanPosDiff.x:0.##}, {meanPosDiff.y:0.##}, {meanPosDiff.z:0.##} m");
-                    EditorGUILayout.LabelField("mean vel diff", $"{meanVelDiff.x:0.##}, {meanVelDiff.y:0.##}, {meanVelDiff.z:0.##} m/s");
-                    EditorGUILayout.LabelField("std pos diff", $"{stdPosDiff.x:0.##}, {stdPosDiff.y:0.##}, {stdPosDiff.z:0.##} m");
-                    EditorGUILayout.LabelField("std vel diff", $"{stdVelDiff.x:0.##}, {stdVelDiff.y:0.##}, {stdVelDiff.z:0.##} m/s");
+                    EditorGUILayout.LabelField("mean pos diff", $"({meanPosDist:0.00}) {meanPosDiff.x:0.00}, {meanPosDiff.y:0.00}, {meanPosDiff.z:0.00} m");
+                    EditorGUILayout.LabelField("mean vel diff", $"({meanVelDist:0.00}) {meanVelDiff.x:0.00}, {meanVelDiff.y:0.00}, {meanVelDiff.z:0.00} m/s");
+                    EditorGUILayout.LabelField("std pos diff", $"({devPosDist:0.00}) {stdPosDiff.x:0.00}, {stdPosDiff.y:0.00}, {stdPosDiff.z:0.00} m");
+                    EditorGUILayout.LabelField("std vel diff", $"({devVelDist:0.00}) {stdVelDiff.x:0.00}, {stdVelDiff.y:0.00}, {stdVelDiff.z:0.00} m/s");
                 }
             }
         }
