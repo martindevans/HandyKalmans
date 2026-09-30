@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.CompilerServices;
+using Unity.Mathematics;
 
 namespace HandyKalman6D.Mathematics.Matrices
 {
@@ -157,6 +158,12 @@ namespace HandyKalman6D.Mathematics.Matrices
         public static doubleSymmetric6x6 operator *(double b, doubleSymmetric6x6 a)
         {
             return a * b;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static doubleSymmetric6x6 operator /(doubleSymmetric6x6 a, double b)
+        {
+            return a * math.rcp(b);
         }
 
         public readonly override string ToString()

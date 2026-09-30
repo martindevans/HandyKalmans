@@ -87,6 +87,12 @@ namespace HandyKalman6D.Mathematics.Matrices
             return a * b;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static doubleSymmetric3x3 operator /(doubleSymmetric3x3 a, double b)
+        {
+            return a * math.rcp(b);
+        }
+
         public readonly override string ToString()
         {
             return $"doubleSymmetric3x3({s00}f,  {s10}f, {s11}f,  {s20}f, {s21}f, {s22}f)";

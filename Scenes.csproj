@@ -74,6 +74,7 @@
     <Compile Include="Assets\Scenes\BasicKalmanMotion\OracleStateController.cs" />
     <Compile Include="Assets\Scenes\BasicKalmanMotion\PhasedArrayRadar.cs" />
     <Compile Include="Assets\Scenes\BasicKalmanMotion\SensorPlatform.cs" />
+    <Compile Include="Assets\Scenes\BasicKalmanMotion\TimeSpeedController.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\Scenes\Scenes.asmdef" />

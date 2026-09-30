@@ -495,6 +495,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         #endregion
 
         #region update
+
         /// <summary>
         ///   <para>Measurement update (correction step).</para>
         ///   <para>
@@ -524,9 +525,13 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="P">Current 6x6 state covariance.</param>
         /// <param name="z">Observed position in cartesian meters (3D).</param>
         /// <param name="R_cart">3x3 observation noise covariance (position only).</param>
+        /// <param name="dt"></param>
         /// <returns>The updated (state, covariance) after the observation is fused.</returns>
-        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double3 z, in doubleSymmetric3x3 R_cart)
+        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double3 z, doubleSymmetric3x3 R_cart, double dt)
         {
+            // Fix timestep
+            R_cart /= dt;
+
             ref readonly var p = ref P.Value;
 
             // ---- Innovation (measurement residual) ----
@@ -601,8 +606,12 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="H">3x6 observation matrix mapping the 6D state to the 3D observation.</param>
         /// <param name="z">Observed value (3x1).</param>
         /// <param name="R">3x3 observation noise covariance.</param>
-        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double3x6 H, in double3x1 z, in doubleSymmetric3x3 R)
+        /// <param name="dt"></param>
+        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double3x6 H, in double3x1 z, doubleSymmetric3x3 R, double dt)
         {
+            // Fix timestep
+            R /= dt;
+
             ref readonly var p = ref P.Value;
 
             // y = z - H·x
@@ -643,8 +652,12 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="H">1x6 observation matrix.</param>
         /// <param name="z">Observed scalar value.</param>
         /// <param name="R">Observation noise variance (scalar).</param>
-        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double1x6 H, float z, float R)
+        /// <param name="dt"></param>
+        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double1x6 H, double z, double R, double dt)
         {
+            // Fix timestep
+            R /= dt;
+
             ref readonly var p = ref P.Value;
 
             // y = z - H·x (scalar innovation)
@@ -688,8 +701,12 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="H">4x6 observation matrix mapping the 6D state to the 4D observation.</param>
         /// <param name="z">Observed value (4x1).</param>
         /// <param name="R">4x4 observation noise covariance.</param>
-        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double4x6 H, in double4x1 z, in double4x4 R)
+        /// <param name="dt"></param>
+        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double4x6 H, in double4x1 z, double4x4 R, double dt)
         {
+            // Fix timestep
+            R /= dt;
+
             ref readonly var p = ref P.Value;
 
             // y = z - H·x
@@ -729,8 +746,12 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="H">6x6 observation matrix mapping the 6D state to the 6D observation.</param>
         /// <param name="z">Observed value (6x1).</param>
         /// <param name="R">6x6 observation noise covariance.</param>
-        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double6x6 H, in double6x1 z, in doubleSymmetric6x6 R)
+        /// <param name="dt"></param>
+        public static (double6x1 state, CovarianceMatrix covariance) update(in double6x1 x, in CovarianceMatrix P, in double6x6 H, in double6x1 z, doubleSymmetric6x6 R, double dt)
         {
+            // Fix timestep
+            R /= dt;
+
             ref readonly var p = ref P.Value;
 
             // y = z - H·x

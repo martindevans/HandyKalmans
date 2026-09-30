@@ -346,7 +346,11 @@ namespace Tests.Editor.Mathematics.Kalman
             var kalman = new KalmanState6D(state, P);
             kalman.Predict((double6x6)KalmanCore.build_F(1f), default);
 
-            Assert.IsTrue(kalman.Observe(new double3(1.1f, 0f, 0f), KalmanCore.build_R(new double3(sqrt(2f)))));
+            Assert.IsTrue(kalman.Observe(
+                new double3(1.1f, 0f, 0f),
+                KalmanCore.build_R(new double3(sqrt(2f))),
+                dt: 1
+            ));
 
             CloseTo(1.05f, kalman.State.c0.x, "position x");
             CloseTo(1.025f, kalman.State.c0.w, "velocity x");
@@ -363,7 +367,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // velocity variances stay at 1.
             var kalman = new KalmanState6D(default, new(doubleSymmetric6x6.identity));
 
-            Assert.IsTrue(kalman.Observe(default, make_diag(1f, 1f, 1f)));
+            Assert.IsTrue(kalman.Observe(default, make_diag(1f, 1f, 1f), dt: 1));
 
             Assert.AreEqual((double6x6)make_diag(0.5f, 0.5f, 0.5f, 1f, 1f, 1f), (double6x6)kalman.Covariance.Value);
         }
@@ -374,10 +378,10 @@ namespace Tests.Editor.Mathematics.Kalman
             var (state, P, _) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(4f, 5f, 6f), 2f, 1f);
             var R = make_diag(1f, 4f, 9f);
 
-            var (coreState, coreP) = KalmanCore.update(state, P, new double3(1.1f, 2.2f, 3.3f), R);
+            var (coreState, coreP) = KalmanCore.update(state, P, new double3(1.1f, 2.2f, 3.3f), R, dt: 1);
 
             var kalman = new KalmanState6D(state, P);
-            Assert.IsTrue(kalman.Observe(new double3(1.1f, 2.2f, 3.3f), R));
+            Assert.IsTrue(kalman.Observe(new double3(1.1f, 2.2f, 3.3f), R, dt: 1));
 
             Assert.AreEqual(coreState, kalman.State);
             Assert.AreEqual(coreP.Value, kalman.Covariance.Value);
@@ -390,8 +394,8 @@ namespace Tests.Editor.Mathematics.Kalman
             var savedState = kalman.State;
             var savedCovariance = kalman.Covariance;
 
-            Assert.IsFalse(kalman.Observe(new double3(float.NaN, 0f, 0f), make_diag(1f, 1f, 1f)));
-            Assert.IsFalse(kalman.Observe(default, make_diag(float.PositiveInfinity, 1, 1)));
+            Assert.IsFalse(kalman.Observe(new double3(float.NaN, 0f, 0f), make_diag(1f, 1f, 1f), dt: 1));
+            Assert.IsFalse(kalman.Observe(default, make_diag(float.PositiveInfinity, 1, 1), dt: 1));
 
             Assert.AreEqual(savedState, kalman.State);
             Assert.AreEqual(savedCovariance.Value, kalman.Covariance.Value);
@@ -407,7 +411,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var savedState = kalman.State;
             var savedCovariance = kalman.Covariance;
 
-            Assert.IsFalse(kalman.Observe(new double3(1f, 1f, 1f), default));
+            Assert.IsFalse(kalman.Observe(new double3(1f, 1f, 1f), default, dt: 1));
 
             Assert.AreEqual(savedState, kalman.State);
             Assert.AreEqual(savedCovariance, kalman.Covariance);
@@ -424,7 +428,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var kalman = new KalmanState6D(new double6x1(0f, 0f, 0f, 1f, 0f, 0f), new(doubleSymmetric6x6.identity));
             var H = new double1x6(0f, 0f, 0f, 1f, 0f, 0f);
 
-            Assert.IsTrue(kalman.Observe(2f, H, 1f));
+            Assert.IsTrue(kalman.Observe(2f, H, 1f, dt: 1));
 
             Assert.AreEqual(new double6x1(0f, 0f, 0f, 1.5f, 0f, 0f), kalman.State);
             Assert.AreEqual((double6x6)make_diag(1f, 1f, 1f, 0.5f, 1f, 1f), (double6x6)kalman.Covariance.Value);
@@ -438,9 +442,9 @@ namespace Tests.Editor.Mathematics.Kalman
             var savedCovariance = kalman.Covariance;
             var H = new double1x6(0f, 0f, 0f, 1f, 0f, 0f);
 
-            Assert.IsFalse(kalman.Observe(float.NaN, H, 1f));
-            Assert.IsFalse(kalman.Observe(2f, new double1x6(0f, 0f, 0f, float.NaN, 0f, 0f), 1f));
-            Assert.IsFalse(kalman.Observe(2f, H, float.PositiveInfinity));
+            Assert.IsFalse(kalman.Observe(float.NaN, H, 1f, dt:1));
+            Assert.IsFalse(kalman.Observe(2f, new double1x6(0f, 0f, 0f, float.NaN, 0f, 0f), 1f, dt: 1));
+            Assert.IsFalse(kalman.Observe(2f, H, float.PositiveInfinity, dt: 1));
 
             Assert.AreEqual(savedState, kalman.State);
             Assert.AreEqual(savedCovariance, kalman.Covariance);

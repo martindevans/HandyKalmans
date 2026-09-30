@@ -321,7 +321,7 @@ namespace Scenes.BasicKalmanMotion
         /// </param>
         public void Observe(double3 position, doubleSymmetric3x3 R)
         {
-            _state.Observe(position, R);
+            _state.Observe(position, R, Time.deltaTime);
         }
 
         /// <summary>
@@ -364,7 +364,7 @@ namespace Scenes.BasicKalmanMotion
         /// </param>
         public void Observe(float z, double1x6 H, float R)
         {
-            _state.Observe(z, H, R);
+            _state.Observe(z, H, R, Time.deltaTime);
         }
 
         /// <summary>

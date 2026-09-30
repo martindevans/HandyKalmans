@@ -223,13 +223,14 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///     small R = the state snaps toward it.
         ///   </para>
         /// </param>
-        public bool Observe(double3 position, doubleSymmetric3x3 R)
+        /// <param name="dt"></param>
+        public bool Observe(double3 position, doubleSymmetric3x3 R, double dt)
         {
             // Sanity check inputs
             if (!math.any(math.isfinite(position)) || !isfinite(R))
                 return false;
 
-            var (state, covariance) = update(_state, Covariance, position, R);
+            var (state, covariance) = update(_state, Covariance, position, R, dt);
             return SetState(state, covariance, null);
         }
 
@@ -268,13 +269,14 @@ namespace HandyKalman6D.Mathematics.Kalman
         ///     a 5 m/s standard deviation passes R = 25.
         ///   </para>
         /// </param>
-        public bool Observe(float z, double1x6 H, float R)
+        /// <param name="dt"></param>
+        public bool Observe(float z, double1x6 H, double R, double dt)
         {
             // Sanity check inputs
-            if (!float.IsFinite(z) || !isfinite(H) || !float.IsFinite(R))
+            if (!float.IsFinite(z) || !isfinite(H) || !double.IsFinite(R))
                 return false;
 
-            var (state, covariance) = update(in _state, in _covariance, in H, z, R);
+            var (state, covariance) = update(in _state, in _covariance, in H, z, R, dt);
             return SetState(state, covariance, null);
         }
 

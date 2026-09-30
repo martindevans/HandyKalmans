@@ -42,7 +42,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // update lands halfway between prediction (1.0) and measurement (1.1).
             var R = build_R(new double3(sqrt(2f)));
 
-            (state, _) = update(state, P, z, R);
+            (state, _) = update(state, P, z, R, dt: 1);
 
             // Position is pulled halfway toward the measurement.
             Assert.True(
@@ -56,7 +56,7 @@ namespace Tests.Editor.Mathematics.Kalman
         [Test]
         public void InitInverseIsActualInvert()
         {
-            var (_, cov, info) = KalmanCore.init(new double3(1f, 2f, 3f), new double3(1f, 1f, 1f), 2f, 1f);
+            var (_, cov, info) = init(new double3(1f, 2f, 3f), new double3(1f, 1f, 1f), 2f, 1f);
 
             var invCov = inverse((double6x6)cov.Value);
 
@@ -169,8 +169,8 @@ namespace Tests.Editor.Mathematics.Kalman
                 new double6(0f, 0f, 1f, 0f, 0f, 0f)
             );
 
-            var (specialState, specialP) = update(state, P, z, R);
-            var (explicitState, explicitP) = update(state, P, H, new double3x1(z), (doubleSymmetric3x3)R);
+            var (specialState, specialP) = update(state, P, z, R, dt: 1);
+            var (explicitState, explicitP) = update(state, P, H, new double3x1(z), (doubleSymmetric3x3)R, dt: 1);
 
             Assert.AreEqual(specialState, explicitState);
             Assert.AreEqual(specialP, explicitP);
@@ -192,7 +192,7 @@ namespace Tests.Editor.Mathematics.Kalman
             );
             var R = doubleSymmetric3x3.identity;
 
-            var (state, covariance) = update(x, P, H, new double3x1(new double3(0f, 2f, 0f)), R);
+            var (state, covariance) = update(x, P, H, new double3x1(new double3(0f, 2f, 0f)), R, dt: 1);
 
             CloseTo(state.c0.x, 1.4f, "position x");
             CloseTo(state.c0.y, 1.8f, "position y");
@@ -227,7 +227,7 @@ namespace Tests.Editor.Mathematics.Kalman
             );
             var R = doubleSymmetric3x3.identity;
 
-            var (state, covariance) = update(x, P, H, new double3x1(new double3(1f, 2f, 3f)), R);
+            var (state, covariance) = update(x, P, H, new double3x1(new double3(1f, 2f, 3f)), R, dt: 1);
 
             Assert.AreEqual(x, state);
             Assert.Less(trace(covariance.Value), trace(P.Value));
@@ -255,7 +255,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var z = new double4x1(4f, 0f, 2f, 4f);
             var R = make_diag(4f, 4f, 4f, 9f);
 
-            var (state, covariance) = update(x, P, H, z, R);
+            var (state, covariance) = update(x, P, H, z, R, dt: 1);
 
             CloseToVec(new double6x1(2f, 0.5f, 2f, 2f, 3f, 5f), state, "state");
             CloseToMatrix((double6x6)make_diag(2f, 2f, 2f, 4.5f, 9f, 9f), covariance.Value, "covariance");
@@ -285,7 +285,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var z = new double4x1(0.8f, 0f, 0f, 2f * invSqrt2);
             var R = Unity.Mathematics.double4x4.identity;
 
-            var (state, covariance) = update(x, P, H, z, R);
+            var (state, covariance) = update(x, P, H, z, R, dt: 1);
 
             CloseToVec(new double6x1(0.4f, 0f, 0f, 1f, 1f, 0f), state, "state");
             //CloseToMatrix(make_diag(0.5f, 0.5f, 0.5f, 0.6875f, 0.6875f, 1f), covariance, "covariance");
@@ -321,7 +321,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var z = new double4x1(1f, 2f, 3f, 0.6f * 4f + 0.8f * 5f);
             var R = Unity.Mathematics.double4x4.identity;
 
-            var (state, covariance) = update(x, P, H, z, R);
+            var (state, covariance) = update(x, P, H, z, R, dt: 1);
 
             CloseToVec(x, state, "state");
             Assert.Less(trace(covariance.Value), trace(P.Value));
@@ -351,10 +351,10 @@ namespace Tests.Editor.Mathematics.Kalman
             var Hd = from_rows(new double6(0f, 0f, 0f, 0.6f, 0.8f, 0f));
             var Rpos = make_diag(1f, 1f, 1f);
 
-            var (state4d, cov4d) = update(x, P, H, z, R);
+            var (state4d, cov4d) = update(x, P, H, z, R, dt: 1);
 
-            var (stateAfterPos, covAfterPos) = update(x, P, new double3(1.5f, 2.5f, 3.5f), Rpos);
-            var (stateSeq, covSeq) = update(stateAfterPos, covAfterPos, Hd, 7f, 4f);
+            var (stateAfterPos, covAfterPos) = update(x, P, new double3(1.5f, 2.5f, 3.5f), Rpos, dt: 1);
+            var (stateSeq, covSeq) = update(stateAfterPos, covAfterPos, Hd, 7f, 4f, dt: 1);
 
             CloseToVec(stateSeq, state4d, "state (simultaneous vs sequential)");
             CloseToMatrix(covSeq.Value, cov4d.Value, "covariance (simultaneous vs sequential)");
@@ -376,7 +376,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var z = new double6x1(4f, 2f, 2f, 4f, 1f, 5f);
             var R = make_diag(4f, 4f, 4f, 1f, 9f, 9f);
 
-            var (state, covariance) = update(x, P, H, z, R);
+            var (state, covariance) = update(x, P, H, z, R, dt:1);
 
             CloseToVec(new double6x1(2f, 1.2f, 2f, 3.6f, 2f, 5f), state, "state");
             CloseToMatrix((double6x6)make_diag(2f, 0.8f, 2f, 0.9f, 4.5f, 4.5f), covariance.Value, "covariance");
@@ -413,7 +413,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var z = matmul(H, x) + innovation;
             var R = make_diag(4f, 4f, 4f, 9f, 9f, 9f);
 
-            var (state, covariance) = update(x, P, H, z, R);
+            var (state, covariance) = update(x, P, H, z, R, dt: 1);
 
             CloseToVec(new double6x1(1.25f, 1.75f, 3.125f, 4f, 4.8585787f, 6.25f), state, "state");
             CloseToMatrix((double6x6)make_diag(2f, 2f, 2f, 4.5f, 0.9f, 4.5f), covariance.Value, "covariance");
@@ -440,7 +440,7 @@ namespace Tests.Editor.Mathematics.Kalman
             var z = new double6x1(1f, 3f, 2f, 4f, 5f, 6f);
             var R = make_diag(1f, 1f, 1f, 4f, 4f, 4f);
 
-            var (state, covariance) = update(x, P, H, z, R);
+            var (state, covariance) = update(x, P, H, z, R, dt: 1);
 
             Assert.AreEqual(x, state);
             CloseToMatrix((double6x6)make_diag(0.8f, 0.9f, 0.5f, 4f / 3f, 4f / 3f, 4f / 3f), covariance.Value, "covariance");
@@ -459,12 +459,12 @@ namespace Tests.Editor.Mathematics.Kalman
             float[] rc = { 4f, 4f, 4f, 1f, 9f, 9f };
 
             var x = new double6x1(0f, 1f, 2f, 0f, 3f, 5f);
-            var P = new CovarianceMatrix((doubleSymmetric6x6)make_diag(rc[0], rc[1], rc[2], rc[3], rc[4], rc[5]));
+            var P = new CovarianceMatrix(make_diag(rc[0], rc[1], rc[2], rc[3], rc[4], rc[5]));
             var H = double6x6.identity;
             var z = new double6x1(zc[0], zc[1], zc[2], zc[3], zc[4], zc[5]);
             var R = make_diag(rc[0], rc[1], rc[2], rc[3], rc[4], rc[5]);
 
-            var (state6d, cov6d) = update(x, P, H, z, R);
+            var (state6d, cov6d) = update(x, P, H, z, R, dt: 1);
 
             var stateSeq = x;
             var covSeq = P;
@@ -478,7 +478,7 @@ namespace Tests.Editor.Mathematics.Kalman
                     i == 4 ? 1f : 0f,
                     i == 5 ? 1f : 0f
                 ));
-                (stateSeq, covSeq) = update(stateSeq, covSeq, Hi, zc[i], rc[i]);
+                (stateSeq, covSeq) = update(stateSeq, covSeq, Hi, zc[i], rc[i], dt:1);
             }
 
             CloseToVec(stateSeq, state6d, "state (simultaneous vs sequential)");
@@ -625,8 +625,8 @@ namespace Tests.Editor.Mathematics.Kalman
         {
             // ω = 0 discards estimate 0 entirely (result = estimate 1);
             // ω = 1 discards estimate 1 entirely (result = estimate 0).
-            var P0 = new CovarianceMatrix((doubleSymmetric6x6)make_diag(2f, 2f, 2f, 2f, 2f, 2f));
-            var P1 = new CovarianceMatrix((doubleSymmetric6x6)make_diag(1f, 1f, 1f, 1f, 1f, 1f));
+            var P0 = new CovarianceMatrix(make_diag(2f, 2f, 2f, 2f, 2f, 2f));
+            var P1 = new CovarianceMatrix(make_diag(1f, 1f, 1f, 1f, 1f, 1f));
             var x0 = new double6x1(1f, 2f, 3f, 4f, 5f, 6f);
             var x1 = new double6x1(10f, 20f, 30f, 40f, 50f, 60f);
 
@@ -648,7 +648,7 @@ namespace Tests.Editor.Mathematics.Kalman
             // omega is a convex weight on [0, 1]; outside that range the fused
             // information matrix is no longer a convex combination of the two,
             // so the method refuses to fuse.
-            var P = new CovarianceMatrix((doubleSymmetric6x6)make_diag(2f, 2f, 2f, 2f, 2f, 2f));
+            var P = new CovarianceMatrix(make_diag(2f, 2f, 2f, 2f, 2f, 2f));
             var x = new double6x1(1f, 1f, 1f, 0f, 0f, 0f);
             var J = new InformationMatrix(cholesky_inverse(P.Value));
 
@@ -1206,7 +1206,7 @@ namespace Tests.Editor.Mathematics.Kalman
         private static double3x3 ReconstructEigen(double3x3 v, double3 lambda)
         {
             return matmul(
-                matmul(v, (double3x3)make_diag(lambda.x, lambda.y, lambda.z)),
+                matmul(v, make_diag(lambda.x, lambda.y, lambda.z)),
                 transpose(v)
             );
         }
