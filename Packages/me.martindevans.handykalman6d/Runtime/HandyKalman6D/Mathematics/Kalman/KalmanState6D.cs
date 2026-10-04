@@ -37,7 +37,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             }
         }
 
-        public readonly double InformationContent => math.max(0, trace(InverseCovariance.Value));
+        public double InformationContent => math.max(0, trace(InverseCovariance.Value));
 
         public KalmanState6D(double6x1 state, CovarianceMatrix covariance)
         {

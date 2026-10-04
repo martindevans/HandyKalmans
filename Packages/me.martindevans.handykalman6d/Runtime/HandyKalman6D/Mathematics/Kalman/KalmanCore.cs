@@ -1202,6 +1202,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
         #endregion
 
+        #region NEES
         /// <summary>
         /// Calculate the Normalised Error Estimate Squared (NEES) of a kalman filter. A correctly calibrated filter should
         /// return roughly the dimension (6). A filter below the expected value is underconfident. A filter above the expected
@@ -1217,6 +1218,27 @@ namespace HandyKalman6D.Mathematics.Kalman
             var Jr = matmul(info.Value, r).c0;
             return csum(r.c0 * Jr);
         }
+
+        /// <summary>
+        /// Calculate the position-only Normalised Error Estimate Squared (NEES) of a Kalman filter.
+        /// A correctly calibrated filter should return roughly the dimension (3) when averaged over
+        /// many runs. A filter consistently below the expected value is underconfident (P too large).
+        /// A filter consistently above the expected value is overconfident (P too small).
+        /// </summary>
+        /// <param name="trueState">True position (3D).</param>
+        /// <param name="estimatedState">Estimated position (3D).</param>
+        /// <param name="covariance">
+        /// Covariance matrix
+        /// </param>
+        /// <returns>Position-only NEES, distributed as chi-squared with 3 degrees of freedom.</returns>
+        public static double NEES(double3x1 trueState, double3x1 estimatedState, CovarianceMatrix covariance)
+        {
+            var r = trueState - estimatedState;
+            var inv = inverse(covariance.PositionCovariance);
+            var Jr = matmul(inv, r);
+            return csum(r.c0 * Jr.c0);
+        }
+        #endregion
 
         /// <summary>
         /// Jacobi eigen-decomposition of a symmetric 3x3 covariance matrix.

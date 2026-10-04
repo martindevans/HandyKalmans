@@ -1,7 +1,7 @@
 ﻿using HandyKalman6D.Mathematics.Matrices;
 using HandyKalman6D.Mathematics.Vectors;
 using NUnit.Framework;
-
+using Unity.Mathematics;
 using static HandyKalman6D.Mathematics.Mathematics;
 using Random = System.Random;
 
@@ -140,6 +140,50 @@ namespace Tests.Editor.Mathematics.Functions
         }
 
         [Test]
+        public void MatMuldoubleSymmetric3x3double3x1()
+        {
+            var a = new doubleSymmetric3x3(
+                1,
+                2, 8,
+                3, 10, 18
+            );
+            var b = new double3x1(1, 2, 3);
+
+            var expected = matmul((double3x3)a, b);
+            var actual = matmul(a, b);
+
+            MatrixTestHelpers.CloseToVec(
+                expected.c0,
+                actual.c0,
+                "matmul(symmetric3x3, 3x1)",
+                tolerance: 1E-10
+            );
+        }
+
+        [Test]
+        public void MatMuldoubleSymmetric3x3double3x1Random_Fuzz()
+        {
+            for (var i = 0; i < 128; i++)
+                MatMuldoubleSymmetric3x3double3x1Random_FuzzOne(i);
+        }
+
+        private static void MatMuldoubleSymmetric3x3double3x1Random_FuzzOne(int seed)
+        {
+            var rng = new Random(unchecked(seed * 271207));
+
+            var a = RandomSymmetric3x3(rng);
+            var b = new double3x1(RandomCol3(rng));
+
+            var expected = matmul((double3x3)a, b);
+
+            MatrixTestHelpers.CloseToVec(
+                expected.c0,
+                matmul(a, b).c0,
+                $"matmul(symmetric3x3, 3x1) - seed:{seed}"
+            );
+        }
+
+        [Test]
         public void MatMuldoubleSymmetric6x6double6x3Random_Fuzz()
         {
             for (var i = 0; i < 128; i++)
@@ -235,6 +279,24 @@ namespace Tests.Editor.Mathematics.Functions
         private static doubleSymmetric6x6 RandomSymmetric6x6(Random rng)
         {
             return symmetrize(Random6x6(rng));
+        }
+
+        private static double3 RandomCol3(Random rng)
+        {
+            return new double3(
+                rng.NextDouble() - 0.5,
+                rng.NextDouble() - 0.5,
+                rng.NextDouble() - 0.5
+            );
+        }
+
+        private static doubleSymmetric3x3 RandomSymmetric3x3(Random rng)
+        {
+            return new doubleSymmetric3x3(
+                rng.NextDouble() - 0.5,
+                rng.NextDouble() - 0.5, rng.NextDouble() - 0.5,
+                rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5
+            );
         }
     }
 }
