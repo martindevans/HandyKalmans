@@ -16,7 +16,7 @@ namespace Inspectors
         {
             var platform = (SensorPlatform)target;
 
-            DrawCovarianceLabels("State", platform.NEES, platform.NEESPos, platform.NEESVel, platform.MeanPositionDiff, platform.MeanVelocityDiff, platform.StdPositionDiff, platform.StdVelocityDiff, platform.State);
+            DrawCovarianceLabels("State", platform.NEES, platform.MeanPositionDiff, platform.MeanVelocityDiff, platform.StdPositionDiff, platform.StdVelocityDiff, platform.State);
 
             base.OnInspectorGUI();
         }
@@ -41,7 +41,7 @@ namespace Inspectors
         /// values are the population standard deviation of those same
         /// differences, per axis.
         /// </summary>
-        private static void DrawCovarianceLabels(string title, double nees, double neesPos, double neesVel, double3 meanPosDiff, double3 meanVelDiff, double3 stdPosDiff, double3 stdVelDiff, KalmanState6D state)
+        private static void DrawCovarianceLabels(string title, double nees, double3 meanPosDiff, double3 meanVelDiff, double3 stdPosDiff, double3 stdVelDiff, KalmanState6D state)
         {
             using (new EditorGUILayout.VerticalScope(Styles.ContentOutline))
             {
@@ -71,8 +71,6 @@ namespace Inspectors
                     EditorGUILayout.LabelField("vel 95%", $"{math.sqrt(chi2_95 * velTrace / 3f):0.##} m/s");
                     EditorGUILayout.LabelField("info", $"{state.InformationContent:0.##}");
                     EditorGUILayout.LabelField("NEES", $"{nees:0.##}");
-                    EditorGUILayout.LabelField("NEES pos", $"{neesPos:0.##}");
-                    EditorGUILayout.LabelField("NEES vel", $"{neesVel:0.##}");
                     EditorGUILayout.LabelField("mean pos diff", $"({meanPosDist:0.00}) {meanPosDiff.x:0.00}, {meanPosDiff.y:0.00}, {meanPosDiff.z:0.00} m");
                     EditorGUILayout.LabelField("mean vel diff", $"({meanVelDist:0.00}) {meanVelDiff.x:0.00}, {meanVelDiff.y:0.00}, {meanVelDiff.z:0.00} m/s");
                     EditorGUILayout.LabelField("std pos diff", $"({devPosDist:0.00}) {stdPosDiff.x:0.00}, {stdPosDiff.y:0.00}, {stdPosDiff.z:0.00} m");

@@ -270,7 +270,7 @@ MonoBehaviour:
     z: 0
   _initialSigmaP: 10
   _initialSigmaV: 50
-  _processNoise: 1
+  ProcessNoise: 1
   _useOracle: 0
   _useRadialAcceleration: 0
   _useVerticalAcceleration: 0
@@ -304,6 +304,7 @@ GameObject:
   - component: {fileID: 381475183}
   - component: {fileID: 381475184}
   - component: {fileID: 381475185}
+  - component: {fileID: 381475186}
   m_Layer: 0
   m_Name: SensorPlatform
   m_TagString: Untagged
@@ -355,7 +356,7 @@ MonoBehaviour:
     z: 0
   _initialSigmaP: 10
   _initialSigmaV: 50
-  _processNoise: 33
+  ProcessNoise: 33
   _useOracle: 0
   _useRadialAcceleration: 1
   _useVerticalAcceleration: 0
@@ -401,6 +402,25 @@ MonoBehaviour:
   _smoothedScore: Infinity
   SmoothingUp: 1
   SmoothingDown: 0.05
+--- !u!114 &381475186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 381475181}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8aceeddc2b7cc85459dbeaf5959a62f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Scenes::Scenes.BasicKalmanMotion.AutoNeesTuning
+  Target: {fileID: 381475183}
+  Setpoint: 6
+  Deadband: 1
+  StepSize: 0.01
+  OverconfidentStepSize: 0.04
+  MinProcessNoise: 0.01
+  MaxProcessNoise: 100
 --- !u!1 &554417365
 GameObject:
   m_ObjectHideFlags: 0
@@ -443,7 +463,7 @@ MonoBehaviour:
     z: 0
   _initialSigmaP: 10
   _initialSigmaV: 50
-  _processNoise: 1
+  ProcessNoise: 1
   _useOracle: 0
   _useRadialAcceleration: 0
   _useVerticalAcceleration: 0

@@ -1,11 +1,11 @@
 using System.Collections.Generic;
-using Drawing;
 using HandyKalman6D.Mathematics.Kalman;
 using HandyKalman6D.Mathematics.Matrices;
 using HandyKalman6D.Mathematics.Vectors;
 using Shapes;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Serialization;
 using static HandyKalman6D.Mathematics.Kalman.KalmanCore;
 using static HandyKalman6D.Mathematics.Mathematics;
 
@@ -61,9 +61,10 @@ namespace Scenes.BasicKalmanMotion
         [SerializeField]
         private float _initialSigmaV = 50f;
 
+        [FormerlySerializedAs("_processNoise")]
         [Header("Update")]
         [SerializeField]
-        private float _processNoise = 1f;
+        public double ProcessNoise = 1f;
 
         [SerializeField]
         private bool _useOracle;
@@ -106,16 +107,10 @@ namespace Scenes.BasicKalmanMotion
 
         public double NEES { get; private set; }
 
-        public double NEESPos { get; private set; }
-
-        public double NEESVel { get; private set; }
-
         public double3 MeanPositionDiff => MeanDiff(_positionDiffs);
-
         public double3 MeanVelocityDiff => MeanDiff(_velocityDiffs);
 
         public double3 StdPositionDiff => StdDiff(_positionDiffs);
-
         public double3 StdVelocityDiff => StdDiff(_velocityDiffs);
 
         private void Start()
@@ -137,7 +132,7 @@ namespace Scenes.BasicKalmanMotion
             var truePos = (float3)ActualTarget.position;
             var trueVel = dt > 0f ? (truePos - _lastTruePos) / dt : double3.zero;
 
-            var Q = build_Q(_processNoise, dt);
+            var Q = build_Q(ProcessNoise, dt);
 
             if (_useOracle && _oraclePrimed)
             {
@@ -189,37 +184,22 @@ namespace Scenes.BasicKalmanMotion
                     tc.SetTrailType(UseOracle);
             }
 
-            var r = new double6(truePos, trueVel) - _state.State.c0;
-            var Jr = matmul(_state.InverseCovariance.Value, from_cols(r)).c0;
-            var nees = (float)csum(r * Jr);
+            var nees = KalmanCore.NEES(
+                trueState: from_cols(new double6(truePos, trueVel)),
+                estimatedState: _state.State,
+                info: _state.InverseCovariance
+            );
 
-            // Extract marginal blocks
-            var Prr = _state.Covariance.PositionCovariance;
-            var Pvv = _state.Covariance.VelocityCovariance;
-            var PrrInv = math.inverse((double3x3)Prr);
-            var PvvInv = math.inverse((double3x3)Pvv);
-
-            var rPos = r.xyz;
-            var rVel = r.wuv;
-
-            var JrPos = math.mul(PrrInv, rPos);
-            var JrVel = math.mul(PvvInv, rVel);
-
-            var neesPos = math.csum(rPos * JrPos);
-            var neesVel = math.csum(rVel * JrVel);
-
-            float alpha = 1f - math.exp(-0.25f * dt);
+            var alpha = 1f - math.exp(-0.25f * dt);
             NEES = math.lerp(NEES, nees, alpha);
-            NEESPos = math.lerp(NEESPos, neesPos, alpha);
-            NEESVel = math.lerp(NEESVel, neesVel, alpha);
 
             // Rolling window of estimate-minus-true differences (position and
             // velocity), capped at 128 samples by dropping the oldest.
             _positionDiffs.Add(EstimatedPosition - truePos);
             _velocityDiffs.Add(EstimatedVelocity - trueVel);
-            while (_positionDiffs.Count > 512)
+            while (_positionDiffs.Count > 1024)
                 _positionDiffs.RemoveAt(0);
-            while (_velocityDiffs.Count > 512)
+            while (_velocityDiffs.Count > 1024)
                 _velocityDiffs.RemoveAt(0);
         }
 
@@ -396,24 +376,44 @@ namespace Scenes.BasicKalmanMotion
                 // upper-left 3x3 position block's eigendecomposition P = V Λ Vᵀ: the columns
                 // of V are the principal-axis directions and λ the variance along each.
                 var Ppos = _state.Covariance.PositionCovariance;
+
                 CovarianceDecompositionJacobi3x3(Ppos, out var lambda, out var vectors);
 
-                // The three principal semi-axes are k·√λᵢ along each eigenvector (k = the
-                // shared sigma scale; λ clamped to ≥ 0 to guard against tiny negative values
-                // from floating-point error).
-                var a0 = _sigmaScale * math.sqrt(math.max(0f, lambda.x)) * vectors.c0;
-                var a1 = _sigmaScale * math.sqrt(math.max(0f, lambda.y)) * vectors.c1;
-                var a2 = _sigmaScale * math.sqrt(math.max(0f, lambda.z)) * vectors.c2;
+                var r0 = _sigmaScale * math.sqrt(math.max(0f, lambda.x));
+                var r1 = _sigmaScale * math.sqrt(math.max(0f, lambda.y));
+                var r2 = _sigmaScale * math.sqrt(math.max(0f, lambda.z));
 
-                // Draw the ellipsoid's three "great circles": each lies in the plane spanned
-                // by two principal axes (normal = the third), so each is an ellipse whose
-                // semi-axes are exactly those two principal semi-axes.
+                var a0 = r0 * vectors.c0;
+                var a1 = r1 * vectors.c1;
+                var a2 = r2 * vectors.c2;
+
+                // Optional: skip if the ellipsoid is effectively a point.
+                if (math.lengthsq(a0) + math.lengthsq(a1) + math.lengthsq(a2) < 1e-12f)
+                    return;
+
+                var m = new Matrix4x4(
+                    (float4)new double4(a0.x,  a0.y,  a0.z,  0f), // local X axis
+                    (float4)new double4(a1.x,  a1.y,  a1.z,  0f), // local Y axis
+                    (float4)new double4(a2.x,  a2.y,  a2.z,  0f), // local Z axis
+                    (float4)new double4(pos.x, pos.y, pos.z, 1f)  // translation
+                );
+
+                Draw.PushMatrix();
+                Draw.Matrix = m;
+
+                // Local XY plane: axes a0, a1
                 Draw.Color = Color.red;
-                DrawEx.DrawEllipseRing((float3)pos, (float3)a2, (float3)a1, (float)math.length(a1), (float)math.length(a0));
+                Draw.Ring(Vector3.zero, Vector3.forward, 1f);
+
+                // Local YZ plane: axes a1, a2
                 Draw.Color = Color.green;
-                DrawEx.DrawEllipseRing((float3)pos, (float3)a0, (float3)a2, (float)math.length(a2), (float)math.length(a1));
+                Draw.Ring(Vector3.zero, Vector3.right, 1f);
+
+                // Local XZ plane: axes a0, a2
                 Draw.Color = Color.cyan;
-                DrawEx.DrawEllipseRing((float3)pos, (float3)a1, (float3)a0, (float)math.length(a0), (float)math.length(a2));
+                Draw.Ring(Vector3.zero, Vector3.up, 1f);
+
+                Draw.PopMatrix();
             }
         }
     }

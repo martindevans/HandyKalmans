@@ -104,19 +104,6 @@ namespace Scenes.BasicKalmanMotion
             var transverseSigma = trueRange * _directionSigma;
             var transverseVariance = transverseSigma * transverseSigma;
 
-            var rhat = (double3)(float3)trueDirection;
-            var delta = radialVariance - transverseVariance;
-
-            //var R = new doubleSymmetric3x3(
-            //    transverseVariance + delta * rhat.x * rhat.x,
-            //    delta * rhat.y * rhat.x,
-            //    transverseVariance + delta * rhat.y * rhat.y,
-            //    delta * rhat.z * rhat.x,
-            //    delta * rhat.z * rhat.y,
-            //    transverseVariance + delta * rhat.z * rhat.z
-            //);
-
-
             var R = MeasurementNoiseCovarianceMatrix.FromLos(
                 (float3)trueDirection,
                 radialVariance,

@@ -1083,6 +1083,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
         #endregion
 
+        #region cholesky inverse
         /// <summary>
         /// Inverts a symmetric positive-definite 6x6 via Cholesky:
         ///   Σ = L·Lᵀ,  M = L⁻¹ (forward substitution),  Σ⁻¹ = Mᵀ·M.
@@ -1198,6 +1199,23 @@ namespace HandyKalman6D.Mathematics.Kalman
                 d04, d14, d24, d34, d44, 
                 d05, d15, d25, d35, d45, d55
             );
+        }
+        #endregion
+
+        /// <summary>
+        /// Calculate the Normalised Error Estimate Squared (NEES) of a kalman filter. A correctly calibrated filter should
+        /// return roughly the dimension (6). A filter below the expected value is underconfident. A filter above the expected
+        /// value is overconfident.
+        /// </summary>
+        /// <param name="trueState"></param>
+        /// <param name="estimatedState"></param>
+        /// <param name="info"></param>
+        /// <returns></returns>
+        public static double NEES(double6x1 trueState, double6x1 estimatedState, InformationMatrix info)
+        {
+            var r = trueState - estimatedState;
+            var Jr = matmul(info.Value, r).c0;
+            return csum(r.c0 * Jr);
         }
 
         /// <summary>
