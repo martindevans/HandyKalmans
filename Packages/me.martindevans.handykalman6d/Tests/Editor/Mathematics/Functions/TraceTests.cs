@@ -68,5 +68,16 @@ namespace Tests.Editor.Mathematics.Functions
             );
             Assert.AreEqual(trace(m), trace(transpose(m)));
         }
+
+        [Test]
+        public void TraceSymmetric3x3()
+        {
+            var m = new doubleSymmetric3x3(
+                1f,
+                2f, 8f,
+                3f, 10f, 18f
+            );
+            Assert.AreEqual(27f, trace(m));
+        }
     }
 }

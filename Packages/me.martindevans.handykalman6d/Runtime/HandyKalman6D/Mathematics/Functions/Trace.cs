@@ -23,5 +23,17 @@ namespace HandyKalman6D.Mathematics
         {
             return matrix.d00 + matrix.d11 + matrix.d22 + matrix.d33 + matrix.d44 + matrix.d55;
         }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static double trace(double3x3 matrix)
+        {
+            return matrix.c0.x + matrix.c1.y + matrix.c2.z;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static double trace(doubleSymmetric3x3 matrix)
+        {
+            return matrix.s00 + matrix.s11 + matrix.s22;
+        }
     }
 }
