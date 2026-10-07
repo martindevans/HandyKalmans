@@ -995,6 +995,22 @@ namespace HandyKalman6D.Mathematics.Kalman
                 sigma_p.z * sigma_p.z
             );
         }
+
+        /// <summary>
+        /// Build a control matrix with constant acceleration over a period of time
+        /// </summary>
+        /// <param name="accel"></param>
+        /// <param name="dt"></param>
+        /// <returns></returns>
+        public static double6x1 build_Bu(in double3 accel, double dt)
+        {
+            return from_cols(
+                new double6(
+                    0.5 * dt * dt * accel,
+                    dt * accel
+                )
+            );
+        }
         #endregion
 
         #region sigma points
