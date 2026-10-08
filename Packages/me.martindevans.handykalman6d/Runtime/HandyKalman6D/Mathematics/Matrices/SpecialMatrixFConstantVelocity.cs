@@ -46,16 +46,8 @@ namespace HandyKalman6D.Mathematics.Matrices
     /// <summary>
     ///   <para>
     ///     Compact type for the transpose of the constant-velocity 6x6 state
-    ///     transition matrix F, a 6x6 matrix:
+    ///     transition matrix F.
     ///   </para>
-    ///   <code>
-    ///     [ 1 0 0  dt 0  0  ]
-    ///     [ 0 1 0  0  dt 0  ]
-    ///     [ 0 0 1  0  0  dt ]
-    ///     [ 0 0 0  1  0  0  ]
-    ///     [ 0 0 0  0  1  0  ]
-    ///     [ 0 0 0  0  0  1  ]
-    ///   </code>
     ///   <para>
     ///     Only dt varies, so it is the only thing stored; this type exists
     ///     so operations can special-case it.

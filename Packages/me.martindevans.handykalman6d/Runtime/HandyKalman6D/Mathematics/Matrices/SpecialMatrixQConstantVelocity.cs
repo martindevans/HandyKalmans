@@ -25,10 +25,10 @@ namespace HandyKalman6D.Mathematics.Matrices
     ///     it.
     ///   </para>
     /// </summary>
-    public struct SpecialMatrixQConstantVelocity
+    public readonly struct SpecialMatrixQConstantVelocity
     {
-        public double3 q;
-        public double dt;
+        public readonly double3 q;
+        public readonly double dt;
 
         public SpecialMatrixQConstantVelocity(in double3 q, double dt)
         {

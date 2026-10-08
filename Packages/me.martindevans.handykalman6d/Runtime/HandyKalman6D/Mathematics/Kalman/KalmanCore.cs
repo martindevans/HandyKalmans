@@ -130,7 +130,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="sigma_p">Standard deviation of the position estimate, in meters, applied to all axes.</param>
         /// <param name="sigma_v">Standard deviation of the velocity estimate, in meters per second, applied to all axes.</param>
         /// <returns><c>state</c> and initial <c>covariance</c>, as in the <c>double3</c> sigmas overload.</returns>
-        public static (double6x1 state, CovarianceMatrix covariance, InformationMatrix info) init(in double3 r0, in double3 v0, float sigma_p, float sigma_v)
+        public static (double6x1 state, CovarianceMatrix covariance, InformationMatrix info) init(in double3 r0, in double3 v0, double sigma_p, double sigma_v)
         {
             return init(
                 r0, v0,
@@ -441,7 +441,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="dt">Time step in seconds.</param>
         /// <param name="Q">Process noise matrix</param>
         /// <returns>The updated (state, covariance) after the time step.</returns>
-        public static (double6x1 state, CovarianceMatrix covariance) predict_attached(in double6x1 x, in CovarianceMatrix P, in double3 delta_pos, in double3 delta_vel, float dt, doubleSymmetric6x6 Q)
+        public static (double6x1 state, CovarianceMatrix covariance) predict_attached(in double6x1 x, in CovarianceMatrix P, in double3 delta_pos, in double3 delta_vel, double dt, doubleSymmetric6x6 Q)
         {
             ref readonly var p = ref P.Value;
 
@@ -479,7 +479,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="dt">Time step in seconds.</param>
         /// <param name="Q">Process noise matrix</param>
         /// <returns>The updated (state, covariance) after the time step.</returns>
-        public static (double6x1 state, CovarianceMatrix covariance) predict_attached(in double6x1 x, in CovarianceMatrix P, in double3 delta_pos, in double3 delta_vel, float dt, SpecialMatrixQConstantVelocity Q)
+        public static (double6x1 state, CovarianceMatrix covariance) predict_attached(in double6x1 x, in CovarianceMatrix P, in double3 delta_pos, in double3 delta_vel, double dt, SpecialMatrixQConstantVelocity Q)
         {
             ref readonly var p = ref P.Value;
 
@@ -668,7 +668,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var S = matmul(HP, transpose(H)) + R;
 
             // K = P·Hᵀ / S (S is a scalar, so S⁻¹ = 1/S)
-            var K = double6x1.from_cols(transpose(HP).c0 * (1f / S));
+            var K = double6x1.from_cols(transpose(HP).c0 * (1.0 / S));
 
             // x' = x + K·y
             var state = x + from_cols(K.c0 * y);
@@ -807,11 +807,11 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="info">Pre-inverted 6x6 covariance (information matrix) J = Σ⁻¹ of the difference x − mu.</param>
         /// <returns>Mahalanobis distance d = sqrt((x−mu)ᵀ·J·(x−mu)), in σ units.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float mahalanobis_distance(in double6x1 x, in double6x1 mu, in InformationMatrix info)
+        public static double mahalanobis_distance(in double6x1 x, in double6x1 mu, in InformationMatrix info)
         {
             var delta = x - mu;
             var Jd = matmul(info.Value, delta);
-            return (float)sqrt(csum(Jd.c0 * delta.c0));
+            return sqrt(csum(Jd.c0 * delta.c0));
         }
         #endregion
 
@@ -826,7 +826,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="omega"></param>
         /// <returns></returns>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
-        public static (double6x1 state, CovarianceMatrix covariance, InformationMatrix invCovariance) intersect_info(in double6x1 x0, in InformationMatrix J0m, in double6x1 x1, in InformationMatrix J1m, float omega)
+        public static (double6x1 state, CovarianceMatrix covariance, InformationMatrix invCovariance) intersect_info(in double6x1 x0, in InformationMatrix J0m, in double6x1 x1, in InformationMatrix J1m, double omega)
         {
             if (omega is < 0 or > 1)
                 throw new ArgumentOutOfRangeException(nameof(omega));
@@ -859,7 +859,7 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="secondInformation"></param>
         /// <returns></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float? choose_omega(in InformationMatrix firstInformation, in InformationMatrix secondInformation)
+        public static double? choose_omega(in InformationMatrix firstInformation, in InformationMatrix secondInformation)
         {
             var tr1 = trace(firstInformation.Value);
             var tr2 = trace(secondInformation.Value);
@@ -872,7 +872,7 @@ namespace HandyKalman6D.Mathematics.Kalman
             var omega = tr1 / denom;
 
             // Clamp for numerical safety.
-            return (float)clamp(omega, 0f, 1f);
+            return clamp(omega, 0f, 1f);
         }
         #endregion
 
@@ -1002,12 +1002,37 @@ namespace HandyKalman6D.Mathematics.Kalman
         /// <param name="accel"></param>
         /// <param name="dt"></param>
         /// <returns></returns>
-        public static double6x1 build_Bu(in double3 accel, double dt)
+        public static double6x1 build_BuAccel(in double3 accel, double dt)
         {
             return from_cols(
                 new double6(
                     0.5 * dt * dt * accel,
                     dt * accel
+                )
+            );
+        }
+
+        /// <summary>
+        /// Build a control matrix with constant jerk over a period of time
+        /// </summary>
+        /// <param name="accel"></param>
+        /// <param name="jerk"></param>
+        /// <param name="dt"></param>
+        /// <returns></returns>
+        public static double6x1 build_BuAccelJerk(in double3 accel, double3 jerk, double dt)
+        {
+            var h2 = dt * dt;
+            var h3 = h2 * dt;
+
+            var posFromA = accel * (0.5 * h2);
+            var posFromJ = jerk * (h3 / 6.0);
+            var velFromA = accel * dt;
+            var velFromJ = jerk * (0.5 * h2);
+
+            return from_cols(
+                new double6(
+                    posFromA + posFromJ,
+                    velFromA + velFromJ
                 )
             );
         }
@@ -1315,7 +1340,7 @@ namespace HandyKalman6D.Mathematics.Kalman
                     max = abs(a.c1.z);
                 }
 
-                if (max < 1e-6f)
+                if (max < 1e-6)
                 {
                     converged = true;
                     break;
@@ -1329,8 +1354,8 @@ namespace HandyKalman6D.Mathematics.Kalman
                 var tau = (aqq - app) / (2f * apq);
                 // sign(0) is 0 in Unity.Mathematics, which would yield t = 0 and
                 // apply no rotation when app == aqq; the Jacobi convention is t = 1.
-                var t = (tau < 0f ? -1f : 1f) / (abs(tau) + sqrt(1f + tau * tau));
-                var c = 1f / sqrt(1f + t * t);
+                var t = (tau < 0 ? -1 : 1) / (abs(tau) + sqrt(1 + tau * tau));
+                var c = rsqrt(1 + t * t);
                 var s = t * c;
 
                 // A = Transpose(J) A J
@@ -1351,8 +1376,8 @@ namespace HandyKalman6D.Mathematics.Kalman
 
                 a[p][p] = app - t * apq;
                 a[q][q] = aqq + t * apq;
-                a[p][q] = 0f;
-                a[q][p] = 0f;
+                a[p][q] = 0;
+                a[q][p] = 0;
 
                 // Accumulate the eigenvectors: V' = V J mixes columns p and q.
                 // NOTE: in Unity.Mathematics, vectors[j][k] is the element at row k of
