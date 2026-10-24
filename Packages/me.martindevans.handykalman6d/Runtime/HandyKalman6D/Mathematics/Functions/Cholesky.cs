@@ -14,8 +14,21 @@ namespace HandyKalman6D.Mathematics
         /// where E is a small perturbation concentrated on the diagonals
         /// (zero if Σ was already PD).
         /// </summary>
-        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast, OptimizeFor = OptimizeFor.Performance)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x6 cholesky(in doubleSymmetric6x6 a, double relFloor = 1e-12)
+        {
+            cholesky(a, out var result, relFloor);
+            return result;
+        }
+
+        /// <summary>
+        /// Cholesky factorization of a symmetric matrix, with pivot clamping.
+        /// Never fails for finite input. The returned L satisfies L·Lᵀ = Σ + E,
+        /// where E is a small perturbation concentrated on the diagonals
+        /// (zero if Σ was already PD).
+        /// </summary>
+        [BurstCompile(FloatPrecision.Standard, FloatMode.Fast, OptimizeFor = OptimizeFor.Performance)]
+        public static void cholesky(in doubleSymmetric6x6 a, out double6x6 result, double relFloor = 1e-12)
         {
             // Scale-relative floor, so the clamp is unit-agnostic.
             var tr = a.s00 + a.s11 + a.s22 + a.s33 + a.s44 + a.s55;
@@ -83,7 +96,7 @@ namespace HandyKalman6D.Mathematics
             c5.v = p5;
             var L5 = c5 * math.rsqrt(p5);
 
-            return double6x6.from_cols(L0, L1, L2, L3, L4, L5);
+            result = double6x6.from_cols(L0, L1, L2, L3, L4, L5);
         }
 
         /// <summary>
@@ -93,7 +106,18 @@ namespace HandyKalman6D.Mathematics
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double6x6 cholesky(in double6x6 a, double relFloor = 1e-12)
         {
-            return cholesky(
+            cholesky(a, out var result, relFloor);
+            return result;
+        }
+
+        /// <summary>
+        /// Full-matrix overload. Only the lower triangle of <paramref name="a"/> is
+        /// read; the upper triangle is ignored.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static void cholesky(in double6x6 a, out double6x6 result, double relFloor = 1e-12)
+        {
+            cholesky(
                 new doubleSymmetric6x6(
                     a.c0.x,
                     a.c0.y, a.c1.y,
@@ -102,6 +126,7 @@ namespace HandyKalman6D.Mathematics
                     a.c0.u, a.c1.u, a.c2.u, a.c3.u, a.c4.u,
                     a.c0.v, a.c1.v, a.c2.v, a.c3.v, a.c4.v, a.c5.v
                 ),
+                out result,
                 relFloor
             );
         }
