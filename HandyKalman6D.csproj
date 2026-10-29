@@ -95,6 +95,7 @@
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\OuterProduct.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\MakeDiag.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\doubleSymmetric3x3.cs" />
+    <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\Solve.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\MatmulAbat.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Matrices\double4x6.cs" />
     <Compile Include="Packages\me.martindevans.handykalman6d\Runtime\HandyKalman6D\Mathematics\Functions\CMax.cs" />

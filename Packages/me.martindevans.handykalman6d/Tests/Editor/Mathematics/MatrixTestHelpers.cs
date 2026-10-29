@@ -76,6 +76,14 @@ namespace Tests.Editor.Mathematics
             return HandyKalman6D.Mathematics.Mathematics.symmetrize(Random6x6(rng));
         }
 
+        public static void CloseToVec(double2 expected, double2 actual, string what, double tolerance = 1e-4f)
+        {
+            Assert.True(
+                math.all(math.abs(expected - actual) <= tolerance),
+                $"{what}: expected {expected}, got {actual}"
+            );
+        }
+
         public static void CloseToVec(double3 expected, double3 actual, string what)
         {
             Assert.True(
