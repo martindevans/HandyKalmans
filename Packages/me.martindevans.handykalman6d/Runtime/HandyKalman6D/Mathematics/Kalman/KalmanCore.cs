@@ -277,6 +277,50 @@ namespace HandyKalman6D.Mathematics.Kalman
         }
 
         /// <summary>
+        ///   <para>Time update (prediction step).</para>
+        ///   <para>
+        ///     Propagates the state forward through the dynamics model F:
+        ///     <code>
+        ///       x' = F · x
+        ///       P' = F · P · Fᵀ
+        ///     </code>
+        ///   </para>
+        ///   <para>
+        ///     F (the state transition matrix) encodes how position and velocity evolve
+        ///     over a time step dt. For simple linear motion: new position = old position
+        ///     + velocity · dt, velocity unchanged.
+        ///     This overload assumes the dynamics model is perfect (no process noise),
+        ///     so P does not grow between observations. Use an overload that takes Q
+        ///     when the model is imperfect (e.g. accelerations the model doesn't know
+        ///     about) - P grows with Q every step, so the filter becomes less confident
+        ///     the longer it has to predict without an observation.
+        ///   </para>
+        ///   <para>
+        ///     Linear state/covariance prediction. Use only when you're not doing the
+        ///     Kepler split - for short dt between measurements, this is fine. If you
+        ///     always propagate state with propagate_state, you can skip the state line
+        ///     here and only use F for P.
+        ///   </para>
+        /// </summary>
+        /// <param name="x">Current state column vector [x, y, z, vx, vy, vz].</param>
+        /// <param name="P">Current 6x6 state covariance.</param>
+        /// <param name="F">6x6 state transition matrix for the time step.</param>
+        /// <returns>The updated (state, covariance) after the time step.</returns>
+        public static (double6x1 state, CovarianceMatrix covariance) predict(in double6x1 x, in CovarianceMatrix P, in SpecialMatrixFConstantVelocity F)
+        {
+            ref readonly var p = ref P.Value;
+
+            // x' = F · x
+            var state = matmul(F, x);
+
+            // P' = F · P · Fᵀ
+            //var covariance = matmul(matmul(F, p), transpose(F));
+            var covariance = matmul_abat(F, p);
+
+            return (state, new(covariance));
+        }
+
+        /// <summary>
         ///   <para>Time update with a known control input.</para>
         ///   <para>
         ///     Same as the plain <c>predict</c>, but the state model includes the

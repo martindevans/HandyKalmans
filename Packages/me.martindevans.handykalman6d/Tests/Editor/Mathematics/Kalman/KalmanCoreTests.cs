@@ -108,6 +108,63 @@ namespace Tests.Editor.Mathematics.Kalman
         }
 
         [Test]
+        public void PredictSpecialMatrixFConstantVelocityNoProcessNoiseAnalytic()
+        {
+            // The Q-less overload, dt = 2 s: F·x moves position by v·dt = (2, 2, 2),
+            // velocity unchanged. F·P·Fᵀ on the diagonal P gives position variance
+            // σp² + dt²·σv² = 4 + 4·9 = 40, position↔velocity cross term
+            // dt·σv² = 18, and velocity variance unchanged at 9.
+            var x = new double6x1(0f, 0f, 0f, 1f, 1f, 1f);
+            var P = new CovarianceMatrix(make_diag(4f, 4f, 4f, 9f, 9f, 9f));
+            var F = build_F(2f);
+
+            var (state, covariance) = predict(x, P, F);
+
+            CloseToVec(new double6x1(2f, 2f, 2f, 1f, 1f, 1f), state, "state");
+            CloseToMatrix(
+                new double6x6(
+                    40f, 0f,  0f,  18f, 0f,  0f,
+                    0f,  40f, 0f,  0f,  18f, 0f,
+                    0f,  0f,  40f, 0f,  0f,  18f,
+                    18f, 0f,  0f,  9f,  0f,  0f,
+                    0f,  18f, 0f,  0f,  9f,  0f,
+                    0f,  0f,  18f, 0f,  0f,  9f
+                ),
+                covariance.Value,
+                "covariance"
+            );
+        }
+
+        [Test]
+        public void PredictSpecialMatrixFConstantVelocityNoProcessNoiseCorrelatedAnalytic()
+        {
+            // P with off-diagonal position↔position, position↔velocity and
+            // velocity↔velocity terms, dt = 1: F·P·Fᵀ is
+            //   Cpp = Bpp + (Bpv + Bpvᵀ) + Bvv
+            //   Cpv = Bpv + Bvv
+            //   Cvv = Bvv
+            // so the expected values below pin down the cross-term bookkeeping
+            // of the special matmul_abat against hand computation.
+            var x = new double6x1(0.5f, -1f, 2f, 3f, 4f, -5f);
+            var P = new CovarianceMatrix(new doubleSymmetric6x6(
+                4f,
+                1f,   9f,
+                0f,   0.5f, 1f,
+                2f,   3f,   0f,   4f,
+                0f,   0f,   0f,   0.25f, 1f,
+                0f,   0f,   1f,   0f,   0f,   1f
+            ));
+            var F = build_F(1f);
+            var Q = build_Q(new double3(0, 0, 0), 1f);
+
+            var (state, covariance) = predict(x, P, F);
+            var (stateq, covarianceq) = predict(x, P, F, Q);
+
+            Assert.AreEqual(stateq, state);
+            Assert.AreEqual(covarianceq, covariance);
+        }
+
+        [Test]
         public void PredictSpecialMatrixFConstantVelocityRandom_Fuzz()
         {
             for (var i = 0; i < 128; i++)
@@ -149,6 +206,28 @@ namespace Tests.Editor.Mathematics.Kalman
 
             var (specialState, specialCov) = predict(x, P, F, Bu, Q);
             var (baselineState, baselineCov) = predict(x, P, (double6x6)F, Bu, Q);
+
+            CloseToVec(baselineState, specialState, $"state - seed:{seed}");
+            CloseToMatrix(baselineCov.Value, specialCov.Value, $"covariance - seed:{seed}");
+        }
+
+        [Test]
+        public void PredictSpecialMatrixFConstantVelocityNoProcessNoiseRandom_Fuzz()
+        {
+            for (var i = 0; i < 128; i++)
+                PredictSpecialMatrixFConstantVelocityNoProcessNoiseRandom_FuzzOne(i);
+        }
+
+        private static void PredictSpecialMatrixFConstantVelocityNoProcessNoiseRandom_FuzzOne(int seed)
+        {
+            var rng = new System.Random(unchecked(seed * 641283));
+
+            var F = build_F((float)(rng.NextDouble() * 0.1));
+            var x = from_cols(RandomCol6(rng));
+            var P = new CovarianceMatrix(symmetrize(Random6x6(rng)));
+
+            var (specialState, specialCov) = predict(x, P, F);
+            var (baselineState, baselineCov) = predict(x, P, (double6x6)F, default);
 
             CloseToVec(baselineState, specialState, $"state - seed:{seed}");
             CloseToMatrix(baselineCov.Value, specialCov.Value, $"covariance - seed:{seed}");
