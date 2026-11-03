@@ -1,5 +1,6 @@
 ﻿using HandyKalman6D.Mathematics.Matrices;
 using NUnit.Framework;
+using Unity.Mathematics;
 
 using static HandyKalman6D.Mathematics.Mathematics;
 
@@ -78,6 +79,46 @@ namespace Tests.Editor.Mathematics.Functions
                 3f, 10f, 18f
             );
             Assert.AreEqual(27f, trace(m));
+        }
+
+        [Test]
+        public void TraceDiag2x2()
+        {
+            var m = new double2x2(
+                new double2(1f, 0f),
+                new double2(0f, 2f)
+            );
+            Assert.AreEqual(3f, trace(m));
+        }
+
+        [Test]
+        public void TraceIdentityIs2()
+        {
+            Assert.AreEqual(2f, trace(double2x2.identity));
+        }
+
+        [Test]
+        public void TraceGeneral2x2()
+        {
+            var m = new double2x2(
+                new double2(1f, 3f),
+                new double2(2f, 4f)
+            );
+            Assert.AreEqual(5f, trace(m));
+        }
+
+        [Test]
+        public void TraceIgnoresOffDiagonal2x2()
+        {
+            var offDiag = new double2x2(
+                new double2(0f, 7f),
+                new double2(7f, 0f)
+            );
+            var m = new double2x2(
+                new double2(1f, 0f),
+                new double2(0f, 2f)
+            ) + offDiag;
+            Assert.AreEqual(3f, trace(m));
         }
     }
 }
